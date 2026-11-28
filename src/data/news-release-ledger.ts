@@ -372,6 +372,20 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'whereq-dosbox': [
       {
+        version: 'v1.0.0.20',
+        date: '2026-11-27',
+        title:
+          'Three changes to saving a state: the gamepad can save on its own, five slots instead of three, and a slot that says when it was made in a way that tells two saves apart, release 1.0.0.20',
+        url: tag('whereq-dosbox', 'v1.0.0.20'),
+      },
+      {
+        version: 'v1.0.0.19',
+        date: '2026-11-25',
+        title:
+          'The whole build toolchain moves to the current stable line, and the app finally says the truth about the Android versions it runs on, release 1.0.0.19',
+        url: tag('whereq-dosbox', 'v1.0.0.19'),
+      },
+      {
         version: 'v1.0.0.18',
         date: '2026-11-24',
         title:

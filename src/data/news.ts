@@ -149,6 +149,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#14243d',
     announcements: [
       {
+        title: 'WhereQ-DOSBox 1.0.0.20: the save button on the gamepad',
+        url: '/blog/WhereQ-DOSBox-1.0.0.20',
+        date: '2026-11-27',
+      },
+      {
+        title: 'WhereQ-DOSBox 1.0.0.20：手柄上的存档键',
+        url: '/blog/WhereQ-DOSBox-1.0.0.20-CN',
+        date: '2026-11-27',
+      },
+      {
         title: 'WhereQ-DOSBox 1.0.0.18: the keyboard you already own',
         url: '/blog/WhereQ-DOSBox-1.0.0.18',
         date: '2026-11-24',

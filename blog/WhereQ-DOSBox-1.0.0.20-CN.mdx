@@ -1,0 +1,138 @@
+---
+title: "WhereQ-DOSBox 1.0.0.20：手柄上的存档键"
+slug: WhereQ-DOSBox-1.0.0.20-CN
+date: 2026-11-27
+tags: [dosbox, android, emulator, release, retro, open-source, whereq, game-mode, save-states]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="WhereQ-DOSBox"
+    sources={{
+      light: '/img/apps/whereq-dosbox-logo.png',
+      dark: '/img/apps/whereq-dosbox-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## 不想丢掉的那一刻
+
+《偷金子》打到第二十分钟，第五层，手里那把梯子刚架上墙。这种局面，你是很想能回头再来的。
+
+然后你冒出一个念头：*存一下*。
+
+可手柄存不了。
+
+游戏模式是 app 放下键盘、变成掌机的那一刻：左手拇指下一个八向方向键，右手拇指下一组面键，中间是 DOS 的画面。你是在这个模式里玩游戏的。而存档住在 app 的另一头——启动器里，键盘模式里。要存一次，你得在手柄自己的方向键上敲出那段反向 Konami 暗号（↑ ↑ ↓ ↓ ← → ← →，然后 **X**、**Y**），退回到键盘，打开启动器，找到这个游戏，打开 **States**，再挑一个档位。
+
+这中间游戏一直在跑。这一点才是最要命的：你完全可以「存完这一把」，结果想留的那一幕早就过去了。
+
+于是你要么停下不玩了，要么不存档硬着头皮往下走，要么老老实实做完那四个动作，回头再指望自己记得当时在干什么。
+
+提出这次发版的那条消息只有三句话，三句说的全是存档：手柄上根本没有办法存；三个档位不够；而昨天做的两个存档都只写「昨天」，谁新谁旧根本分不出来。
+
+这次发版，这三句话一句一句地回答。
+
+<!-- truncate -->
+
+## 一个能把机器冻住的绿色按钮
+
+手柄顶栏上多了一个 **SAVE** 的绿色键，位置在金色的档案键和 **ESC** 之间。它是绿色的，因为在这个 app 的其他地方，存档就是绿色的。
+
+点一下，正在跑的机器立刻被冻住，进第一个空档位。要是五个档位都满了，就进最旧的那个——这样活下来的一定是最近的四个，最旧的那个是你同意拿出去换的。
+
+长按它，**Save states** 面板会**浮在手柄上面**：五个档位，游戏还在后面跑着，面板合上之后手柄也还在那里。平常压在下面的启动器被挪开了，所以你看到的是这个游戏的存档面板，而不是启动器的某个对话框。
+
+另外还有一个小小的 toast 告诉你存档进了哪个档位——「Saved to slot 2」——因为在游戏模式里，本来负责说这句话的那行启动器状态栏并不在屏幕上。一个一声不吭就完成的存档，你没法信任它。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-08-game-mode-hybrid.png"
+    alt="Hybrid 档案下的游戏模式：左边是 L-CLICK、R-CLICK 两个鼠标键，下面是八向方向键和 ARROWS 按钮；右边是 Y、X、CTRL、ALT、轨迹球、SPACE 和 ENT。顶栏上是金色的档案键和一个绿色的 SAVE 按钮。"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>顶栏上的绿色 SAVE 键，在金色档案键和 ESC 之间。</sub>
+</p>
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-13-game-mode-save-sheet.png"
+    alt="浮在手柄上面的 Save states 面板：五个档位，档位 1 写着 just now，顶栏上绿色的 SAVE 按钮还在，游戏在后面继续跑着。"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>长按 SAVE 键，面板就浮在手柄上，游戏还在它后面跑着。</sub>
+</p>
+
+## 五个档位，一个数字
+
+三个档位不够用。现在的数量是一个常量：`SaveStore.STATE_SLOTS`，面板、「最新档位」的查找、以及那份耐用备份读的都是它，所以 app 里不会有两处对「到底有几个档位」各说各话。
+
+档位 4 和 5 是新增的文件。原来那三个档位编号不变、内容不变——这正是这个常量的意义：不需要挪动任何东西来腾地方。
+
+## 同一天做的两个存档
+
+今天做的存档写着*刚刚*、*12 分钟前*或者*3 小时前*。
+
+昨天做的存档以前只写着*昨天*。那么昨天做的两个存档就写得一模一样，面板也没法告诉你哪一个更新——两个状态之间只能猜，没有任何推理的余地。
+
+从跨到前一天开始，面板会把钟点也带上：昨天写 **Yesterday 21:40**，更早的写 **Nov 25 09:12**。同一天做的两个存档，现在一眼就能排出先后。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-19-states-slot.png"
+    alt="Save states 面板里三个已存的档位：档位 1 写着「12 分钟前」，档位 2 写着「Yesterday 10:00」，档位 3 写着「Yesterday 20:00」。"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>档位 1 · 12 分钟前，另外两个昨天做的存档写着 Yesterday 10:00 和 Yesterday 20:00。</sub>
+</p>
+
+## 你的存档还是能读
+
+**存档的格式没有变。** 之前任何版本写下的存档都照样能读回来。
+
+这次发版没有碰模拟器内部——它是应用层的一次发版，和前面几次一样——但这句话每一次发版说明里都必须写，所以这里再写一遍。
+
+## 用户指南也跟着长了一截
+
+用户指南里现在有了顶栏上那个 SAVE 按钮、浮在手柄上面的面板、面板里的五个档位，以及一个带着钟点的档位。
+
+每一帧都是从**正式签名的 1.0.0.20 APK** 上重新截的——是大家真正下载到的那个安装包，不是本地编译出来的——所以指南里、仓库里和 PC Legends 网站上的图片是同一批。走遍 app 每一屏的那份指南，现在也把新按钮讲清楚了，中英文都有。
+
+## 去拿它
+
+这次发版在 [releases 页面](https://github.com/whereq/whereq-dosbox/releases)上，标签是 **v1.0.0.20**。APK 是 CI 从这个标签构建、签名后作为 release 附件发布的，旁边还有一个 `.sha256` 文件，你可以核对自己下载到的东西。
+
+👉 **[github.com/whereq/whereq-dosbox](https://github.com/whereq/whereq-dosbox)** —— 源码，以及它全部的历史。
+
+它跑在 **arm64-v8a、armeabi-v7a 和 x86_64** 设备上，**Android 6.0 及以上**，完全离线，不要账号，不做追踪。项目是 GPL-2.0，DOSBox 内核是整个嵌进去的，`AUTHORS`、`ChangeLog`、`COPYING` 和每个文件的头部注释都原样保留。
+
+如果你刚到这里，[宣告](/blog/WhereQ-DOSBox-Announcement-CN)讲清楚这个项目是什么，[用户指南](/blog/WhereQ-DOSBox-User-Guide-CN)带你走遍它的每一屏。[键盘变成掌机的那一刻](/blog/WhereQ-DOSBox-1.0.0.9-CN)说的是游戏模式取代的那两块手柄区，[比 app 活得久的存档](/blog/WhereQ-DOSBox-1.0.0.12-CN)说的是卸载后还能读的那些档位，[给拇指一个掌机](/blog/WhereQ-DOSBox-1.0.0.15-CN)说的是键盘的第二张脸，[你早就有的那把键盘](/blog/WhereQ-DOSBox-1.0.0.18-CN)说的是蓝牙那一把。要看整个项目的全貌，读 [WhereQ-DOSBox](/blog/WhereQ-DOSBox-CN)；想知道一个键在机器里做了什么，[中断地图](/blog/WhereQ-DOSBox-Interrupts-CN)里有。
+
+再说一遍：**这篇不是文档。** 文档是仓库：[用户指南](https://github.com/whereq/whereq-dosbox/blob/main/docs/USER-GUIDE.md)、[技术参考](https://github.com/whereq/whereq-dosbox/blob/main/docs/TECHNICAL-REFERENCE.md)，还有[这次发版的说明](https://github.com/whereq/whereq-dosbox/blob/main/docs/releases/1.0.0.20.md)。请读那些，而不是听我说。
+
+## 谢谢 DOSBox
+
+这一切都不可能没有 DOSBox 项目。
+
+**DOSBox** 是由 [DOSBox Team](https://www.dosbox.com/crew.php) 写的——一群志愿者，把 1994 年的一个操作系统做成了此后世界上造出来的每一台机器都能跑的东西，包括那些当时还不存在的机器。他们让它活了三十年，然后送给了任何想要的人。WhereQ-DOSBox 是他们工作之上薄薄的一层，这次发版又是那一层之上的薄薄一层。原创性、手艺和慷慨，全都是他们的。
+
+这个移植基于 **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**，也就是 [Boris Gjenero](https://github.com/dreamlayers) 做的 Emscripten 版 DOSBox r4305；它最初来自 [Ismail Khatib](https://github.com/CeRiAl) 第一次尝试用 Emscripten 编译 DOSBox，后来又靠着 [Alon Zakai](https://github.com/kripken/) 的 Emscripten 工作成长起来。窗口、音频和触摸输入由 [Sam Lantinga](https://github.com/libsdl-org/SDL) 的 SDL2 库承担——现在还包括硬件键盘。
+
+**DOSBox 是 DOSBox 项目的商标**；这个移植与 DOSBox 团队没有关联，也没有得到他们的认可。
+
+---
+
+*一台不会存档的掌机，你只敢小心翼翼地玩。现在它能存了。*
