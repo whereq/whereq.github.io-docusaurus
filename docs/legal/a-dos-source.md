@@ -24,17 +24,17 @@ where both of them are answered:
 | | |
 |---|---|
 | Version | 1.0.0.0 (`versionCode` 1000000) |
-| Source commit | `5261092` |
+| Source commit | `8b667f7` |
 | Licence | GNU General Public License, version 2 |
 | Archive | [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz) |
-| SHA-256 | `a721d95a3b83ddc33443b35063f48fde35f5dacb763cb168ab1098d380eab0c9` |
+| SHA-256 | `e2d6b6fc551b06f8f9646be99197c165a3cf092943fe36929d696861ae72c61b` |
 
 Verify it before you build it:
 
 ```sh
 curl -LO https://whereq.github.io/downloads/a-dos-1.0.0.0-source.tar.gz
 sha256sum a-dos-1.0.0.0-source.tar.gz
-# a721d95a3b83ddc33443b35063f48fde35f5dacb763cb168ab1098d380eab0c9
+# e2d6b6fc551b06f8f9646be99197c165a3cf092943fe36929d696861ae72c61b
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
@@ -55,6 +55,29 @@ the hardware Back button. The implementation lives in
 `android/app/src/main/java/com/whereq/ados/GameModeView.kt` in the
 archive, and the release notes in `docs/releases/1.0.0.0.md` describe
 the gesture and the profiles.
+
+**The gamepad's top bar is new.** The bar is 230 dp wide, and its three
+chips used to share that width by weight, so every chip got a slice too small
+for its own text — the gold button lost the arrow after *HYBRID*, and **ESC**
+was cut down to **ES**. The bar no longer divides itself: the gold button
+carries a single capital (**H**, **A**, **P**), a label that still does not fit
+shrinks to fit instead of being cut off, and the freed width went to the
+profile chip and to ESC. Next to them sits a green **SAVE** chip — the
+floppy-disk mark, drawn in the chip's own colour.
+
+**Saving without leaving the game.** Tapping the **SAVE** chip writes the
+running machine into a slot right away — the first free one, or the oldest when
+they are all full — and says which slot it wrote to. Holding it opens the
+**Save states** sheet over the gamepad, so a slot can be picked without going
+back to the keyboard pads; Game Mode is still there when the sheet closes.
+
+**Five slots, and they say when.** A game has five save-state slots now instead
+of three, and a slot more than a day old says *when* it was made — "Yesterday
+21:40", "Nov 25 09:12" — so two saves from the same day can be told apart by
+eye. The number of slots is one number for the whole app
+(`SaveStore.STATE_SLOTS`), so the sheet, the "newest slot" search and the
+backup to the durable folder cannot disagree about it. The state file format
+did not change: the slots written by the earlier builds still load.
 
 **The sound is tuned for a phone.** The mixer's defaults (44100 / block
 size 1024 / prebuffer 25 ms) are tuned for a desktop; under the steady CPU
