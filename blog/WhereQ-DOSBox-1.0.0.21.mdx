@@ -1,0 +1,195 @@
+---
+title: "WhereQ-DOSBox 1.0.0.21: the top bar that finally fits"
+slug: WhereQ-DOSBox-1.0.0.21
+date: 2026-11-28
+tags: [dosbox, android, emulator, release, retro, open-source, whereq, game-mode, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="WhereQ-DOSBox"
+    sources={{
+      light: '/img/apps/whereq-dosbox-logo.png',
+      dark: '/img/apps/whereq-dosbox-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## The moment you read the gamepad
+
+You are not supposed to read the gamepad. You are supposed to feel it: a D-pad
+under the left thumb, face buttons under the right, the DOS picture in the
+middle. Reading it is what you do when you want something — the way out, or
+the save button — and that is exactly when you cannot.
+
+Because it said **ES**.
+
+Not "ESC". **ES**. The C was gone, sliced off at the right edge of the chip,
+and what was left did not look like a word. Next to it, the gold button said
+**HYBRID** with the small arrow after it missing, so it read like a truncated
+label rather than a menu. In the middle, the green button spelled out
+**SAVE** in four capital letters, taking up more room than the two buttons
+that needed it.
+
+Everything still worked. That is what made it worse. Tapping the "ES" button
+did exactly what ESC does, every time. It just looked broken.
+
+The report that asked for this release was two sentences long. The padding in
+the game mode buttons is too narrow, it said, and the SAVE button should be
+an icon, because the word takes more room than the button needs.
+
+The first half of that was not a padding problem. The bar was sharing its
+width out three ways, and every share was too small for what it had to hold.
+
+<!-- truncate -->
+
+## The bar that stopped dividing itself
+
+The gamepad lives in the black bars beside the 4:3 DOS picture — on a phone
+in landscape, that is 230dp of width on each side. The top bar of the left pad
+holds three things: the profile chip in gold, the save chip in green, and
+ESC.
+
+Until this release those three shared the row **by weight** — 1.5, 1.1 and
+0.8 of whatever was there. Divide 230dp into three shares like that and every
+chip gets a slice a little too small for its own text. The gold chip lost the
+arrow after HYBRID. ESC became ES. The word SAVE did not fit either; it just
+had enough letters to look like it did.
+
+The fix is the opposite of adding padding: **stop dividing the row**. The two
+short chips — the save button and ESC — now take only the width they need,
+and the profile chip takes what is left over. Nothing is cut, because nothing
+is being handed a share of a fixed pie.
+
+That is the whole trick, and it is why the bar looks different now. The gold
+chip is wide, the way the chips below it are wide; the two small ones are
+small the way their contents are small. The row stopped arguing with itself.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-08-game-mode-hybrid.png"
+    alt="Game Mode in the Hybrid profile: the left pad carries the L-CLICK and R-CLICK mouse buttons above an eight-way D-pad and the ARROWS button, and the right pad carries Y, X, CTRL, ALT, the trackball, SPACE and ENT. The top bar carries the gold profile chip, a green save chip with a floppy-disk icon, and ESC."
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>The top bar of the Hybrid profile: the gold profile chip with its arrow
+  whole again, the floppy-disk icon, and all three letters of ESC.</sub>
+</p>
+
+## A floppy disk where the word was
+
+The save chip's face is the floppy-disk mark now — the standard save sign,
+drawn as a vector and tinted in code to the chip's own text colour, so it
+belongs to the game's monochrome palette instead of arriving as a coloured
+emoji.
+
+Tapping it still quick-saves the running machine into the first free slot,
+or into the oldest one when all five slots are full. Holding it still floats
+the **Save states** sheet over the gamepad, with the game running behind it.
+The icon says *save* the way a floppy disk says it: without spending the room.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-13-game-mode-save-sheet.png"
+    alt="The Save states sheet opened over the gamepad: five empty slots, and the green save chip with its floppy-disk icon still in the top bar with the game running behind."
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>Hold the icon and the sheet opens over the gamepad, with the game still
+  running behind it.</sub>
+</p>
+
+## A label that shrinks instead of breaking
+
+The pad is 230dp wide, and how much of the screen the letterbox takes
+depends on the phone. A label that fits on one device does not fit on
+another, and the old code cut it off.
+
+Now the text scales down a step at a time — 13pt down to 10pt for a label,
+9pt down to 7pt for a caption — until it fits. On a narrow pad you get a
+slightly smaller word instead of half a word. The bar is not the place to be
+frugal with legibility; it is the one place you read in a hurry.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-10-game-mode-action.png"
+    alt="Game Mode in the Action profile: the eight-way D-pad on the left and the face buttons on the right, with the same top bar — the gold profile chip reading ACTION, the green floppy-disk save chip, and ESC."
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>The Action profile wears the same bar: the label is whatever the profile
+  is called, and the button next to it is the same floppy disk.</sub>
+</p>
+
+## Your save states still load
+
+**The save-state format did not change.** Every save state written by the
+earlier releases loads normally.
+
+This release does not touch the emulator's internals at all — it is an
+app-layer release, like the ones before it — but this is the sentence that
+has to be in every release note, so here it is again.
+
+## The guide, taken again
+
+Every frame of the user guide was re-taken from the **release-signed
+1.0.0.21 APK** — the artifact people actually download, not a local build —
+so the pictures in the guide, in the repository and on the PC Legends site are
+the same 33 frames. The top bar is in most of them, so it had to be.
+
+## Get it
+
+The release is on the [releases page](https://github.com/whereq/whereq-dosbox/releases)
+as tag **v1.0.0.21**. The APK is published as a release asset built by CI from
+that tag, with a `.sha256` sidecar next to it, so you can check what you
+downloaded.
+
+👉 **[github.com/whereq/whereq-dosbox](https://github.com/whereq/whereq-dosbox)** — the source, and the whole history of it.
+
+It runs on **arm64-v8a, armeabi-v7a and x86_64** devices, **Android 6.0 and
+newer**, entirely offline, with no account and no tracking. The project is
+GPL-2.0, and the DOSBox core is embedded with its `AUTHORS`, `ChangeLog`,
+`COPYING` and per-file headers intact. The APK is signed with the same key as
+every release before it, so it installs over 1.0.0.20 without uninstalling it
+first.
+
+If you are new here, the [announcement](/blog/WhereQ-DOSBox-Announcement) says
+what the project is, and the [user guide](/blog/WhereQ-DOSBox-User-Guide)
+walks through every screen of it. [The console that the keyboard became](/blog/WhereQ-DOSBox-1.0.0.9)
+is about the pads Game Mode replaces, [the save that outlives the app](/blog/WhereQ-DOSBox-1.0.0.12)
+about the slots that still load, [the gamepad for your thumb](/blog/WhereQ-DOSBox-1.0.0.15)
+about the second face of the keyboard, [the keyboard you already own](/blog/WhereQ-DOSBox-1.0.0.18)
+about the Bluetooth one, and [the save button on the gamepad](/blog/WhereQ-DOSBox-1.0.0.20)
+about the green chip this release gave an icon. For the whole picture of the
+project, read [WhereQ-DOSBox](/blog/WhereQ-DOSBox); for what a key does inside
+the machine, the [interrupt map](/blog/WhereQ-DOSBox-Interrupts) has it.
+
+Again, **this post is not the documentation.** The documentation is the
+repository: the [user guide](https://github.com/whereq/whereq-dosbox/blob/main/docs/USER-GUIDE.md),
+the [technical reference](https://github.com/whereq/whereq-dosbox/blob/main/docs/TECHNICAL-REFERENCE.md),
+and [the release note](https://github.com/whereq/whereq-dosbox/blob/main/docs/releases/1.0.0.21.md).
+Please read those rather than take my word for it.
+
+## Thank you, DOSBox
+
+None of this is possible without the DOSBox project.
+
+**DOSBox** was written by the [DOSBox Team](https://www.dosbox.com/crew.php) — a volunteer crew who took an operating system from 1994 and made it runnable on every machine the world has produced since, including the ones that did not exist yet. They kept it alive for three decades and gave it away to anyone who wanted it. WhereQ-DOSBox is a thin layer on top of their work, and this release is a thin layer on top of that. The originality, the craft and the generosity are entirely theirs.
+
+This port is built on **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**, the Emscripten build of DOSBox r4305 by [Boris Gjenero](https://github.com/dreamlayers), which grew out of [Ismail Khatib's](https://github.com/CeRiAl) first attempt to compile DOSBox with Emscripten, and rode on the Emscripten work of [Alon Zakai](https://github.com/kripken/). The SDL2 library by [Sam Lantinga](https://github.com/libsdl-org/SDL) carries the window, the audio and the touch input — and the hardware keyboard too.
+
+**DOSBox is a trademark of the DOSBox project**; this port is not affiliated with or endorsed by the DOSBox team.
+
+---
+
+*A button that says ES is a button you read twice. Now it says ESC.*
