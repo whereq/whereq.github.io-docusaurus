@@ -149,6 +149,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#14243d',
     announcements: [
       {
+        title: 'WhereQ-DOSBox 1.0.0.22: one letter, and the truth about ESC',
+        url: '/blog/WhereQ-DOSBox-1.0.0.22',
+        date: '2026-11-28',
+      },
+      {
+        title: 'WhereQ-DOSBox 1.0.0.22：一个字母，和 ESC 的真相',
+        url: '/blog/WhereQ-DOSBox-1.0.0.22-CN',
+        date: '2026-11-28',
+      },
+      {
         title: 'WhereQ-DOSBox 1.0.0.21: the top bar that finally fits',
         url: '/blog/WhereQ-DOSBox-1.0.0.21',
         date: '2026-11-28',

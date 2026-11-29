@@ -1,0 +1,127 @@
+---
+title: "WhereQ-DOSBox 1.0.0.22：一个字母，和 ESC 的真相"
+slug: WhereQ-DOSBox-1.0.0.22-CN
+date: 2026-11-28
+tags: [dosbox, android, emulator, release, retro, open-source, whereq, game-mode, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="WhereQ-DOSBox"
+    sources={{
+      light: '/img/apps/whereq-dosbox-logo.png',
+      dark: '/img/apps/whereq-dosbox-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## 你不得不去读的那个按钮
+
+上一次发版把顶栏理顺了：没有一个键再丢掉自己名字里的字母，ESC 又是 ESC，存档键换成了一张软盘。
+
+金色的那个按钮却还在拼单词：**HYBRID ▾**，下面一行小字写着 *game mode*。在提出这个问题的手机上——窄一点的那种，横屏 2376 像素——那个按钮显示出来是 **HYB** 配 *game*。
+
+而这件事，加多少缩放都救不回来。说明文字可以压到 10pt、9pt、7pt，可压到某个程度，它就不是标签了，是一团糊。那个词从来就放不下。
+
+所以这个按钮不再拼词了。
+
+现在它只写**一个大写字母**：Hybrid 是 **H**，Action 是 **A**，Point & click 是 **P**。一个字符在任何手机上、任何尺寸下都放得下。
+
+<!-- truncate -->
+
+## 三个字母，和那些仍然放得下名字的地方
+
+字母是个小名，不是名字。凡是真需要名字的地方，名字都还在：
+
+- **选择器**里会写全——**H — Hybrid (D-pad + trackball)**、**A — Action (D-pad + buttons)**、**P — Point & click (mouse)**。
+- **用户指南**里有一张表。
+- **读屏软件**听到的是「Game profile: Hybrid. Tap to switch, hold to choose.」——因为一个字母本身，说出来什么也不是。
+
+点一下按钮轮换档案，长按打开选择器。行为一点没变，变的只是按钮的那张脸。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-08-game-mode-hybrid.png"
+    alt="Hybrid 档案下的游戏模式：左边是 L-CLICK、R-CLICK 两个鼠标键，下面是八向 D-pad 和 ARROWS 按钮；右边是 Y、X、CTRL、ALT、轨迹球、SPACE 和 ENT。顶栏上是带着字母 H 的金色档案按钮、绿色的存档按钮（软盘图标）和 ESC 按钮。"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>Hybrid 档案：金色按钮上写着字母 H，顶栏里其余的东西依然各就各位。</sub>
+</p>
+
+## 关于 ESC 的那个问题
+
+然后是那份反馈的另一半，它不是一个抱怨，而是一个问题：
+
+> ESC 按钮看起来在游戏模式里、或者游戏进行过程中完全没反应。它到底有用吗？
+
+诚实的答案是：它只做一件事，而那件事并不是 *menu* 这个词让人以为的那件事。
+
+**ESC 从来没有打开过什么应用菜单。** 应用里根本没有菜单可开。这个按钮做的事，是在模拟出来的那台机器里**按下 Escape 键**——就是 DOS 游戏用来开自己的菜单、或者取消当前操作的那个 Escape。
+
+这件事值得说清楚，因为这个键上有两行字：上面一行是 **ESC**，下面一行是 *menu*。那个 menu 指的是**游戏的**菜单，不是应用的。
+
+所以答案取决于游戏：
+
+- 绑定了 Escape 的游戏——暂停菜单、退出提问、取消操作——会用它。在 Game Mode 里键盘区是收起来的，这个按钮是**屏幕上唯一的 Escape 键**。
+- 不绑定 Escape 的游戏会直接把它忽略掉。DOS 提示符是最简单的例子：键送到了，什么也没发生。《偷金子》也是这样，所以从外面看像是坏了。
+
+证据先在源码里，然后在设备上。这个按钮调用的是 `push("esc")`，native 层把它变成 `SDL_SCANCODE_ESCAPE`，DOSBox 的 mapper 把它放到键盘上，IRQ 1 和 INT 09h 把它送出去，BIOS 把它存进缓冲区——和硬件 Escape 键走的路一模一样。这条路上没有任何应用层的代码。
+
+而这种说法，光读代码是不够的，所以它被量了一遍。一个很小的 DOS 程序被放进模拟出来的那台机器里，让它把 BIOS 交给它的那个字节打印出来。按 ESC 按钮，屏幕上出现的是 **E**（0x1B）；再按一次，那一行就成了 **EE**。**X** 按钮打出 **x**，键盘区上的 **a** 打出 **a**——按钮都是好的，只是那个游戏不理 Escape。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-13-game-mode-save-sheet.png"
+    alt="浮在手柄上面的 Save states 面板：五个档位，顶栏上带着字母 H 的金色档案按钮、带软盘图标的绿色存档键和 ESC 按钮都还在，游戏在后面继续跑着。"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>整条顶栏：字母 H、软盘图标，还有 ESC——游戏拿到手的那个 Escape 键。</sub>
+</p>
+
+## 你的存档还是能读
+
+**存档的格式没有变。** 之前任何版本写下的存档都照样能读回来。
+
+这次发版完全没有碰模拟器的内部——它是应用层的一次发版，和前面几次一样——但这句话每一次发版说明里都必须写，所以这里再写一遍。
+
+## 指南，重新截了一遍
+
+用户指南的每一帧，都是从**正式签名的 1.0.0.22 APK** 上重新截的——是大家真正下载到的那个安装包，不是本地编译出来的——所以指南里、仓库里和 PC Legends 网站上的图片是同一批 33 帧。顶栏在大多数画面里都在，所以它必须重截。
+
+指南现在也把 ESC 按钮到底是个什么东西写清楚了，因为二十次发版以来，一直没有人写下过这件事。
+
+## 去拿它
+
+这次发版在 [releases 页面](https://github.com/whereq/whereq-dosbox/releases)上，标签是 **v1.0.0.22**。APK 是 CI 从这个标签构建、签名后作为 release 附件发布的，旁边还有一个 `.sha256` 文件，你可以核对自己下载到的东西。
+
+👉 **[github.com/whereq/whereq-dosbox](https://github.com/whereq/whereq-dosbox)** —— 源码，以及它全部的历史。
+
+它跑在 **arm64-v8a、armeabi-v7a 和 x86_64** 设备上，**Android 6.0 及以上**，完全离线，不要账号，不做追踪。项目是 GPL-2.0，DOSBox 内核是整个嵌进去的，`AUTHORS`、`ChangeLog`、`COPYING` 和每个文件的头部注释都原样保留。这次发版的 APK 和之前每一次用的是同一把签名密钥，所以直接装在 1.0.0.21 上面就行，不用先卸载。
+
+如果你刚到这里，[宣告](/blog/WhereQ-DOSBox-Announcement-CN)讲清楚这个项目是什么，[用户指南](/blog/WhereQ-DOSBox-User-Guide-CN)带你走遍它的每一屏。[键盘变成掌机的那一刻](/blog/WhereQ-DOSBox-1.0.0.9-CN)说的是游戏模式取代的那两块手柄区，[比 app 活得久的存档](/blog/WhereQ-DOSBox-1.0.0.12-CN)说的是卸载后还能读的那些档位，[给拇指一个掌机](/blog/WhereQ-DOSBox-1.0.0.15-CN)说的是键盘的第二张脸，[你早就有的那把键盘](/blog/WhereQ-DOSBox-1.0.0.18-CN)说的是蓝牙那一把，[手柄上的存档键](/blog/WhereQ-DOSBox-1.0.0.20-CN)说的是那个换成图标的绿键，[终于放得下的顶栏](/blog/WhereQ-DOSBox-1.0.0.21-CN)说的是那条不再切字的栏。要看整个项目的全貌，读 [WhereQ-DOSBox](/blog/WhereQ-DOSBox-CN)；想知道一个键在机器里做了什么，[中断地图](/blog/WhereQ-DOSBox-Interrupts-CN)里有。
+
+再说一遍：**这篇不是文档。** 文档是仓库：[用户指南](https://github.com/whereq/whereq-dosbox/blob/main/docs/USER-GUIDE.md)、[技术参考](https://github.com/whereq/whereq-dosbox/blob/main/docs/TECHNICAL-REFERENCE.md)，还有[这次发版的说明](https://github.com/whereq/whereq-dosbox/blob/main/docs/releases/1.0.0.22.md)。请读那些，而不是听我说。
+
+## 谢谢 DOSBox
+
+这一切都不可能没有 DOSBox 项目。
+
+**DOSBox** 是由 [DOSBox Team](https://www.dosbox.com/crew.php) 写的——一群志愿者，把 1994 年的一个操作系统做成了此后世界上造出来的每一台机器都能跑的东西，包括那些当时还不存在的机器。他们让它活了三十年，然后送给了任何想要的人。WhereQ-DOSBox 是他们工作之上薄薄的一层，这次发版又是那一层之上的薄薄一层。原创性、手艺和慷慨，全都是他们的。
+
+这个移植基于 **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**，也就是 [Boris Gjenero](https://github.com/dreamlayers) 做的 Emscripten 版 DOSBox r4305；它最初来自 [Ismail Khatib](https://github.com/CeRiAl) 第一次尝试用 Emscripten 编译 DOSBox，后来又靠着 [Alon Zakai](https://github.com/kripken/) 的 Emscripten 工作成长起来。窗口、音频和触摸输入由 [Sam Lantinga](https://github.com/libsdl-org/SDL) 的 SDL2 库承担——现在还包括硬件键盘。
+
+**DOSBox 是 DOSBox 项目的商标**；这个移植与 DOSBox 团队没有关联，也没有得到他们的认可。
+
+---
+
+*一个字母永远放得下。名字该待在没有那么挤的地方。*

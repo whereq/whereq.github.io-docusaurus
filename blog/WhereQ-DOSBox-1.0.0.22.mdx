@@ -1,0 +1,186 @@
+---
+title: "WhereQ-DOSBox 1.0.0.22: one letter, and the truth about ESC"
+slug: WhereQ-DOSBox-1.0.0.22
+date: 2026-11-28
+tags: [dosbox, android, emulator, release, retro, open-source, whereq, game-mode, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="WhereQ-DOSBox"
+    sources={{
+      light: '/img/apps/whereq-dosbox-logo.png',
+      dark: '/img/apps/whereq-dosbox-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## The button that had to be read
+
+Last release fixed the top bar so that no chip lost a letter of its own word.
+ESC came back to ESC. The save button became a floppy disk.
+
+The gold button was still spelling a word: **HYBRID ▾**, with *game mode* in
+the smaller line underneath. On the phone that reported it — a narrow one,
+2376 pixels across the landscape — that button rendered as **HYB** over *game*.
+
+And that is the failure no amount of shrinking can fix. A caption can be
+squeezed to 10pt, then 9pt, then 7pt; at some point the text stops being a
+label and starts being a smudge. The word was never going to fit.
+
+So the button stopped spelling.
+
+It carries **one capital letter** now: **H** for Hybrid, **A** for Action, **P**
+for Point & click. One glyph always fits, on every phone, at every size.
+
+<!-- truncate -->
+
+## Three letters, and the names where they are still needed
+
+The letter is a nickname, not the name. Everywhere a name is actually needed,
+the name is still there:
+
+- The **picker** spells it out — *H — Hybrid (D-pad + trackball)*, *A — Action
+  (D-pad + buttons)*, *P — Point & click (mouse)*.
+- The **user guide** has the table.
+- A **screen reader** hears *"Game profile: Hybrid. Tap to switch, hold to
+  choose."* — because a letter on its own says nothing out loud.
+
+Tap the button and the profile cycles. Long-press it and the picker opens. The
+behaviour is exactly what it was; only the face of the button changed.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-08-game-mode-hybrid.png"
+    alt="Game Mode in the Hybrid profile: the left pad carries the L-CLICK and R-CLICK mouse buttons above an eight-way D-pad and the ARROWS button, and the right pad carries Y, X, CTRL, ALT, the trackball, SPACE and ENT. The top bar carries the gold profile button with its letter H, a green save button — a floppy-disk icon — and the ESC button."
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>The Hybrid profile: the gold button carries the letter H, and there is
+  still room for everything else in the bar.</sub>
+</p>
+
+## The question about ESC
+
+Then there was the other half of the report, and it was a question rather than
+a complaint:
+
+> The ESC button looks like it has no effect in game mode, or during game
+> playing. Is it actually useful?
+
+The honest answer is that it does exactly one thing, and that thing is not
+what the word *menu* suggests.
+
+**ESC has never opened an app menu.** There is no app menu to open. What the
+chip does is press the **Escape key inside the emulated machine** — the same
+Escape a DOS game uses for its own menu, or to cancel what it is doing.
+
+That is worth saying plainly, because the chip carries two labels: **ESC** on
+the top line, *menu* underneath. The menu is the *game's* menu, not the app's.
+
+So the answer depends on the game:
+
+- A game that binds Escape — for a pause menu, a quit prompt, a cancel — uses
+  it. In Game Mode this chip is the **only** Escape key on screen, because the
+  keyboard pads are hidden.
+- A game that does not bind Escape ignores it. The DOS prompt is the plainest
+  example: the key arrives and nothing happens. So does 偷金子, which is why it
+  looks broken from the outside.
+
+The proof is in the source, and then on the device. The chip calls `push("esc")`,
+the native layer turns that into `SDL_SCANCODE_ESCAPE`, DOSBox's mapper puts it
+on the keyboard, IRQ 1 and INT 09h carry it, and the BIOS buffers it — exactly
+the path a hardware Escape key takes. No app code sits in that path at all.
+
+And because a claim like that deserves more than a code reading, it was
+measured. A tiny DOS program was placed inside the emulated machine and made to
+print whatever byte the BIOS handed it. Press the ESC chip and it printed **E**
+(0x1B); press it again and the line read **EE**. The **X** chip printed **x**,
+and the keyboard pad's **a** printed **a** — so the chips work, and the game was
+simply ignoring Escape.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-dosbox-13-game-mode-save-sheet.png"
+    alt="The Save states sheet opened over the gamepad: five slots, and the top bar still carrying the gold H profile button, the green floppy-disk save button and the ESC button, with the game running behind."
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>The bar, whole: the letter H, the floppy disk, and ESC — the Escape key
+  the game gets.</sub>
+</p>
+
+## Your save states still load
+
+**The save-state format did not change.** Every save state written by the
+earlier releases loads normally.
+
+This release does not touch the emulator's internals at all — it is an
+app-layer release, like the ones before it — but this is the sentence that has
+to be in every release note, so here it is again.
+
+## The guide, taken again
+
+Every frame of the user guide was re-taken from the **release-signed 1.0.0.22
+APK** — the artifact people actually download, not a local build — so the
+pictures in the guide, in the repository and on the PC Legends site are the
+same 33 frames. The top bar is in most of them, so it had to be.
+
+The guide now also says what the ESC button is, in as many words, because for
+twenty releases nobody had written it down.
+
+## Get it
+
+The release is on the [releases page](https://github.com/whereq/whereq-dosbox/releases)
+as tag **v1.0.0.22**. The APK is published as a release asset built by CI from
+that tag, with a `.sha256` sidecar next to it, so you can check what you
+downloaded.
+
+👉 **[github.com/whereq/whereq-dosbox](https://github.com/whereq/whereq-dosbox)** — the source, and the whole history of it.
+
+It runs on **arm64-v8a, armeabi-v7a and x86_64** devices, **Android 6.0 and
+newer**, entirely offline, with no account and no tracking. The project is
+GPL-2.0, and the DOSBox core is embedded with its `AUTHORS`, `ChangeLog`,
+`COPYING` and per-file headers intact. The APK is signed with the same key as
+every release before it, so it installs over 1.0.0.21 without uninstalling it
+first.
+
+If you are new here, the [announcement](/blog/WhereQ-DOSBox-Announcement) says
+what the project is, and the [user guide](/blog/WhereQ-DOSBox-User-Guide)
+walks through every screen of it. [The console that the keyboard became](/blog/WhereQ-DOSBox-1.0.0.9)
+is about the pads Game Mode replaces, [the save that outlives the app](/blog/WhereQ-DOSBox-1.0.0.12)
+about the slots that still load, [the gamepad for your thumb](/blog/WhereQ-DOSBox-1.0.0.15)
+about the second face of the keyboard, [the keyboard you already own](/blog/WhereQ-DOSBox-1.0.0.18)
+about the Bluetooth one, [the save button on the gamepad](/blog/WhereQ-DOSBox-1.0.0.20)
+about the green chip that got an icon, and [the top bar that finally fits](/blog/WhereQ-DOSBox-1.0.0.21)
+about the row that stopped cutting words. For the whole picture of the
+project, read [WhereQ-DOSBox](/blog/WhereQ-DOSBox); for what a key does inside
+the machine, the [interrupt map](/blog/WhereQ-DOSBox-Interrupts) has it.
+
+Again, **this post is not the documentation.** The documentation is the
+repository: the [user guide](https://github.com/whereq/whereq-dosbox/blob/main/docs/USER-GUIDE.md),
+the [technical reference](https://github.com/whereq/whereq-dosbox/blob/main/docs/TECHNICAL-REFERENCE.md),
+and [the release note](https://github.com/whereq/whereq-dosbox/blob/main/docs/releases/1.0.0.22.md).
+Please read those rather than take my word for it.
+
+## Thank you, DOSBox
+
+None of this is possible without the DOSBox project.
+
+**DOSBox** was written by the [DOSBox Team](https://www.dosbox.com/crew.php) — a volunteer crew who took an operating system from 1994 and made it runnable on every machine the world has produced since, including the ones that did not exist yet. They kept it alive for three decades and gave it away to anyone who wanted it. WhereQ-DOSBox is a thin layer on top of their work, and this release is a thin layer on top of that. The originality, the craft and the generosity are entirely theirs.
+
+This port is built on **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**, the Emscripten build of DOSBox r4305 by [Boris Gjenero](https://github.com/dreamlayers), which grew out of [Ismail Khatib's](https://github.com/CeRiAl) first attempt to compile DOSBox with Emscripten, and rode on the Emscripten work of [Alon Zakai](https://github.com/kripken/). The SDL2 library by [Sam Lantinga](https://github.com/libsdl-org/SDL) carries the window, the audio and the touch input — and the hardware keyboard too.
+
+**DOSBox is a trademark of the DOSBox project**; this port is not affiliated with or endorsed by the DOSBox team.
+
+---
+
+*One letter always fits. The name belongs where there is room for it.*
