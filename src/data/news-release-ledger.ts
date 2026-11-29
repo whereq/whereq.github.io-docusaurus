@@ -372,6 +372,13 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'whereq-dosbox': [
       {
+        version: 'v1.0.0.21',
+        date: '2026-11-28',
+        title:
+          'The gamepad\'s top bar, with room to breathe: the save button is a floppy-disk icon now, and every chip in the bar has room for its own label, release 1.0.0.21',
+        url: tag('whereq-dosbox', 'v1.0.0.21'),
+      },
+      {
         version: 'v1.0.0.20',
         date: '2026-11-27',
         title:
