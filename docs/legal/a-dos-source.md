@@ -24,17 +24,17 @@ where both of them are answered:
 | | |
 |---|---|
 | Version | 1.0.0.0 (`versionCode` 1000000) |
-| Source commit | `8b667f7` |
+| Source commit | `80abbd9` |
 | Licence | GNU General Public License, version 2 |
 | Archive | [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz) |
-| SHA-256 | `e2d6b6fc551b06f8f9646be99197c165a3cf092943fe36929d696861ae72c61b` |
+| SHA-256 | `2a013e458ca25b5f67490a8fac2a1114ed245f7b6ef5a5da158a35b2d1c6f6af` |
 
 Verify it before you build it:
 
 ```sh
 curl -LO https://whereq.github.io/downloads/a-dos-1.0.0.0-source.tar.gz
 sha256sum a-dos-1.0.0.0-source.tar.gz
-# e2d6b6fc551b06f8f9646be99197c165a3cf092943fe36929d696861ae72c61b
+# 2a013e458ca25b5f67490a8fac2a1114ed245f7b6ef5a5da158a35b2d1c6f6af
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
