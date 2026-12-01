@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" role="img" aria-label="Redis value types and their best-fit scenarios. Core types: String for caches, counters and serialized values; Hash for object fields, sessions and carts; List for simple FIFO or LIFO queues; Set for unique membership, tags and dedupe; Sorted Set for leaderboards, priority work and sliding windows; Stream for a durable event log with consumer groups and acknowledgements; Pub/Sub for transient real-time broadcast; HyperLogLog for approximate unique counts; Bitmap for boolean state over numeric IDs; Geospatial for nearby-location queries. Redis 8 folds the former Redis Stack into the core and adds JSON documents, Time Series, five probabilistic structures (Bloom, Cuckoo, Count-Min, Top-K, t-digest), the query engine, and native Vector Sets for similarity search.">
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .nm{font-weight:700;font-size:13px;}
+    .sc{font-size:11px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:10.5px;fill:#7fa7d9;}
+  </style>
+  <rect x="0" y="0" width="920" height="520" fill="#0d1117"/>
+  <text class="t c" x="460" y="34" font-size="16" font-weight="700" fill="#f5a623">Redis value types — pick the structure, not just "a cache"</text>
+  <text class="t c" x="460" y="56" font-size="12" fill="#9da7b3">operations run next to structured data; many single commands are atomic</text>
+
+  <!-- core grid: 5 cols x 2 rows -->
+  <!-- row 1 -->
+  <g>
+    <rect x="16" y="78" width="172" height="92" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+    <text class="t nm" x="30" y="102">String</text>
+    <text class="t sc" x="30" y="122">cache · counters ·</text>
+    <text class="t sc" x="30" y="138">serialized values</text>
+    <text class="mono" x="30" y="160">SET GET INCR</text>
+  </g>
+  <g>
+    <rect x="200" y="78" width="172" height="92" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+    <text class="t nm" x="214" y="102">Hash</text>
+    <text class="t sc" x="214" y="122">object fields ·</text>
+    <text class="t sc" x="214" y="138">sessions · carts</text>
+    <text class="mono" x="214" y="160">HSET HGET HINCRBY</text>
+  </g>
+  <g>
+    <rect x="384" y="78" width="172" height="92" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+    <text class="t nm" x="398" y="102">List</text>
+    <text class="t sc" x="398" y="122">FIFO / LIFO</text>
+    <text class="t sc" x="398" y="138">queues, recent items</text>
+    <text class="mono" x="398" y="160">LPUSH RPOP BLPOP</text>
+  </g>
+  <g>
+    <rect x="568" y="78" width="172" height="92" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+    <text class="t nm" x="582" y="102">Set</text>
+    <text class="t sc" x="582" y="122">unique membership ·</text>
+    <text class="t sc" x="582" y="138">tags · dedupe</text>
+    <text class="mono" x="582" y="160">SADD SISMEMBER SINTER</text>
+  </g>
+  <g>
+    <rect x="752" y="78" width="152" height="92" rx="9" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.5"/>
+    <text class="t nm" x="766" y="102" fill="#f5a623">Sorted Set</text>
+    <text class="t sc" x="766" y="122">leaderboards ·</text>
+    <text class="t sc" x="766" y="138">priority · windows</text>
+    <text class="mono" x="766" y="160">ZADD ZRANGE ZRANK</text>
+  </g>
+  <!-- row 2 -->
+  <g>
+    <rect x="16" y="182" width="172" height="92" rx="9" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.5"/>
+    <text class="t nm" x="30" y="206" fill="#f5a623">Stream</text>
+    <text class="t sc" x="30" y="226">durable event log ·</text>
+    <text class="t sc" x="30" y="242">consumer groups + ack</text>
+    <text class="mono" x="30" y="264">XADD XREADGROUP XACK</text>
+  </g>
+  <g>
+    <rect x="200" y="182" width="172" height="92" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+    <text class="t nm" x="214" y="206">Pub/Sub</text>
+    <text class="t sc" x="214" y="226">transient broadcast ·</text>
+    <text class="t sc" x="214" y="242">offline subs miss msgs</text>
+    <text class="mono" x="214" y="264">PUBLISH SUBSCRIBE</text>
+  </g>
+  <g>
+    <rect x="384" y="182" width="172" height="92" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+    <text class="t nm" x="398" y="206">HyperLogLog</text>
+    <text class="t sc" x="398" y="226">approx. unique counts</text>
+    <text class="t sc" x="398" y="242">at high scale</text>
+    <text class="mono" x="398" y="264">PFADD PFCOUNT</text>
+  </g>
+  <g>
+    <rect x="568" y="182" width="172" height="92" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+    <text class="t nm" x="582" y="206">Bitmap</text>
+    <text class="t sc" x="582" y="226">boolean state over</text>
+    <text class="t sc" x="582" y="242">numeric IDs (DAU)</text>
+    <text class="mono" x="582" y="264">SETBIT BITCOUNT</text>
+  </g>
+  <g>
+    <rect x="752" y="182" width="152" height="92" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+    <text class="t nm" x="766" y="206">Geospatial</text>
+    <text class="t sc" x="766" y="226">nearby stores,</text>
+    <text class="t sc" x="766" y="242">drivers, places</text>
+    <text class="mono" x="766" y="264">GEOADD GEOSEARCH</text>
+  </g>
+
+  <!-- Redis 8 band -->
+  <rect x="16" y="300" width="888" height="200" rx="12" fill="#17130c" stroke="#3a2f1f" stroke-width="1.4"/>
+  <text class="t" x="36" y="328" font-size="14" font-weight="700" fill="#f5a623">New in Redis 8 — Redis Stack folded into the open-source core (one distribution)</text>
+  <text class="t sc" x="36" y="348" font-size="12">no separate modules to install; available to every deployment</text>
+
+  <g>
+    <rect x="36" y="366" width="200" height="110" rx="9" fill="#161b22" stroke="#f5a623" stroke-width="1.3"/>
+    <text class="t nm" x="52" y="390" fill="#f5a623">Vector Set</text>
+    <text class="t sc" x="52" y="410">native similarity search</text>
+    <text class="t sc" x="52" y="426">(HNSW) for AI / RAG</text>
+    <text class="t sc" x="52" y="442">embeddings + KNN</text>
+    <text class="mono" x="52" y="464">VADD VSIM</text>
+  </g>
+  <g>
+    <rect x="252" y="366" width="200" height="110" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.3"/>
+    <text class="t nm" x="268" y="390">JSON</text>
+    <text class="t sc" x="268" y="410">nested documents,</text>
+    <text class="t sc" x="268" y="426">path-level get/set</text>
+    <text class="mono" x="268" y="452">JSON.SET JSON.GET</text>
+  </g>
+  <g>
+    <rect x="468" y="366" width="200" height="110" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.3"/>
+    <text class="t nm" x="484" y="390">Time Series</text>
+    <text class="t sc" x="484" y="410">downsampling,</text>
+    <text class="t sc" x="484" y="426">retention, aggregation</text>
+    <text class="mono" x="484" y="452">TS.ADD TS.RANGE</text>
+  </g>
+  <g>
+    <rect x="684" y="366" width="200" height="110" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.3"/>
+    <text class="t nm" x="700" y="390">Probabilistic</text>
+    <text class="t sc" x="700" y="410">Bloom · Cuckoo ·</text>
+    <text class="t sc" x="700" y="426">Count-Min · Top-K ·</text>
+    <text class="t sc" x="700" y="442">t-digest</text>
+    <text class="mono" x="700" y="464">BF.ADD CF.EXISTS</text>
+  </g>
+  <text class="t sc c" x="460" y="494" font-size="11">…plus the query engine (secondary indexing + full-text + vector search). Amber = the production workhorses.</text>
+</svg>

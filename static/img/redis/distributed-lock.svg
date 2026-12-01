@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 490" role="img" aria-label="Distributed locks in Redis. Acquire with SET lock key, a unique owner token, NX so it only sets if absent, and PX to set a lease expiry. The stale-holder hazard: holder A acquires the lock, then pauses (GC or scheduling), its lease expires, and holder B acquires the same lock — now two holders believe they own it. Therefore never blindly DEL on release; release only if the stored token still matches, atomically via Lua. For high-value correctness add fencing tokens: each acquisition gets a monotonically increasing number, and the protected downstream system rejects any operation carrying an older token.">
+  <defs>
+    <marker id="dl" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+    <marker id="dlr" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f85149"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .hd{font-weight:700;font-size:13px;}
+    .sub{font-size:11.5px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;}
+  </style>
+  <rect x="0" y="0" width="920" height="490" fill="#0d1117"/>
+  <text class="t c" x="460" y="32" font-size="16" font-weight="700" fill="#f5a623">Distributed locks — correct acquire, release, and fencing</text>
+
+  <!-- acquire -->
+  <rect x="16" y="52" width="888" height="70" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="78">Acquire — one atomic command</text>
+  <rect x="300" y="64" width="500" height="34" rx="7" fill="#161b22" stroke="#f5a623" stroke-width="1.3"/>
+  <text class="mono" x="320" y="86" font-size="13"><tspan fill="#c3ccd7">SET</tspan> lock:order:123 <tspan fill="#f5a623">&lt;token&gt;</tspan> <tspan fill="#3fb950">NX</tspan> <tspan fill="#3fb950">PX</tspan> 30000</text>
+  <text class="t sub" x="36" y="112">NX = only if absent · PX = lease/expiry · token = unique owner id</text>
+
+  <!-- stale holder hazard timeline -->
+  <rect x="16" y="138" width="888" height="186" rx="12" fill="#17110f" stroke="#3a2422" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="164" fill="#f85149">The stale-holder hazard (why you never blindly DEL)</text>
+  <!-- timeline -->
+  <line x1="60" y1="300" x2="860" y2="300" stroke="#30363d" stroke-width="2"/>
+  <text class="t sub c" x="860" y="318" text-anchor="end">time →</text>
+  <!-- A acquires -->
+  <line x1="130" y1="190" x2="130" y2="300" stroke="#3fb950" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="130" cy="300" r="5" fill="#3fb950"/>
+  <text class="t c" x="130" y="206" font-size="11" fill="#3fb950">A acquires</text>
+  <text class="t c sub" x="130" y="222">token=A1</text>
+  <!-- A pauses -->
+  <rect x="210" y="258" width="170" height="30" rx="5" fill="#2a1416" stroke="#f85149" stroke-width="1.1"/>
+  <text class="t c" x="295" y="278" font-size="10.5" fill="#f85149">A pauses (GC / sched)</text>
+  <!-- lease expires -->
+  <line x1="470" y1="240" x2="470" y2="300" stroke="#f5a623" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="470" cy="300" r="5" fill="#f5a623"/>
+  <text class="t c" x="470" y="230" font-size="11" fill="#f5a623">lease expires</text>
+  <!-- B acquires -->
+  <line x1="590" y1="190" x2="590" y2="300" stroke="#3fb950" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="590" cy="300" r="5" fill="#3fb950"/>
+  <text class="t c" x="590" y="206" font-size="11" fill="#3fb950">B acquires</text>
+  <text class="t c sub" x="590" y="222">token=B1</text>
+  <!-- A resumes & deletes -->
+  <line x1="720" y1="240" x2="720" y2="300" stroke="#f85149" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="720" cy="300" r="5" fill="#f85149"/>
+  <text class="t c" x="720" y="230" font-size="11" fill="#f85149">A resumes</text>
+  <rect x="640" y="258" width="190" height="30" rx="5" fill="#2a1416" stroke="#f85149" stroke-width="1.2"/>
+  <text class="t c" x="735" y="278" font-size="10.5" fill="#f85149">blind DEL frees B's lock! ✗</text>
+
+  <!-- correct release -->
+  <rect x="16" y="340" width="436" height="134" rx="12" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="366" fill="#3fb950">Correct release — check-and-delete in Lua</text>
+  <rect x="36" y="380" width="396" height="58" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono" x="50" y="400" font-size="10.5" fill="#c3ccd7">if redis.call('GET',k)==token then</text>
+  <text class="mono" x="50" y="416" font-size="10.5" fill="#c3ccd7">  return redis.call('DEL',k)  -- atomic</text>
+  <text class="mono" x="50" y="432" font-size="10.5" fill="#c3ccd7">end  -- else someone else owns it now</text>
+  <text class="t sub" x="36" y="460">Release only if the stored token is still yours.</text>
+
+  <!-- fencing -->
+  <rect x="468" y="340" width="436" height="134" rx="12" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1.3"/>
+  <text class="t hd" x="488" y="366" fill="#3fb950">Fencing tokens — for high-value correctness</text>
+  <rect x="488" y="382" width="70" height="30" rx="5" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.1"/>
+  <text class="mono c" x="523" y="402" fill="#f5a623" font-size="12">33</text>
+  <text class="t c" x="585" y="402" font-size="14" fill="#9da7b3">&lt;</text>
+  <rect x="612" y="382" width="70" height="30" rx="5" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.1"/>
+  <text class="mono c" x="647" y="402" fill="#f5a623" font-size="12">34</text>
+  <text class="t sub" x="700" y="402">monotonic ↑</text>
+  <text class="t sub" x="488" y="436">Downstream system rejects any write carrying a</text>
+  <text class="t sub" x="488" y="454">token older than the newest it has seen → a stale</text>
+  <text class="t sub" x="488" y="470">holder cannot corrupt state even if its lock lingered.</text>
+</svg>

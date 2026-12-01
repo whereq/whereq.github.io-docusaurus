@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" aria-label="Cache-aside pattern. Read path: the application does a GET on Redis; on a hit it returns immediately; on a miss it reads the database, writes the value back to Redis with a TTL, and returns. Write path: update the database first (the source of truth), then invalidate the cache key. Deleting the cache before the database write can let another request repopulate the stale value.">
+  <defs>
+    <marker id="ca" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="9" refY="4.5" orient="auto"><path d="M0,0 L10,4.5 L0,9 Z" fill="#6e7681"/></marker>
+    <marker id="cag" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="9" refY="4.5" orient="auto"><path d="M0,0 L10,4.5 L0,9 Z" fill="#3fb950"/></marker>
+    <marker id="caa" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="9" refY="4.5" orient="auto"><path d="M0,0 L10,4.5 L0,9 Z" fill="#f5a623"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .sub{font-size:11.5px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:11px;fill:#c3ccd7;}
+    .step{font-size:11px;font-weight:700;}
+  </style>
+  <rect x="0" y="0" width="900" height="470" fill="#0d1117"/>
+
+  <!-- READ PATH -->
+  <text class="t" x="24" y="36" font-size="14" font-weight="700" fill="#e6edf3">Read path — cache-aside (lazy loading)</text>
+
+  <rect x="40" y="66" width="150" height="70" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text class="t c" x="115" y="98" font-weight="700" font-size="13">Application</text>
+  <text class="t c sub" x="115" y="118">read request</text>
+
+  <rect x="375" y="66" width="150" height="70" rx="10" fill="#2a2112" stroke="#f5a623" stroke-width="1.6"/>
+  <text class="t c" x="450" y="98" font-weight="700" font-size="13" fill="#f5a623">Redis</text>
+  <text class="t c sub" x="450" y="118">GET key</text>
+
+  <rect x="710" y="66" width="150" height="70" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text class="t c" x="785" y="98" font-weight="700" font-size="13">Database</text>
+  <text class="t c sub" x="785" y="118">source of truth</text>
+
+  <!-- 1 GET -->
+  <path d="M190 90 H371" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#ca)"/>
+  <text class="t step" x="250" y="82" fill="#9da7b3">1 · GET key</text>
+  <!-- HIT return -->
+  <path d="M371 112 H194" stroke="#3fb950" stroke-width="1.8" fill="none" marker-end="url(#cag)"/>
+  <text class="t step" x="250" y="130" fill="#3fb950">HIT · return value</text>
+
+  <!-- 2 MISS to DB -->
+  <path d="M525 90 H706" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#ca)"/>
+  <text class="t step" x="590" y="82" fill="#f85149">2 · MISS → read DB</text>
+  <!-- 3 value back -->
+  <path d="M706 112 H529" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#ca)"/>
+  <text class="t step" x="600" y="130" fill="#9da7b3">3 · value</text>
+
+  <!-- 4 SET + TTL (self loop on Redis) -->
+  <path d="M450 136 V170 H560 V96 H528" stroke="#f5a623" stroke-width="1.6" fill="none" marker-end="url(#caa)"/>
+  <text class="t step" x="572" y="162" fill="#f5a623">4 · SET key + TTL</text>
+  <text class="mono" x="572" y="180">populate cache</text>
+
+  <!-- divider -->
+  <line x1="24" y1="212" x2="876" y2="212" stroke="#263041" stroke-width="1"/>
+
+  <!-- WRITE PATH -->
+  <text class="t" x="24" y="248" font-size="14" font-weight="700" fill="#e6edf3">Write path — update DB first, then invalidate</text>
+
+  <rect x="40" y="272" width="150" height="64" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text class="t c" x="115" y="300" font-weight="700" font-size="13">Application</text>
+  <text class="t c sub" x="115" y="320">write request</text>
+
+  <rect x="710" y="272" width="150" height="64" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text class="t c" x="785" y="300" font-weight="700" font-size="13">Database</text>
+  <text class="t c sub" x="785" y="320">source of truth</text>
+
+  <rect x="375" y="360" width="150" height="62" rx="10" fill="#2a2112" stroke="#f5a623" stroke-width="1.6"/>
+  <text class="t c" x="450" y="388" font-weight="700" font-size="13" fill="#f5a623">Redis</text>
+  <text class="t c sub" x="450" y="408">DEL / invalidate</text>
+
+  <!-- 1 write DB (clear straight line, nothing between) -->
+  <path d="M190 304 H706" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#ca)"/>
+  <text class="t step" x="448" y="294" text-anchor="middle" fill="#9da7b3">1 · UPDATE database (the authority) first</text>
+  <!-- 2 invalidate: DB down-and-left to Redis -->
+  <path d="M785 336 V391 H528" stroke="#f5a623" stroke-width="1.8" fill="none" marker-end="url(#caa)"/>
+  <text class="t step" x="600" y="382" fill="#f5a623">2 · then DEL cache key</text>
+
+  <text class="t sub" x="40" y="446">Why this order: deleting cache <tspan fill="#f85149">before</tspan> the DB write lets a concurrent reader repopulate the <tspan fill="#f85149">old</tspan> value before the write lands.</text>
+  <text class="t sub" x="40" y="464">Invalidation strategy follows your tolerance for staleness; add a TTL as a backstop so a missed invalidation self-heals.</text>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" role="img" aria-label="Hash-tag design, three cases. Good colocation: order:{123}:header, items, and payment share tag 123 and land on one slot, while order:{124} and order:{125} hash to other slots, so different entity IDs distribute evenly. Over-broad tag: {myapp}:user:1, {myapp}:user:2, and {myapp}:order:1 all share the tag myapp, so every key collapses onto a single slot and a single primary — even a huge cluster cannot spread them. Tenant hotspot fix: customer:{BIGBANK} forces one slot, so sub-shard it into {BIGBANK:00} through {BIGBANK:63} to spread the load across many slots.">
+  <defs>
+    <marker id="ht" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+    <marker id="hta" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#3fb950"/></marker>
+    <marker id="htr" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f85149"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;}
+    .sub{font-size:11.5px;fill:#9da7b3;}
+    .hd{font-weight:700;font-size:13px;}
+  </style>
+  <rect x="0" y="0" width="920" height="440" fill="#0d1117"/>
+
+  <!-- Panel 1: good -->
+  <rect x="16" y="16" width="288" height="408" rx="12" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="44" fill="#3fb950">✓ Good colocation</text>
+  <text class="t sub" x="36" y="64">different entity IDs distribute</text>
+
+  <rect x="36" y="80" width="150" height="86" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono" x="48" y="100">order:<tspan fill="#f5a623">{123}</tspan>:header</text>
+  <text class="t mono" x="48" y="120">order:<tspan fill="#f5a623">{123}</tspan>:items</text>
+  <text class="t mono" x="48" y="140">order:<tspan fill="#f5a623">{123}</tspan>:payment</text>
+  <text class="t sub c" x="111" y="158">one order, 3 keys</text>
+  <rect x="214" y="96" width="72" height="54" rx="7" fill="#1b2a3f" stroke="#3fb950" stroke-width="1.4"/>
+  <text class="t c" x="250" y="118" font-size="11" fill="#3fb950">slot X</text>
+  <text class="t c sub" x="250" y="136">primary 1</text>
+  <path d="M186 123 H210" stroke="#3fb950" stroke-width="1.4" fill="none" marker-end="url(#hta)"/>
+
+  <rect x="36" y="196" width="150" height="34" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono" x="48" y="217">order:<tspan fill="#f5a623">{124}</tspan>:…</text>
+  <rect x="214" y="192" width="72" height="42" rx="7" fill="#1b2a3f" stroke="#3fb950" stroke-width="1.4"/>
+  <text class="t c" x="250" y="210" font-size="11" fill="#3fb950">slot Y</text>
+  <text class="t c sub" x="250" y="226">primary 2</text>
+  <path d="M186 213 H210" stroke="#3fb950" stroke-width="1.4" fill="none" marker-end="url(#hta)"/>
+
+  <rect x="36" y="252" width="150" height="34" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono" x="48" y="273">order:<tspan fill="#f5a623">{125}</tspan>:…</text>
+  <rect x="214" y="248" width="72" height="42" rx="7" fill="#1b2a3f" stroke="#3fb950" stroke-width="1.4"/>
+  <text class="t c" x="250" y="266" font-size="11" fill="#3fb950">slot Z</text>
+  <text class="t c sub" x="250" y="282">primary 3</text>
+  <path d="M186 269 H210" stroke="#3fb950" stroke-width="1.4" fill="none" marker-end="url(#hta)"/>
+
+  <text class="t sub" x="36" y="330">Rule: things that must operate</text>
+  <text class="t sub" x="36" y="348">together may share a tag; things</text>
+  <text class="t sub" x="36" y="366">that scale independently must not.</text>
+  <text class="t mono c" x="160" y="400" fill="#3fb950" font-size="12">MGET / multi-key = same slot ✓</text>
+
+  <!-- Panel 2: over-broad -->
+  <rect x="316" y="16" width="288" height="408" rx="12" fill="#1a1012" stroke="#3a1f24" stroke-width="1.3"/>
+  <text class="t hd" x="336" y="44" fill="#f85149">✗ Over-broad tag</text>
+  <text class="t sub" x="336" y="64">distribution collapses to one slot</text>
+
+  <rect x="336" y="84" width="168" height="34" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono" x="348" y="105"><tspan fill="#f85149">{myapp}</tspan>:user:1</text>
+  <rect x="336" y="128" width="168" height="34" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono" x="348" y="149"><tspan fill="#f85149">{myapp}</tspan>:user:2</text>
+  <rect x="336" y="172" width="168" height="34" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono" x="348" y="193"><tspan fill="#f85149">{myapp}</tspan>:order:1</text>
+
+  <rect x="508" y="118" width="78" height="72" rx="8" fill="#2a1416" stroke="#f85149" stroke-width="1.8"/>
+  <text class="t c" x="547" y="148" font-size="12" fill="#f85149">ONE</text>
+  <text class="t c" x="547" y="166" font-size="12" fill="#f85149">slot</text>
+  <path d="M504 101 Q540 101 540 150 L540 114" stroke="#f85149" stroke-width="1.3" fill="none"/>
+  <path d="M504 145 H512" stroke="#f85149" stroke-width="1.4" fill="none" marker-end="url(#htr)"/>
+  <path d="M504 189 Q540 189 540 170 L540 186" stroke="#f85149" stroke-width="1.3" fill="none"/>
+
+  <rect x="336" y="238" width="250" height="150" rx="10" fill="#120a0c" stroke="#3a1f24" stroke-width="1.2"/>
+  <text class="t c" x="461" y="268" font-size="12.5" fill="#f85149">one slot → one primary</text>
+  <text class="t sub c" x="461" y="292">A 100-node cluster still cannot</text>
+  <text class="t sub c" x="461" y="310">spread these three keys — the tag,</text>
+  <text class="t sub c" x="461" y="328">not the cluster size, decides.</text>
+  <text class="t mono c" x="461" y="362" fill="#f85149" font-size="12">every node idle except one ✗</text>
+
+  <!-- Panel 3: tenant hotspot fix -->
+  <rect x="616" y="16" width="288" height="408" rx="12" fill="#1a150f" stroke="#3a2f1f" stroke-width="1.3"/>
+  <text class="t hd" x="636" y="44" fill="#f5a623">⚑ Tenant hotspot → fix</text>
+  <text class="t sub" x="636" y="64">a huge tenant concentrates load</text>
+
+  <rect x="636" y="84" width="248" height="40" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono c" x="760" y="108">customer:<tspan fill="#f85149">{BIGBANK}</tspan>:…</text>
+  <rect x="700" y="138" width="120" height="34" rx="7" fill="#2a1416" stroke="#f85149" stroke-width="1.4"/>
+  <text class="t c" x="760" y="160" font-size="11.5" fill="#f85149">one hot slot</text>
+  <path d="M760 124 V134" stroke="#f85149" stroke-width="1.4" fill="none" marker-end="url(#htr)"/>
+
+  <text class="t c" x="760" y="196" font-size="18" fill="#f5a623">↓ sub-shard</text>
+
+  <rect x="636" y="210" width="248" height="40" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono c" x="760" y="234">customer:<tspan fill="#f5a623">{BIGBANK:00}</tspan>:…</text>
+  <text class="t mono c" x="760" y="268" font-size="13" fill="#9da7b3">… through …</text>
+  <rect x="636" y="282" width="248" height="40" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t mono c" x="760" y="306">customer:<tspan fill="#f5a623">{BIGBANK:63}</tspan>:…</text>
+
+  <text class="t sub c" x="760" y="352">bucket = hash(userId) % 64 →</text>
+  <text class="t sub c" x="760" y="370">spreads across many slots.</text>
+  <text class="t sub c" x="760" y="398">Trade-off: lose natural colocation</text>
+  <text class="t sub c" x="760" y="414">for ops spanning all buckets.</text>
+</svg>

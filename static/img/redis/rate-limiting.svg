@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" role="img" aria-label="Three rate-limiting algorithms in Redis. Fixed window: a counter per window with an expiry — simple, but it permits boundary bursts, for example 100 requests just before the minute ends and another 100 just after the next begins, so up to double the limit crosses the boundary. Sliding window: a Sorted Set stores request IDs scored by timestamp; drop entries older than the window, count the members, and admit or reject — do the cleanup, count and decision atomically with Lua. Token bucket: keep a token count and a last-refill timestamp; tokens refill over time and each request spends one — good when controlled bursts are acceptable.">
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .hd{font-weight:700;font-size:13px;fill:#f5a623;}
+    .sub{font-size:11.5px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:10.5px;fill:#c3ccd7;}
+  </style>
+  <rect x="0" y="0" width="920" height="420" fill="#0d1117"/>
+  <text class="t c" x="460" y="32" font-size="16" font-weight="700" fill="#f5a623">Rate limiting — three algorithms, three trade-offs</text>
+
+  <!-- Fixed window -->
+  <rect x="16" y="52" width="288" height="340" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="80">Fixed window</text>
+  <text class="t sub" x="36" y="100">counter + expiry per window</text>
+  <rect x="36" y="116" width="248" height="34" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono" x="50" y="137"><tspan fill="#3fb950">INCR</tspan> rl:user:min  ·  <tspan fill="#3fb950">EXPIRE</tspan> 60</text>
+  <!-- window viz -->
+  <rect x="40" y="176" width="100" height="40" rx="4" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1"/>
+  <text class="t c sub" x="90" y="200">window N</text>
+  <rect x="160" y="176" width="100" height="40" rx="4" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1"/>
+  <text class="t c sub" x="210" y="200">window N+1</text>
+  <!-- boundary burst -->
+  <circle cx="128" cy="236" r="5" fill="#f85149"/><circle cx="138" cy="236" r="5" fill="#f85149"/><circle cx="148" cy="236" r="5" fill="#f85149"/>
+  <circle cx="158" cy="236" r="5" fill="#f85149"/><circle cx="168" cy="236" r="5" fill="#f85149"/>
+  <line x1="150" y1="170" x2="150" y2="250" stroke="#f85149" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text class="t c" x="150" y="268" font-size="11" fill="#f85149">boundary burst</text>
+  <text class="t sub" x="36" y="300">✓ trivial, O(1), cheap</text>
+  <text class="t sub" x="36" y="320" fill="#f85149">✗ up to 2× limit can cross</text>
+  <text class="t sub" x="36" y="338" fill="#f85149">  the window boundary</text>
+  <text class="t sub" x="36" y="370">Best for coarse, forgiving caps.</text>
+
+  <!-- Sliding window -->
+  <rect x="316" y="52" width="288" height="340" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t hd" x="336" y="80">Sliding window (ZSET)</text>
+  <text class="t sub" x="336" y="100">request IDs scored by timestamp</text>
+  <!-- zset viz -->
+  <rect x="336" y="116" width="248" height="60" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono" x="350" y="136"><tspan fill="#3fb950">ZREMRANGEBYSCORE</tspan> k 0 now-W</text>
+  <text class="mono" x="350" y="152"><tspan fill="#3fb950">ZADD</tspan> k now id · <tspan fill="#3fb950">ZCARD</tspan> k</text>
+  <text class="mono" x="350" y="168">admit if count ≤ limit</text>
+  <!-- window slide -->
+  <line x1="356" y1="210" x2="564" y2="210" stroke="#30363d" stroke-width="2"/>
+  <rect x="440" y="196" width="124" height="28" rx="4" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.2"/>
+  <text class="t c" x="502" y="215" font-size="10" fill="#f5a623">last W seconds</text>
+  <circle cx="380" cy="210" r="4" fill="#6e7681"/><circle cx="410" cy="210" r="4" fill="#6e7681"/>
+  <circle cx="460" cy="210" r="4" fill="#3fb950"/><circle cx="490" cy="210" r="4" fill="#3fb950"/><circle cx="540" cy="210" r="4" fill="#3fb950"/>
+  <text class="t sub" x="336" y="250">old entries drop off the left as</text>
+  <text class="t sub" x="336" y="268">the window slides right.</text>
+  <text class="t sub" x="336" y="298">✓ accurate, no boundary burst</text>
+  <text class="t sub" x="336" y="318" fill="#f5a623">! do all 3 ops atomically (Lua)</text>
+  <text class="t sub" x="336" y="338" fill="#9da7b3">  else races admit over the cap</text>
+  <text class="t sub" x="336" y="370">Cost: stores every request ID.</text>
+
+  <!-- Token bucket -->
+  <rect x="616" y="52" width="288" height="340" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t hd" x="636" y="80">Token bucket</text>
+  <text class="t sub" x="636" y="100">token count + last-refill time</text>
+  <!-- bucket viz -->
+  <path d="M700 130 L820 130 L808 220 L712 220 Z" fill="#0f1a14" stroke="#f5a623" stroke-width="1.4"/>
+  <rect x="716" y="176" width="88" height="40" fill="#1f6f43" opacity="0.7"/>
+  <circle cx="730" cy="196" r="5" fill="#3fb950"/><circle cx="748" cy="196" r="5" fill="#3fb950"/><circle cx="766" cy="196" r="5" fill="#3fb950"/><circle cx="784" cy="196" r="5" fill="#3fb950"/>
+  <text class="t c sub" x="760" y="244">tokens refill over time</text>
+  <text class="t c" x="760" y="120" font-size="11" fill="#f5a623">↑ refill rate</text>
+  <text class="t sub" x="636" y="290">each request spends 1 token;</text>
+  <text class="t sub" x="636" y="308">empty bucket → reject.</text>
+  <text class="t sub" x="636" y="338">✓ allows controlled bursts</text>
+  <text class="t sub" x="636" y="370">Best when burstiness is OK.</text>
+</svg>

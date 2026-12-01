@@ -1,0 +1,573 @@
+---
+title: "Responsible AI, in Practice — Narrow, Generative, Agentic, and the Risk That Rides With Them"
+slug: Responsible-AI-A-Practical-Guide
+date: 2026-11-30
+tags: [ai, responsible-ai, machine-learning, generative-ai, agentic-ai, ai-governance, ai-risk, essay]
+authors: whereq
+---
+
+Most of what we call "AI" at work is narrower than the word suggests, and the
+risk that comes with it is more ordinary — and more avoidable — than the
+headlines imply. This is a practical, organization-neutral guide to the AI you
+actually touch: how the pieces fit together, how to prompt and verify, where
+the risk hides across the lifecycle, and the human oversight that has to stay
+in the loop.
+
+It is written to be read once and used often. The diagrams are the load-bearing
+parts; the prose is there to connect them.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0 0.5rem'}}>
+  <img src="/img/responsible-ai/concept-map.svg" alt="Nested diagram: Artificial Intelligence contains Machine Learning, which contains Deep Learning, which contains Generative AI; Agentic AI builds on top and adds planning, tools, and actions." width="100%" />
+</figure>
+
+<!-- truncate -->
+
+> **Scope note.** This guide is organization-neutral on purpose. The governance
+> workflow near the end is a useful *reference pattern*, not a substitute for
+> your own policies, legal requirements, or approval bodies. Where a scenario
+> once depended on a particular institution or product, it has been reframed as
+> a general business situation.
+
+---
+
+## 1. What "AI" actually means today
+
+### Narrow AI is the AI you use
+
+Almost every AI system in practical use today is **Artificial Narrow
+Intelligence (ANI)** — built to do a bounded job: classify an image, flag a
+suspicious transaction, forecast demand, recommend content, summarize a
+document, draft a message.
+
+**Artificial General Intelligence (AGI)** — a system that could learn, reason,
+and adapt across domains at human level — is a future concept. It is not a
+property of the tools on your desk today, and it is a mistake to reason about
+today's systems as if it were.
+
+| Dimension | Narrow AI | Artificial General Intelligence |
+|---|---|---|
+| Scope | Specific tasks, bounded domains | Broad range of tasks |
+| Adaptation | Designed and evaluated for defined use | Would transfer learning broadly |
+| Strength | High performance on a focused task | General-purpose reasoning |
+| Status | Widely deployed | Not currently established |
+
+### Traditional software, or AI?
+
+A good first question for any problem: **can the rules be written down
+completely?** If they can, you probably want ordinary software — it is
+predictable, testable, and gives the same answer every time. If they can't,
+and the answer lives in patterns inside messy data, that is where machine
+learning earns its place.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/traditional-vs-ml.svg" alt="Decision guide: define the problem; if the rules can be fully specified, use traditional software and validate deterministic behaviour; otherwise, if useful patterns exist in data, evaluate machine learning and validate quality, bias, and uncertainty; if not, collect evidence or redesign, and iterate." width="100%" />
+</figure>
+
+- A **mortgage payment calculator** is traditional software: principal, rate,
+  and term go into a known formula and out comes an exact payment.
+- **Suspicious-transaction detection** is AI: you can't write a rule for every
+  fraud pattern, so a model learns from history and flags what *resembles*
+  trouble.
+
+> **Key takeaway.** AI is for problems without a complete set of explicit rules.
+> Its predictions are valuable but not guaranteed — so its outputs need
+> validation and oversight that deterministic software does not.
+
+### AI is broader than generative AI
+
+A system can be AI without generating a single word. A model that estimates the
+probability an applicant repays a loan is an AI/ML use case — no chatbot, no
+large language model required. "I don't use AI, I only run scoring models" is a
+contradiction in terms.
+
+### Five words that describe one family
+
+These aren't five separate technologies — they're nested capabilities.
+
+| Term | Meaning | Typical capability |
+|---|---|---|
+| **Artificial Intelligence** | Machine-based systems doing cognition-like tasks | Perception, prediction, decision support |
+| **Machine Learning** | AI that learns patterns from data | Classification, prediction, clustering |
+| **Deep Learning** | ML with multi-layer neural networks | Language, speech, image recognition |
+| **Generative AI** | AI that creates new content | Text, images, audio, video, code |
+| **Agentic AI** | AI that pursues a goal via planning and tools | Multi-step task execution with autonomy |
+
+Each step up adds value — and adds risk. The important shift is at the end:
+**an incorrect generated answer is not the same as an incorrect action carried
+out automatically.** Hold that thought; the whole second half of this guide
+turns on it.
+
+---
+
+## 2. Machine learning, concretely
+
+Machine learning is the subset of AI that learns from data instead of relying
+only on hand-written rules. It is built for a *specific* task; it does not
+quietly acquire general intelligence along the way.
+
+The clearest mental model is three stages — and a feedback loop that most
+diagrams forget to draw:
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/ml-pipeline.svg" alt="Machine learning pipeline: input (relevant data) to processing (the model learns or applies patterns) to output (a prediction, score, or classification) to a human or system action, with feedback and outcomes looping back into processing." width="100%" />
+</figure>
+
+The quality of the output depends on the data, the model, the operating
+environment, **and how the result is used.** A perfect score handed to the
+wrong decision is still a bad outcome.
+
+**Where you meet it:**
+
+- **Fraud / anomaly detection** — transaction history in; a risk score or a
+  flag out.
+- **Customer-service insight** — complaints and support logs in; recurring
+  themes and likely causes out.
+- **Credit or eligibility risk** — application data and past outcomes in; a
+  probability score out.
+- **Deep-learning jobs** — reading signatures, transcribing speech, translating
+  and classifying documents, extracting fields from scanned forms.
+
+A real-time fraud flag on a payment is a *classification* use case — the model
+labels a new event as legitimate or suspicious. It is **not** generative AI; it
+produces a score, not a paragraph.
+
+### ML practices worth keeping
+
+1. Define the decision the model is meant to support.
+2. Use representative, relevant, lawfully obtained data.
+3. Separate training, validation, and test data.
+4. Judge false positives and false negatives — not just overall accuracy.
+5. Test across population groups and operating conditions.
+6. Document assumptions, limitations, intended use, and *prohibited* use.
+7. Monitor for data and model drift after launch.
+8. Give people a way to review, challenge, and appeal outcomes that affect them.
+
+---
+
+## 3. Generative AI and agentic AI
+
+### Generative AI drafts; you remain responsible
+
+Generative AI uses learned patterns to create new content — emails, summaries,
+code, images, rewrites, outlines. Large language models (including GPT-style
+models) generate text by estimating the likely next token given the context.
+That makes them fluent. It does **not** make them true.
+
+> **Remember.** AI creates a draft. The person using it owns the final output.
+
+### Agentic AI doesn't just write — it acts
+
+An agent interprets a goal, breaks it into subtasks, picks tools, observes
+results, and keeps going with some autonomy. It might research across approved
+sources, analyze data, summarize, draft replies, create or update records, or
+schedule events — *if it has been granted those permissions.*
+
+The loop looks simple. The guardrails are the whole point.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/agent-loop.svg" alt="A bounded agent loop: user defines a goal; the agent interprets it, plans subtasks, selects an approved tool, executes a bounded action, and observes the result; if the goal is not yet met and still in scope it re-plans; when met, it presents the result for review and a human approves any consequential action." width="100%" />
+</figure>
+
+The loop must be bounded by explicit permissions, scope, validation, and stop
+conditions. **An agent should not be allowed to expand its own authority just
+because doing so would help it finish the task.**
+
+| Pattern | What it does | Example |
+|---|---|---|
+| Research assistant | Gathers from permitted sources, cites | A briefing from project docs and notes |
+| Data analyst assistant | Surfaces patterns and outliers | Summarizes recurring themes in survey results |
+| Knowledge assistant | Answers from a controlled knowledge base | Answers team questions from approved docs |
+| Workflow agent | Coordinates a bounded sequence of tasks | Drafts a reply and *proposes* a meeting — waits for approval before sending |
+
+### When an error becomes an action
+
+This is the heart of agentic risk. With a text assistant, a mistake sits in a
+draft. With an agent, a mistake can *fire.*
+
+- **Actioned errors.** A hallucination becomes the basis for a real action — an
+  agent misreads a notice as a confirmed fee increase and submits a payment
+  change. *Controls:* verify source evidence, require approval for financial or
+  external actions, set transaction limits, keep an audit trail.
+- **Purpose drift.** The agent quietly expands the task — asked to draft replies
+  and book *requested* meetings, it starts booking meetings nobody asked for.
+  *Controls:* define allowed and prohibited actions, constrain tools and
+  permissions, require approval before messages are sent or meetings booked.
+- **Expanded blast radius.** One mistake repeats at machine speed across many
+  outputs — a misread policy update propagates into dozens of summaries and
+  documents. *Controls:* limit batch size, stage rollouts, log actions, monitor
+  outputs, support rollback, and stop on anomalies.
+
+> **Key takeaway.** The more autonomy, access, and scale a system has, the
+> stronger its guardrails and oversight must be.
+
+---
+
+## 4. Prompting and verifying
+
+### Three ingredients of a strong prompt
+
+A useful prompt makes three things explicit — **objective** (what to do),
+**context** (who it's for and why), and **output** (format, length, detail).
+
+> ❌ *Weak:* "Summarize this."
+>
+> ✅ *Strong:* "Summarize this project document for a senior leadership
+> audience. Highlight key decisions, material risks, unresolved questions, and
+> recommended next steps. No more than five concise bullets, and distinguish
+> confirmed facts from assumptions."
+
+Four habits do most of the work: **set the goal**, **ask for sources**,
+**define the scope**, and **own the output** — review and verify before you
+share or act. A reusable template:
+
+```text
+Objective:     What you want the assistant to do.
+Context:       Background, audience, purpose, constraints.
+Source:        Which files or approved sources it may use.
+Scope:         What to include, exclude, assume, or avoid.
+Output:        Format, length, tone, structure, detail.
+
+Quality checks:
+  - Separate facts from assumptions.
+  - Identify missing information.
+  - Cite or point to supporting sources.
+  - Do not invent figures, policies, or references.
+  - State uncertainty and limitations.
+```
+
+### Hallucinations, and how to catch them
+
+A **hallucination** is output that is inaccurate, unsupported, or fabricated —
+often delivered confidently. The danger zones are predictable: current prices
+and rates, dates and availability, legal and regulatory statements, contractual
+commitments, names and quotations and citations, and technical instructions
+that touch production systems.
+
+A number that sounds professional is not a number that has been checked.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/verification.svg" alt="Verification workflow: the AI produces an answer; identify its factual claims; check each against authoritative sources; if supported, retain with a citation; if not, correct, qualify, or remove it, then ask whether it can be independently verified — if yes retain, if no state uncertainty or do not use it; a human reviews the final output." width="100%" />
+</figure>
+
+If a drafted email contains a specific rate or fee, don't trust the prose —
+replace the figure with a value verified from an authoritative, current source.
+
+### The assistant only knows what it can see
+
+An AI assistant can use only what its tools, files, permissions, and configured
+knowledge sources expose. It cannot summarize what it cannot access. So:
+existing access controls still apply; missing or outdated inputs produce
+incomplete answers; a meeting summary can't capture a side conversation or a
+whiteboard that was never recorded; and a password on a file does not make that
+file safe to feed into an unapproved tool.
+
+**Good uses** (with normal review): first drafts, summaries of material you're
+authorized to see, gathering from approved sources, rewriting for tone or
+clarity, explaining unfamiliar concepts. **Uses that need caution or shouldn't
+be delegated:** consequential decisions without human review; final
+customer-facing advice or regulated communications without approval; sharing
+claims you can't verify; treating a partial transcript as a complete record;
+uploading confidential or personal data to a tool not approved for it.
+
+---
+
+## 5. Where the risk actually lives
+
+AI can create new risk and amplify risk you already carry — financial loss,
+operational disruption, reputational damage, lost trust, unfair outcomes, and
+legal, privacy, or security consequences. Two broad buckets are worth naming:
+**adoption risk** (the tool fails to deliver, or is relied on where it
+shouldn't be) and **governance risk** (unclear ownership, oversight, or
+controls). It matters for four durable reasons — **trust, compliance, ethics,
+and resilience.**
+
+The most useful lens is the lifecycle. Trace **Input → Processing → Output →
+Use**, and the risks sort themselves.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/lifecycle-risk.svg" alt="Risk across the AI lifecycle: input (data and permissions) carries data-quality, privacy, and bias risks; processing (features, assumptions, model, code) carries model flaws, data poisoning, and implementation risks; output carries hallucination, misuse, and misinterpretation risks; use carries over-reliance and unsafe-action risks." width="100%" />
+</figure>
+
+**Input risks** live in the data. Poor quality (an outdated address that
+misroutes a notice), disclosure of personal information (identifiers leaking
+through prompts or logs), privacy and consent (data collected for one purpose
+reused for another), and **bias** — historical lending records that encode
+discrimination, which a model will faithfully reproduce. *Good practice:*
+validate at collection, minimize and redact, define purpose and legal basis,
+and test outcomes across groups.
+
+**Processing risks** live in the model and the code. Flawed assumptions (longer
+tenure *always* means lower risk — penalizing stable gig workers), spurious
+correlations (a classifier that learns "couch" instead of "cat"), data
+poisoning (fake reviews steering a recommender), and plain bugs (a date parsed
+as text, so an age calculation goes wrong). *Good practice:* document and test
+assumptions, use diverse data and explainability, protect pipelines, and apply
+ordinary software engineering — tests, review, schema and type validation.
+
+**Output risks** live in how results are read and used. Fabricated answers,
+**mistaking correlation for causation** (office-supply spending "caused" a
+company's failure), inappropriate use (generating deceptive or impersonation
+content), and ignoring assumptions (a house-price model that forgets current
+market conditions). *Good practice:* verify material claims, explain what the
+model measures, define acceptable use, and keep assumptions visible.
+
+> **Worked example.** An applicant from a neighbourhood historically affected by
+> discriminatory lending is denied a loan by a model trained on decades of that
+> history. The primary risk originates at **Input** — biased historical data —
+> which the model then learns and reproduces. Model design still needs review,
+> but the source data is where it started.
+
+### Risks AI tends to amplify
+
+| Risk area | A general example |
+|---|---|
+| **Cybersecurity** | A system is manipulated into reaching data outside its intended environment |
+| **Data management** | A model trained on poorly governed data produces unreliable results |
+| **ESG** | Social bias in data is amplified; needless model usage burns compute |
+| **Technology** | A chatbot's supporting service fails and interrupts customer service |
+| **Legal** | People harmed by an automated decision bring proceedings |
+| **Model** | A once-accurate demand model degrades as conditions change |
+| **Operational** | An agent bypasses a required approval and completes a wrong transaction |
+| **People** | Staff aren't trained to interpret or challenge model outputs |
+| **Privacy** | Voiceprints collected for verification without consent or legal basis |
+| **Regulatory** | A screening tool misses transactions tied to money laundering |
+| **Third-party** | A vendor's model is an opaque black box with no explainability |
+
+Risk management does not end at launch. **Approval at launch does not guarantee
+ongoing safety.**
+
+---
+
+## 6. Responsible AI, as everyday practice
+
+Five principles give the whole thing a spine. Exact wording varies by
+organization and jurisdiction, but the shape holds:
+
+1. **Accountability and human oversight.** A person or team stays responsible.
+   AI assistance never transfers accountability to the model. *Require
+   qualified human review for consequential and customer-facing outputs.*
+2. **Fairness and equity.** Assess inputs, behavior, and outcomes for unfair
+   bias. *Test across groups; provide correction and appeal routes.*
+3. **Transparency and explainability.** People should know when AI is used where
+   disclosure is required, what it's for, and what its limits are. *Don't
+   present AI-generated content as verified expert judgment.*
+4. **Safety and security.** Protect information and systems across the
+   lifecycle. *Approved tools, least-privilege permissions, data minimization,
+   monitoring.*
+5. **Reliability and robustness.** Test, monitor, and build for resilience.
+   *Validate outputs, test edge cases, watch for drift, keep an incident plan.*
+
+The principle that gets violated most often is the first one. A professional who
+uses an assistant to draft a customer recommendation **and sends it without
+review** has not saved time — they have skipped the step that made them
+accountable in the first place.
+
+### The two-question test
+
+Before you put information *into* a tool, or rely on what comes *out*:
+
+1. **Would I be comfortable if this prompt or data appeared in an organizational
+   record?** (It may well be retained.)
+2. **Can I verify the output before anyone else relies on it?**
+
+The first protects sensitive information; the second protects everyone
+downstream. Put together, they become a short decision path:
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/data-handling.svg" alt="Data-handling decision path: is the tool approved for this purpose and data? If no or unsure, stop and check policy. If yes, does the prompt contain sensitive data? If yes, is that data explicitly permitted here? If not, stop. Otherwise minimise data and proceed within controls, then verify the output before using it with human accountability." width="100%" />
+</figure>
+
+**Do:** follow policy, know when you're using AI, apply judgment, think before
+you prompt, verify output, watch for bias, keep learning, report concerns, and
+use only approved tools and devices. **Don't:** rely on AI alone for critical
+decisions, generate malicious or misleading content, ignore privacy or
+fairness, assume AI is infallible, feed confidential or personal data into
+unapproved tools, or bypass established review and approval.
+
+---
+
+## 7. Governance that doesn't get in the way
+
+Governance isn't a committee that says no — it's a way to make responsibility
+explicit *before* something goes wrong. A common reference model is the **Three
+Lines of Defence**. The names vary; the separation is the point.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/three-lines.svg" alt="Three Lines of Defence: the first line (business and technology owners) identifies, manages, and monitors risk; the second line (risk, compliance, privacy, and specialist oversight) provides independent challenge; the third line (internal audit or independent assurance) assures governance and controls — all focused on the AI use case and its controls." width="100%" />
+</figure>
+
+- **First line** — business and technology owners — identify, assess, manage,
+  and monitor risk. They *own* it.
+- **Second line** — risk, compliance, privacy, security, model-risk — provide
+  independent oversight and challenge. They challenge the first line; they don't
+  replace it.
+- **Third line** — internal audit — provides independent assurance that the
+  controls and governance actually work.
+
+### Intake: a pattern for new AI
+
+Before a new AI solution goes live, a simple three-step intake makes the risk
+visible and decides what review it needs.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/governance-intake.svg" alt="Governance intake: step one, submit an AI use-case intake; step two, cross-functional review; step three, a governance decision to proceed with conditions, request more information (looping back to review), or not proceed and stop or redesign." width="100%" />
+</figure>
+
+The sponsor describes the use case — purpose, users, data, benefits, behavior,
+vendors, and planned autonomy. A cross-functional group reviews it across
+compliance, privacy, security, architecture, operational risk, model and data
+quality, third-party risk, and business value. The right governance body then
+decides: proceed (with conditions and owners documented), send back for more
+information, or stop. Intake typically applies to new AI solutions, new
+generative or agentic use cases, new vendors, AI features bolted onto an
+existing platform, material changes, and new data sources or permissions that
+change the risk profile.
+
+**A commercially available product is not automatically approved for your
+organization or your use case.** "It's a paid product" is not a risk assessment.
+
+### The staged assessment, and life after approval
+
+An intake decision can trigger deeper assessments — data-impact, AI-specific,
+third-party, privacy-impact, threat-risk — depending on what the initiative
+touches.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/responsible-ai/risk-assessment.svg" alt="Staged risk-assessment workflow: pre-screen all new initiatives; if it involves AI or a material change, run the screener and decide whether a full risk assessment is required; if yes, complete it, determine specialist assessments, and record findings, mitigations, owners, and approval; either way, monitor throughout the lifecycle." width="100%" />
+</figure>
+
+Names, triggers, and sequencing differ between organizations — confirm your own
+process rather than treating any table as universal. And the real work starts
+*after* approval: a named business and technical owner, documented intended and
+prohibited use, data lineage and access controls, model validation criteria,
+human review and escalation paths, logging proportionate to the risk,
+monitoring for drift and misuse, change management for model/prompt/data/vendor
+changes, and incident-response, rollback, and retirement plans.
+
+---
+
+## 8. Check yourself
+
+Ten quick questions — answers folded underneath. If a couple surprise you, the
+section above it is worth a second read.
+
+<details>
+<summary><strong>1.</strong> "I don't use AI — I only run credit-scoring models." Is credit scoring AI?</summary>
+
+**Yes.** AI is broader than generative AI. A system that uses data and
+algorithms to make predictions, recommendations, classifications, or decisions
+can be AI. A credit-risk model that estimates default likelihood is a textbook
+ML use case.
+</details>
+
+<details>
+<summary><strong>2.</strong> A payment is flagged in real time before any loss. Which use case is it?</summary>
+
+**Fraud detection** — the model classifies a new transaction as legitimate or
+suspicious from learned patterns. It is classification, not generative AI.
+</details>
+
+<details>
+<summary><strong>3.</strong> An email agent starts booking meetings nobody requested and adding out-of-scope recommendations. What is this?</summary>
+
+**Purpose drift** — the agent is pursuing its goal without bounded guardrails.
+Add explicit scope limits and human approval gates before external messages or
+meetings are created.
+</details>
+
+<details>
+<summary><strong>4.</strong> A drafted email quotes a confident product rate that matches no authoritative source. What happened, and what do you do?</summary>
+
+The model likely **hallucinated** a plausible figure. Confidence is not
+correctness — replace it with a value verified against a current, authoritative
+source.
+</details>
+
+<details>
+<summary><strong>5.</strong> An applicant from a historically redlined area is denied by a model trained on that history. Which stage introduced the primary risk?</summary>
+
+**Input** — biased historical training data. The model learns and reproduces the
+pattern.
+</details>
+
+<details>
+<summary><strong>6.</strong> Someone sends an AI-drafted customer recommendation without review. Which principle is most directly violated?</summary>
+
+**Accountability and human oversight.** The person remains accountable; required
+human review must happen before the output goes out.
+</details>
+
+<details>
+<summary><strong>7.</strong> Which pair of questions is most useful before trusting a tool with sensitive data?</summary>
+
+"Would I be comfortable if this prompt or data appeared in an organizational
+record?" and "Can I verify the output before anyone else relies on it?" — data
+handling, then accountability.
+</details>
+
+<details>
+<summary><strong>8.</strong> An eligibility model shows very different approval rates across groups. Which line primarily provides independent challenge?</summary>
+
+The **second line** — risk and compliance oversight. The first line still owns
+and must remediate the risk; internal audit provides independent assurance.
+</details>
+
+<details>
+<summary><strong>9.</strong> "We can skip governance intake — the tool is commercially available." True?</summary>
+
+**No.** Commercial availability does not establish that a product meets your
+organization's privacy, security, data-handling, compliance, and operational
+requirements. A new vendor or use case goes through intake.
+</details>
+
+<details>
+<summary><strong>10.</strong> A free online tool can analyze customer portfolios and isn't on the approved list. What should you do?</summary>
+
+**Don't use it for organizational information unless it's been approved.** If
+there's a genuine need, request review. Removing names does not automatically
+make data anonymous or safe to disclose.
+</details>
+
+---
+
+## 9. The checklists worth keeping
+
+**Before using an assistant** — is the tool approved for this task and data
+type? Am I authorized to provide this information? Have I stripped unnecessary
+personal or confidential data? Have I stated objective, context, scope, and
+output? Have I asked for assumptions and sources?
+
+**Before relying on its output** — have I checked important facts against
+authoritative sources? Are figures, dates, names, quotations, and citations
+right? Have I named the missing context and limits? Have I weighed bias and
+fairness? Is it right for the audience? Do I have required approval? **Am I
+personally accountable for the result?**
+
+**Before deploying a use case** — is the problem clearly defined and is AI the
+right fit? Is there a named accountable owner? Are intended use, prohibited
+use, and autonomy boundaries documented? Are data provenance, quality,
+permissions, privacy, and retention addressed? Have assumptions, performance,
+robustness, and fairness been tested? Have security, third-party, legal,
+compliance, and operational risks been assessed? Are human review, escalation,
+logging, and monitoring in place? Are rollback, incident response, and
+retirement plans defined? Has the applicable governance process been completed?
+
+### A five-word mental model
+
+```text
+UNDERSTAND   Know what kind of AI you're using, and what it can't do.
+PROTECT      Use approved tools; guard personal and confidential data.
+VERIFY       Treat output as a draft until evidence supports it.
+CONTROL      Limit permissions, autonomy, scale, and downstream actions.
+OWN          Keep human accountability for decisions and outcomes.
+```
+
+---
+
+AI can help people see patterns, create content, and coordinate complex work.
+None of that removes uncertainty, bias, security exposure, or the need for
+someone to answer for the result. Responsible AI is just the pairing of capable
+technology with good data, clear governance, real controls, continuous
+monitoring, and human judgment that stays switched on.
+
+**Use AI to extend human capability — not to outsource responsibility.**

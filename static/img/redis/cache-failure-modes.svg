@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" role="img" aria-label="The three classic cache failure modes and the hit-ratio that governs them. Stampede (thundering herd): many requests miss the same freshly-expired hot key and hit the database together; mitigate with single-flight request coalescing, stale-while-revalidate, logical expiry, and TTL jitter. Avalanche: a large population of keys expires at the same moment and floods the backing store; mitigate with jittered and staggered TTLs, cache warm-up, stale serving, and circuit breakers. Penetration: repeated requests for data that does not exist miss both Redis and the database; mitigate with short negative caching and a Bloom filter. Hit-ratio math: at 100,000 requests per second, a 99 percent hit rate sends about 1,000 per second to the database, but a 90 percent hit rate sends about 10,000 per second — a 9-point drop is roughly 10 times the miss traffic.">
+  <defs>
+    <marker id="fm" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f85149"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .hd{font-weight:700;font-size:14px;fill:#f85149;}
+    .sub{font-size:11.5px;fill:#9da7b3;}
+    .mit{font-size:11.5px;fill:#3fb950;}
+  </style>
+  <rect x="0" y="0" width="920" height="500" fill="#0d1117"/>
+  <text class="t c" x="460" y="32" font-size="16" font-weight="700" fill="#f5a623">Cache failure modes — where the database gets hurt</text>
+
+  <!-- Panel 1 Stampede -->
+  <rect x="16" y="52" width="288" height="306" rx="12" fill="#17110f" stroke="#3a2422" stroke-width="1.3"/>
+  <text class="hd t" x="36" y="80">Stampede</text>
+  <text class="t sub" x="36" y="98">(thundering herd)</text>
+  <text class="t sub" x="36" y="120">Many requests miss the <tspan fill="#f5a623">same</tspan></text>
+  <text class="t sub" x="36" y="136">freshly-expired <tspan fill="#f5a623">hot key</tspan> and</text>
+  <text class="t sub" x="36" y="152">hit the DB together.</text>
+  <!-- mini viz: many arrows to one DB -->
+  <g>
+    <circle cx="60" cy="186" r="5" fill="#f85149"/><circle cx="80" cy="186" r="5" fill="#f85149"/><circle cx="100" cy="186" r="5" fill="#f85149"/><circle cx="120" cy="186" r="5" fill="#f85149"/><circle cx="140" cy="186" r="5" fill="#f85149"/>
+    <path d="M60 192 L150 214" stroke="#f85149" stroke-width="1" fill="none"/>
+    <path d="M100 192 L150 214" stroke="#f85149" stroke-width="1" fill="none"/>
+    <path d="M140 192 L154 214" stroke="#f85149" stroke-width="1" fill="none" marker-end="url(#fm)"/>
+    <rect x="160" y="200" width="120" height="34" rx="6" fill="#2a1416" stroke="#f85149" stroke-width="1.3"/>
+    <text class="t c" x="220" y="222" font-size="11" fill="#f85149">one DB row</text>
+  </g>
+  <text class="t mit" x="36" y="266" font-weight="700">Mitigate</text>
+  <text class="t mit" x="36" y="286">▸ single-flight / coalescing</text>
+  <text class="t mit" x="36" y="304">▸ stale-while-revalidate</text>
+  <text class="t mit" x="36" y="322">▸ logical (early) expiry</text>
+  <text class="t mit" x="36" y="340">▸ TTL jitter</text>
+
+  <!-- Panel 2 Avalanche -->
+  <rect x="316" y="52" width="288" height="306" rx="12" fill="#17110f" stroke="#3a2422" stroke-width="1.3"/>
+  <text class="hd t" x="336" y="80">Avalanche</text>
+  <text class="t sub" x="336" y="98">(mass expiry)</text>
+  <text class="t sub" x="336" y="120">A large <tspan fill="#f5a623">population</tspan> of keys</text>
+  <text class="t sub" x="336" y="136">expires at the same moment</text>
+  <text class="t sub" x="336" y="152">and floods the backing store.</text>
+  <g>
+    <rect x="336" y="172" width="150" height="46" rx="6" fill="#1a1012" stroke="#3a2422" stroke-width="1"/>
+    <text class="t c" x="411" y="190" font-size="10" fill="#f85149">key…  key…  key…</text>
+    <text class="t c" x="411" y="208" font-size="10" fill="#f85149">all TTL = 10:00:00</text>
+    <path d="M411 218 V236" stroke="#f85149" stroke-width="1.6" fill="none" marker-end="url(#fm)"/>
+    <rect x="494" y="188" width="92" height="34" rx="6" fill="#2a1416" stroke="#f85149" stroke-width="1.3"/>
+    <text class="t c" x="540" y="210" font-size="11" fill="#f85149">DB flood</text>
+    <path d="M486 195 H490" stroke="#f85149" stroke-width="1.4" fill="none" marker-end="url(#fm)"/>
+  </g>
+  <text class="t mit" x="336" y="266" font-weight="700">Mitigate</text>
+  <text class="t mit" x="336" y="286">▸ jittered / staggered TTLs</text>
+  <text class="t mit" x="336" y="304">▸ cache warm-up</text>
+  <text class="t mit" x="336" y="322">▸ serve stale on failure</text>
+  <text class="t mit" x="336" y="340">▸ circuit breaker + capacity</text>
+
+  <!-- Panel 3 Penetration -->
+  <rect x="616" y="52" width="288" height="306" rx="12" fill="#17110f" stroke="#3a2422" stroke-width="1.3"/>
+  <text class="hd t" x="636" y="80">Penetration</text>
+  <text class="t sub" x="636" y="98">(missing data)</text>
+  <text class="t sub" x="636" y="120">Requests for data that</text>
+  <text class="t sub" x="636" y="136"><tspan fill="#f5a623">does not exist</tspan> miss Redis</text>
+  <text class="t sub" x="636" y="152">AND the DB, every time.</text>
+  <g>
+    <rect x="636" y="172" width="80" height="34" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <text class="t c" x="676" y="193" font-size="11">Redis</text>
+    <rect x="744" y="172" width="80" height="34" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <text class="t c" x="784" y="193" font-size="11">DB</text>
+    <path d="M716 189 H740" stroke="#f85149" stroke-width="1.4" fill="none" marker-end="url(#fm)"/>
+    <text class="t c" x="730" y="226" font-size="11" fill="#f85149">miss → miss → miss</text>
+  </g>
+  <text class="t mit" x="636" y="266" font-weight="700">Mitigate</text>
+  <text class="t mit" x="636" y="286">▸ short negative cache</text>
+  <text class="t mit" x="636" y="304">  (cache the "not found")</text>
+  <text class="t mit" x="636" y="322">▸ Bloom filter in front</text>
+  <text class="t sub" x="636" y="340">  (false positives ok, no</text>
+  <text class="t sub" x="636" y="356">   false negatives expected)</text>
+
+  <!-- hit ratio band -->
+  <rect x="16" y="378" width="888" height="106" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t" x="36" y="406" font-size="14" font-weight="700" fill="#f5a623">Hit-ratio math — why "99% vs 90%" is not a small difference</text>
+  <text class="t" x="36" y="438" font-size="13">At <tspan fill="#f5a623" font-weight="700">100,000 RPS</tspan>:</text>
+  <rect x="150" y="420" width="300" height="30" rx="6" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1"/>
+  <text class="t c" x="300" y="440" font-size="12.5" fill="#3fb950">99% hit → ~1,000 req/s reach the DB</text>
+  <rect x="470" y="420" width="300" height="30" rx="6" fill="#1a1012" stroke="#3a2422" stroke-width="1"/>
+  <text class="t c" x="620" y="440" font-size="12.5" fill="#f85149">90% hit → ~10,000 req/s reach the DB</text>
+  <text class="t c" x="838" y="440" font-size="20" fill="#f5a623">10×</text>
+  <text class="t sub" x="36" y="472">A 9-percentage-point drop in hit rate creates roughly 10× the miss traffic — the database, not Redis, is usually what falls over.</text>
+</svg>

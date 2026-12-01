@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" role="img" aria-label="Big keys — one Redis object holding excessive data, such as a Hash with twenty million fields or a huge String, List, Set or Stream. A long key name is not a big key. Why it hurts: large network transfers, serialization and deserialization cost, slow deletion, replication cost, persistence fork pressure, difficult resharding, CPU latency and memory fragmentation. Redis Cluster shards keys, not the members inside one key, so you must partition at the application level. Fix one: hash partitioning — instead of sessions as one Hash with twenty million fields on one slot, split into sessions:{00} through sessions:{63} where bucket equals hash(userId) mod 64. Fix two: temporal partitioning for logs and events — events:2026:11:28, events:2026:11:29 and so on keep objects small and make expiry and archival easy; avoid a constant hash tag like events:{2026} when the goal is distribution. Operationally, prefer UNLINK over DEL to avoid synchronous reclaim latency, and use incremental SCAN instead of KEYS in production.">
+  <defs>
+    <marker id="bk" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+    <marker id="bkg" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#3fb950"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .sub{font-size:11.5px;fill:#9da7b3;}
+    .hd{font-weight:700;font-size:13px;}
+    .mono{font-family:'Consolas',monospace;font-size:11px;fill:#c3ccd7;}
+  </style>
+  <rect x="0" y="0" width="920" height="560" fill="#0d1117"/>
+  <text class="t" x="24" y="34" font-size="16" font-weight="700" fill="#f5a623">Big key — <tspan fill="#e6edf3" font-weight="400" font-size="14">one object with excessive data (a long key name is NOT a big key)</tspan></text>
+
+  <!-- problem + why it hurts -->
+  <rect x="16" y="52" width="436" height="180" rx="12" fill="#17110f" stroke="#3a2422" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="78" fill="#f85149">The problem</text>
+  <rect x="36" y="92" width="150" height="86" rx="8" fill="#2a1416" stroke="#f85149" stroke-width="1.8"/>
+  <text class="t c" x="111" y="116" font-size="11.5" fill="#f85149">sessions</text>
+  <text class="t c sub" x="111" y="136">one Hash</text>
+  <text class="t c" x="111" y="158" font-size="12" fill="#f85149">20M fields</text>
+  <path d="M186 135 H236" stroke="#f85149" stroke-width="1.5" fill="none" marker-end="url(#bk)"/>
+  <rect x="240" y="106" width="92" height="30" rx="6" fill="#1a1012" stroke="#3a2422" stroke-width="1.1"/>
+  <text class="t c sub" x="286" y="126">one slot</text>
+  <rect x="240" y="146" width="92" height="30" rx="6" fill="#1a1012" stroke="#3a2422" stroke-width="1.1"/>
+  <text class="t c sub" x="286" y="166">one primary</text>
+  <path d="M332 121 Q360 121 360 135 L360 150 Q360 161 348 161" stroke="#f85149" stroke-width="1.2" fill="none"/>
+  <text class="t sub" x="348" y="110">cluster can't</text>
+  <text class="t sub" x="348" y="126">split members</text>
+  <text class="t sub" x="348" y="150" fill="#f85149">inside ONE key</text>
+
+  <text class="t sub" x="36" y="200">Hurts: network transfer · (de)serialize · slow</text>
+  <text class="t sub" x="36" y="218">delete · replication · fork · reshard · fragmentation</text>
+
+  <!-- commands -->
+  <rect x="468" y="52" width="436" height="180" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t hd" x="488" y="78" fill="#f5a623">Operational hygiene</text>
+  <rect x="488" y="94" width="396" height="40" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono" x="504" y="112"><tspan fill="#3fb950">UNLINK</tspan> bigkey   <tspan fill="#9da7b3">// async reclaim, non-blocking</tspan></text>
+  <text class="mono" x="504" y="128"><tspan fill="#f85149">DEL</tspan> bigkey      <tspan fill="#9da7b3">// synchronous — can stall</tspan></text>
+  <rect x="488" y="142" width="396" height="40" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono" x="504" y="160"><tspan fill="#3fb950">SCAN</tspan> 0 COUNT 100   <tspan fill="#9da7b3">// incremental, prod-safe</tspan></text>
+  <text class="mono" x="504" y="176"><tspan fill="#f85149">KEYS *</tspan>            <tspan fill="#9da7b3">// O(N) blocking — avoid</tspan></text>
+  <text class="t sub" x="488" y="206">Find them: <tspan class="mono" fill="#c3ccd7">MEMORY USAGE key</tspan> · redis-cli <tspan class="mono" fill="#c3ccd7">--bigkeys</tspan> /</text>
+  <text class="t sub" x="488" y="222"><tspan class="mono" fill="#c3ccd7">--memkeys</tspan>. SCAN COUNT is a hint, not an exact count.</text>
+
+  <!-- FIX 1 hash partition -->
+  <rect x="16" y="252" width="888" height="150" rx="12" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="278" fill="#3fb950">Fix 1 · Hash partitioning — shard the object yourself</text>
+  <text class="t sub" x="36" y="298"><tspan fill="#f85149">Bad:</tspan> sessions → one Hash → one slot → one primary</text>
+  <text class="t sub" x="36" y="332" fill="#3fb950">Better:</text>
+  <rect x="100" y="316" width="120" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono c" x="160" y="336" fill="#f5a623">sessions:{00}</text>
+  <rect x="230" y="316" width="120" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono c" x="290" y="336" fill="#f5a623">sessions:{01}</text>
+  <text class="t c" x="380" y="336" font-size="13" fill="#9da7b3">…</text>
+  <rect x="410" y="316" width="120" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono c" x="470" y="336" fill="#f5a623">sessions:{63}</text>
+  <text class="mono" x="560" y="336" fill="#c3ccd7">bucket = hash(userId) % 64</text>
+  <text class="t sub" x="36" y="372">Each bucket is a smaller Hash on a different slot → transfers, deletes, forks and resharding all shrink.</text>
+  <text class="t sub" x="36" y="390">64 small objects spread across primaries instead of one 20M-field monster pinned to a single node.</text>
+
+  <!-- FIX 2 temporal -->
+  <rect x="16" y="422" width="888" height="126" rx="12" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="448" fill="#3fb950">Fix 2 · Temporal partitioning — ideal for logs / events</text>
+  <rect x="36" y="462" width="150" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono c" x="111" y="482" fill="#f5a623">events:2026:11:28</text>
+  <rect x="196" y="462" width="150" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.1"/>
+  <text class="mono c" x="271" y="482" fill="#f5a623">events:2026:11:29</text>
+  <text class="t c" x="372" y="482" font-size="13" fill="#9da7b3">…</text>
+  <text class="t sub" x="420" y="474">smaller objects · easy expiry &amp;</text>
+  <text class="t sub" x="420" y="492">archival · natural rotation</text>
+  <text class="t sub" x="36" y="518"><tspan fill="#f85149">Avoid</tspan> a constant hash tag like <tspan class="mono" fill="#c3ccd7">events:{2026}:11:28</tspan> when the goal is distribution — that forces every day onto one slot,</text>
+  <text class="t sub" x="36" y="536">recreating the big-key / hot-slot problem you were trying to escape.</text>
+</svg>

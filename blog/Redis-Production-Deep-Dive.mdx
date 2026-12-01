@@ -1,0 +1,509 @@
+---
+title: "Redis in Production — A Deep Dive for Redis 8: Cluster Internals, Hot Keys, Big Keys, and Designing for Failure"
+slug: Redis-Production-Deep-Dive
+date: 2026-11-30
+tags: [redis, redis-cluster, caching, distributed-systems, hot-keys, big-keys, backend, production, deep-dive]
+authors: whereq
+---
+
+Most outages blamed on Redis are not Redis failing. They are a single hot key
+pinned to one primary, a 20-million-field hash that stalls a fork, a cache
+stampede that drowns the database behind it, or a `maxmemory` set equal to the
+container limit. Redis is fast and forgiving right up until the moment your
+*key design* meets production traffic — and then the details decide everything.
+
+This is a deep dive written against the **latest stable Redis — 8.12**, released
+22 November 2026 in the Redis 8 line. It walks the whole surface: the cluster
+model, data structures, caching patterns, the two failure modes that hurt most
+(hot keys and big keys), persistence, replication and failover, distributed
+locks, rate limiting, and how to keep the whole thing alive under Kubernetes.
+Every diagram is the load-bearing part; the prose connects them.
+
+<!-- truncate -->
+
+## What "Redis 8" actually is (and why the license matters in prod)
+
+Before the internals, three facts about the current release that change
+production decisions:
+
+- **Redis is open source again — under AGPLv3.** Redis 8.0 (GA May 2025)
+  added the OSI-approved **AGPLv3** alongside the source-available RSALv2 and
+  SSPLv1, so the core is tri-licensed. If AGPL's network-copyleft terms don't
+  fit your deployment, the **[Valkey](https://valkey.io/)** fork — the Linux
+  Foundation's BSD-licensed continuation of Redis 7.2.4 — is the drop-in that
+  most clouds now offer. Pick deliberately; this is a legal decision, not just
+  a technical one.
+- **Redis Stack is now the core.** Redis 8 folded the former modules into the
+  open-source server as one distribution: **JSON**, **Time Series**, the five
+  **probabilistic** structures (Bloom, Cuckoo, Count-Min Sketch, Top-K,
+  t-digest), and the **query engine** (secondary indexing, full-text, vector
+  search). No separate install.
+- **Vector Sets are native.** Redis 8 introduced a new data type for AI
+  workloads — approximate nearest-neighbour search over embeddings using HNSW —
+  so Redis is now a legitimate vector store for RAG, not just a cache in front
+  of one.
+
+Versions and dates here are checked against
+[redis.io](https://redis.io/docs/latest/) and the project's release history;
+treat `8.12` as "current at time of writing" and confirm against your
+distribution.
+
+## The mental model
+
+Redis is an **in-memory data structure server**. The interview-killing insight —
+and the production one — is that it is *not* a string cache with a network
+hop. Commands execute right next to native structures (hashes, sorted sets,
+streams), and most individual commands are **atomic** server-side.
+
+And please retire "Redis is fast because it's single-threaded." It is fast
+because the working set is resident in memory, the structures are efficient,
+the protocol is cheap, and core operations are serialized so they need no
+locks. Modern Redis uses **I/O threading and background work** for plenty of
+tasks; single-threaded command execution is one ingredient, not the headline.
+
+### Pick the structure, not just "a cache"
+
+Reaching for `SET`/`GET` on serialized JSON when you mean a hash, a sorted set,
+or a stream is the most common way to leave performance on the table. The value
+type *is* the design.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/data-structures.svg" alt="Redis value types and their best-fit scenarios, including the structures added to the core in Redis 8: Vector Sets, JSON, Time Series, and the probabilistic family." width="100%" />
+</figure>
+
+| Need | Structure |
+|---|---|
+| Simple cache, counter, serialized blob | **String** (`SET`/`GET`/`INCR`) |
+| Object with independently-changing fields, session, cart | **Hash** |
+| FIFO/LIFO queue, recent items | **List** |
+| Unique membership, tags, dedupe | **Set** |
+| Leaderboard, priority/delayed work, sliding window | **Sorted Set** |
+| Durable event log with ack & replay | **Stream** + consumer groups |
+| Transient broadcast (subscribers may miss) | **Pub/Sub** |
+| Approximate unique counts at scale | **HyperLogLog** |
+| Boolean state over numeric IDs (DAU) | **Bitmap** |
+| Nearby things | **Geospatial** |
+| Similarity search / RAG | **Vector Set** (Redis 8) |
+
+A quick tell: `INCR` is not just convenient, it's *correct* — it removes the
+client-side read-modify-write race you'd get from `GET` then `SET`.
+
+## The cluster model: nodes, shards, slots, primaries, replicas
+
+The vocabulary trips people up because several words point at nearly the same
+thing. The distinctions matter the moment you shard.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/cluster-topology.svg" alt="A Redis Cluster with 16,384 hash slots split across three shards, each a primary plus its replicas — three primaries, five replicas, eight nodes total. Horizontal is sharding and scale-out; vertical is replication and HA." width="100%" />
+</figure>
+
+- **Node** — one Redis process. A primary is a node; *every replica is also its
+  own node.* A primary plus its replicas is **not** one node.
+- **Shard** — the data for all slots owned by one primary, plus that primary's
+  replicas (its replication group).
+- **Slot (hash slot)** — one of **16,384** routing buckets, numbered 0–16383.
+  A slot is *not* a hashed key; many keys map into one slot by design.
+- **Primary** — the writable owner of a set of slots (older docs say *master*).
+- **Replica** — a separate node copying one primary, for HA/failover and
+  sometimes reads. A replica is **not** another shard.
+
+The shorthand worth memorizing: **horizontal = sharding (scale/throughput),
+vertical = replication (availability).** Sharding splits *different* data across
+primaries; replication copies the *same* data. Confusing the two is the root of
+most bad Redis designs.
+
+### How a key finds its home
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/key-routing.svg" alt="A key name is hashed with CRC16 modulo 16384 to a slot, which one primary owns; many keys share a slot. With a hash tag, only the braced substring is hashed, so user:{100}:profile, :orders and :sessions all land on the same slot and primary." width="100%" />
+</figure>
+
+```
+key -> CRC16(key) mod 16384 -> slot 0..16383 -> primary that owns the slot
+```
+
+A cluster-aware client learns this routing and talks straight to the owner. The
+slot is a bucket, not the key — there are vastly more possible keys than 16,384
+slots, so collisions into one slot are expected and fine.
+
+### Hash tags `{...}` — the sharpest tool, and the easiest footgun
+
+By default the whole key name is hashed. If the key contains a valid hash tag,
+**only the substring inside the braces** is hashed. That lets you deliberately
+colocate related keys onto the same slot — which you *need*, because most
+multi-key operations in a cluster require their keys to live in one slot.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/hash-tags.svg" alt="Three hash-tag cases: good colocation where different entity IDs distribute; an over-broad tag that collapses every key onto one slot; and a tenant hotspot fixed by sub-sharding {BIGBANK} into {BIGBANK:00} through {BIGBANK:63}." width="100%" />
+</figure>
+
+The rule is simple to state and easy to violate: **things that must operate
+together may share a tag; things that must scale independently must not.**
+
+- **Good:** `order:{123}:header`, `order:{123}:items`, `order:{123}:payment`
+  share tag `123` and colocate — but `order:{124}:…` lands elsewhere, so
+  *different orders distribute*.
+- **Bad:** `{myapp}:user:1`, `{myapp}:user:2`, `{myapp}:order:1` all hash on
+  `myapp` → one slot, one primary. A 100-node cluster can't spread them; the
+  tag, not the cluster size, decides.
+- **Tenant hotspot:** if every key is `customer:{BIGBANK}:…`, that whole tenant
+  is one slot. If semantics allow, **sub-shard** it: `{BIGBANK:00}` …
+  `{BIGBANK:63}`, bucketed by `hash(userId) % 64`. You trade natural
+  colocation across the tenant for distribution — usually the right trade.
+
+## TTL, expiration, and eviction — three different things
+
+```
+SET session:abc "..." EX 1800      # 30-minute lifetime
+TTL session:abc                    # how long is left
+```
+
+- **TTL** is an application-chosen lifetime.
+- **Expiration** is a key becoming invalid *because its TTL ended*.
+- **Eviction** is different: Redis removes a key under memory pressure once
+  `maxmemory` is reached and the eviction policy picks a victim.
+
+Policies span `noeviction`, LRU-style, LFU-style, TTL-sensitive, and random —
+some over all keys, some only over keys with a TTL. A pure cache tolerates
+eviction happily; a Redis holding correctness-critical state (sessions, locks,
+queues) does **not** — choose `noeviction` plus capacity planning there, and
+know which role each deployment plays.
+
+Set TTLs from *acceptable staleness*, not a universal number — and **add
+jitter** when many keys would otherwise expire together (that's avalanche
+prevention, below).
+
+## Atomicity: single commands, transactions, Lua, pipelining
+
+Individual commands are atomic. **Multi-command business workflows are not**,
+unless you make them so.
+
+```
+# Unsafe: a classic check-then-act race
+GET inventory            # client reads 1
+# ... another client does the same ...
+DECR inventory           # both decrement -> oversell
+
+# Safer: one atomic primitive, or a short server-side script
+```
+
+- **`MULTI`/`EXEC` with `WATCH`** gives *optimistic* concurrency: watch a key,
+  and if it changed before `EXEC`, the transaction aborts and you retry. Do
+  **not** describe Redis transactions as relational transactions — there is no
+  rollback-on-error in the SQL sense; semantics differ.
+- **Lua scripts / functions** run atomically server-side — ideal for
+  conditional compound logic: rate limiting, ownership-checked lock release,
+  inventory reservation. Keep them **short and bounded**; a long script blocks
+  everything else, because command execution is serialized.
+- **Pipelining** batches commands to cut network round-trips. **Pipeline ≠
+  transaction ≠ atomicity** — it's purely a throughput optimization.
+
+## Caching patterns and the failure modes that hurt
+
+### Cache-aside, done right
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/cache-aside.svg" alt="Cache-aside read path (GET; on miss read DB, SET with TTL, return) and write path (update the database first, then invalidate the cache key)." width="100%" />
+</figure>
+
+The database is the source of truth; Redis is a fast copy. On the write path,
+**update the database first, then invalidate the cache.** Deleting the cache
+*first* opens a window where a concurrent reader repopulates the **old** value
+before the DB write lands. And always keep a TTL as a backstop, so a missed
+invalidation self-heals instead of serving stale data forever.
+
+### The three classic failure modes
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/cache-failure-modes.svg" alt="Stampede, avalanche, and penetration, each with mitigations, plus the hit-ratio math showing a 99 percent vs 90 percent hit rate is a 10x difference in database traffic." width="100%" />
+</figure>
+
+- **Stampede / thundering herd** — many requests miss the *same* freshly-expired
+  hot key and hit the DB together. Mitigate with **single-flight / request
+  coalescing**, **stale-while-revalidate**, **logical (early) expiry**, and
+  **TTL jitter**.
+- **Avalanche** — a large *population* of keys expires at the same instant and
+  floods the backing store. Mitigate with **jittered/staggered TTLs**,
+  **warm-up**, **serving stale on failure**, and **circuit breakers**.
+- **Penetration** — requests for data that *doesn't exist* miss both Redis and
+  the DB, every time. Mitigate with **short negative caching** (cache the
+  "not found") and a **Bloom filter** in front (false positives are acceptable;
+  it won't produce false negatives).
+
+And the number that reframes all three — **hit ratio is leverage**. At 100,000
+RPS, a 99% hit rate sends ~1,000 req/s to the database; 90% sends ~10,000. A
+9-point drop is **10× the miss traffic**. The database, not Redis, is almost
+always what falls over.
+
+## Hot keys — excessive *traffic* to one key
+
+This is the one balanced-slot-count can't save you from. A key maps to one slot
+and therefore **one primary**. Adding unrelated shards does nothing for a single
+hot key; you can have a perfectly even slot distribution and still saturate one
+primary while the others idle.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/hot-key.svg" alt="Hot key problem — one key to one slot to one saturated primary while others idle — and five mitigations: L1 local cache, read replicas, replicating into N physical keys, request coalescing, and bucketed/sharded counters." width="100%" />
+</figure>
+
+The toolbox, roughly in order of reach for:
+
+1. **L1 / local application cache** for read-mostly data. Even a few-second
+   local TTL removes enormous Redis traffic — at the cost of added staleness.
+2. **Read replicas**, where your client supports it and replication-lag
+   staleness is acceptable.
+3. **Replicate the hot value into N physical keys** (`hot:product:123:0..N`) and
+   spread reads across them — different keys, different slots, different
+   primaries. Read-heavy only: every write now has to touch every copy.
+4. **Request coalescing (single-flight)** so one miss refreshes the value while
+   concurrent callers wait or take a stale read.
+5. **Bucketed / sharded counters** for hot *writes*: split `INCR` across
+   `cnt:{0}`…`cnt:{N}` and `SUM` on read, when you don't need the exact
+   instantaneous single-key value.
+
+> **Senior nuance:** a perfectly balanced slot count can still produce an
+> unbalanced cluster if hot keys concentrate traffic on one primary. Balance
+> slots *and* watch per-shard traffic.
+
+## Big keys — excessive *data* in one key
+
+A big key is a single object carrying too much: a huge String, a Hash with
+millions of fields, enormous Sets/ZSets/Lists, or a Stream that never gets
+trimmed. (A long key *name* is not a big key — that's a myth.)
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/big-key.svg" alt="Big key problem and fixes: hash partitioning sessions into sessions:{00}..{63}, temporal partitioning events by date, and operational hygiene — UNLINK over DEL, SCAN over KEYS." width="100%" />
+</figure>
+
+Why it hurts, everywhere at once: large network transfers, serialization cost,
+slow deletion, replication cost, persistence/fork pressure, resharding
+difficulty, CPU latency, and memory fragmentation. And the structural catch:
+**Redis Cluster shards keys, not the members inside one key.** So you partition
+at the application level.
+
+- **Hash partitioning.** Instead of `sessions` as one Hash with 20M fields on
+  one slot, split into `sessions:{00}` … `sessions:{63}` with
+  `bucket = hash(userId) % 64`. Sixty-four smaller objects spread across
+  primaries, and every pain point above shrinks.
+- **Temporal partitioning** is perfect for logs/events: `events:2026:11:28`,
+  `events:2026:11:29`, … — smaller objects, trivial expiry and archival.
+  **Avoid a constant hash tag** like `events:{2026}:11:28` when the goal is
+  distribution; that deliberately forces every day onto one slot, recreating
+  the hot-slot problem.
+- **Operational hygiene.** Prefer **`UNLINK`** (async reclaim) over **`DEL`**
+  (synchronous, can stall) for large values. For discovery, use incremental
+  **`SCAN`** — never routine **`KEYS *`** in production — and remember
+  `SCAN COUNT` is a hint, not an exact count. Find offenders with
+  `MEMORY USAGE key` and `redis-cli --bigkeys` / `--memkeys`.
+
+## Streams vs Pub/Sub, and the exactly-once trap
+
+**Pub/Sub** is transient — an offline subscriber simply misses messages; there's
+no history or ack. **Streams** are the durable choice: event history, consumer
+groups, acknowledgements, pending-message tracking, and reprocessing.
+
+But do not claim a Stream consumer gives you **exactly-once business effects**.
+The canonical failure: a worker charges a card, then crashes *before* it `XACK`s
+— the message is redelivered and the card is charged twice. External side
+effects must be **idempotent**, usually via durable operation IDs and downstream
+deduplication. Redis gives you at-least-once delivery; *you* supply
+exactly-once *effect*.
+
+## Persistence — and the fork you must budget memory for
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/persistence.svg" alt="RDB snapshots vs AOF append-log with the fsync durability dial, and the copy-on-write fork hazard where a high write rate during BGSAVE/rewrite inflates physical memory and risks an OOMKill under a container limit." width="100%" />
+</figure>
+
+- **RDB** writes compact point-in-time snapshots — great for backups, DR, and
+  fast restarts of large datasets — but a crash loses writes since the last
+  snapshot.
+- **AOF** is an append-only log replayed on restart; durability vs performance
+  is the **`fsync`** policy (`always` → safe/slow, `everysec` → the common
+  balance, `no` → fast/risky). Run RDB, AOF, both, or neither, by your RPO/RTO.
+- **The fork trap.** `BGSAVE` and AOF rewrite **fork a child** that shares pages
+  with the parent via copy-on-write. A high write rate while the child lives
+  forces page copies and can inflate physical memory well beyond the dataset.
+  Under a Kubernetes memory limit, that's a textbook **OOMKill**. Watch
+  `latest_fork_usec` and `rdb_last_cow_size` in `INFO`.
+
+## Replication, failover, and client routing
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/replication-failover.svg" alt="Asynchronous replication (not zero-data-loss), replication lag causing stale replica reads, failover by promoting a replica, Sentinel vs Cluster, and MOVED (permanent) vs ASK (temporary) client redirects." width="100%" />
+</figure>
+
+Replication copies a primary's shard to replicas, buying availability, failover,
+and optional read scaling. Three things to internalize:
+
+- **It is not zero-data-loss.** Replication is asynchronous; a primary can
+  acknowledge a write and die before it reaches a replica. Failover then loses
+  that write.
+- **Replication lag means stale replica reads.** Read a replica right after
+  writing the primary and you may get the old value. Replica reads trade
+  consistency for scale — fine for feeds, dangerous for "read your own write."
+- **Topology:** **Sentinel** monitors and fails over *replicated, non-sharded*
+  Redis; **Cluster** adds slot sharding *and* replica failover. On a cluster,
+  your client follows redirects — **`MOVED`** means "wrong permanent owner,
+  update your slot map"; **`ASK`** means "temporary, a slot is migrating, follow
+  once, don't cache it."
+
+## Distributed locks — and why you never blindly `DEL`
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/distributed-lock.svg" alt="Distributed lock: acquire with SET NX PX and an owner token; a timeline showing the stale-holder hazard; correct release via a Lua check-and-delete; and fencing tokens that let a downstream system reject stale holders." width="100%" />
+</figure>
+
+```
+SET lock:order:123 <unique-token> NX PX 30000
+```
+
+`NX` acquires only if absent, `PX` sets a lease, and the **unique token**
+identifies the owner. The hazard: holder A acquires, pauses (GC, scheduling),
+its lease expires, holder B acquires — and if A wakes and blindly `DEL`s, it
+frees **B's** lock. So **release only if the stored token still matches**,
+atomically in Lua:
+
+```lua
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+```
+
+For high-value correctness (payments, coordination), add **fencing tokens**:
+every acquisition gets a monotonically increasing number, and the protected
+downstream system **rejects any operation carrying an older token**. That way a
+stale holder can't corrupt state even if its lock lingered across a pause,
+partition, or failover.
+
+## Rate limiting — three algorithms
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/rate-limiting.svg" alt="Fixed window (counter plus expiry, permits boundary bursts), sliding window (a sorted set of timestamped request IDs, cleaned and counted atomically via Lua), and token bucket (token count plus last-refill, allows controlled bursts)." width="100%" />
+</figure>
+
+- **Fixed window** — `INCR` a per-window counter with an `EXPIRE`. Trivial and
+  O(1), but it permits **boundary bursts**: 100 requests just before the minute
+  rolls and 100 just after can admit 2× the limit across the seam.
+- **Sliding window** — a Sorted Set of request IDs scored by timestamp:
+  `ZREMRANGEBYSCORE` old entries, `ZADD` the new one, `ZCARD` to count, admit or
+  reject. Accurate and burst-free — but do the cleanup/count/decision
+  **atomically in Lua**, or concurrent requests race past the cap. Cost: it
+  stores every request ID.
+- **Token bucket** — a token count plus a last-refill timestamp; tokens refill
+  over time and each request spends one. Best when **controlled bursts** are
+  acceptable.
+
+## Running Redis under Kubernetes
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/redis/k8s-memory.svg" alt="Memory sizing under a Kubernetes limit: maxmemory bounds only the dataset, while headroom must cover allocator fragmentation, client and replication buffers, and copy-on-write fork pages; if RSS exceeds the pod limit the kernel OOMKills it." width="100%" />
+</figure>
+
+The rest is standard stateful-workload care — StatefulSets, PVs with low-latency
+storage, pod anti-affinity/topology spread, PodDisruptionBudgets, graceful
+termination, and replica placement across zones — but the one rule that bites
+hardest is memory:
+
+> **Never set `maxmemory` equal to the container memory limit.**
+
+`maxmemory` bounds the *dataset*. The process **RSS** is always larger —
+allocator fragmentation, client and replication buffers, and the copy-on-write
+pages of a persistence fork all sit on top. If RSS crosses the pod limit, the
+kernel **OOMKills** the pod; it is terminated, not throttled. The correct margin
+is **measured** against your dataset size, write rate, and persistence
+behaviour — not a universal percentage — and you still want an eviction policy
+so the dataset itself can't grow unbounded.
+
+## Consistency and outage design — decide Redis's *role*
+
+The single most important design question: **what is Redis here?**
+
+- **As a cache**, the database (or another durable system) is the authority.
+  Don't pretend cache and DB are two magically-synchronized equals. Specify your
+  acceptable staleness and make the app safe with **stale or missing** Redis
+  data.
+- **If Redis is unavailable**, cache users can fall back to the DB — but that's
+  exactly how a cache outage becomes a *cascading* outage. Protect the database
+  with **circuit breakers, load shedding, request coalescing**, and possibly
+  local/stale cache.
+- **Sessions, queues, and locks put Redis on the correctness/availability
+  path.** Losing a cache is an annoyance; losing a lock coordinator or session
+  store is an incident. Those roles demand stronger HA and durability — and an
+  honest answer to "what happens when this node fails mid-operation?"
+
+The retry-ambiguity trap deserves its own line: **a timeout does not prove the
+write didn't happen.** Redis may have run your `INCR` and lost only the
+*response*; a blind retry double-increments. Classify retryable errors, and use
+idempotency / operation IDs for anything non-idempotent.
+
+## Observability and troubleshooting
+
+When latency spikes, work the checklist instead of guessing:
+
+- **Separate** server latency from app/network latency — connection pools, DNS,
+  TLS, proxies, RTT.
+- Look for **expensive commands**: large result sets, long Lua scripts, bad
+  scans, big-key operations.
+- Check **CPU saturation** and whether **one shard is hot**.
+- Check **`maxmemory`, evictions, fragmentation, swap/page faults**, and
+  copy-on-write pressure. Heavy **swap** is death by a thousand page faults —
+  it turns memory accesses into disk accesses.
+- Correlate with **RDB snapshots, AOF rewrites, fork latency**, and disk
+  performance.
+- Check **replication lag, reconnects/full syncs, slot movement**, and network
+  partitions.
+
+Useful tools: `INFO memory`, `MEMORY USAGE key`, `MEMORY STATS`, `SLOWLOG`,
+`LATENCY` commands, and `redis-cli --bigkeys`. Use **persistent connection
+pools** rather than a TCP/TLS handshake per request — and note that oversized
+pools aren't automatically better.
+
+## Security baseline
+
+Authentication and **ACLs** (least-privilege application identities), **network
+isolation / private connectivity**, **TLS** where required, **secret-management
+integration**, **restricted administrative commands**, and monitoring/audit
+appropriate to the environment. Treat `FLUSHALL`, `CONFIG`, `KEYS`, and
+`DEBUG` as dangerous and gate them.
+
+## A senior design framework
+
+For almost any Redis architecture question, answer in this order — it's the
+difference between "use Redis" and a design that survives production:
+
+1. **Requirement & consistency target**
+2. **Data structure**
+3. **Key design & hash-tag / slot implications**
+4. **TTL / lifecycle**
+5. **Atomicity & concurrency**
+6. **Memory / big-key / hot-key risk**
+7. **Persistence & backup**
+8. **Replication / HA / failover**
+9. **Cluster scaling / resharding**
+10. **Failure & retry behaviour**
+11. **Observability / capacity / graceful degradation**
+
+Five rules worth memorizing:
+
+- Redis Cluster distributes **keys, not the members inside one key**.
+- A single key maps to **one slot and one primary** — extra shards don't fix a
+  hot key.
+- Use `{...}` **deliberately**; an over-broad tag collapses many logical
+  partitions into one slot.
+- Design failure behaviour from Redis's **role** — losing a cache ≠ losing a
+  session store, queue, or lock coordinator.
+- Whenever you propose Redis, immediately test the design against
+  **concurrency, expiration, network failure, failover, and retry.**
+
+---
+
+Redis 8 is faster, broader (vectors, JSON, time series, search all in the core),
+and open under AGPL again — but none of that changes the physics. A key is still
+one slot on one primary. A fork still copies pages under write load. A cache
+still shields a database that will fall over without it. The teams that run
+Redis well aren't the ones who memorized the commands; they're the ones who
+designed the **keys**, the **TTLs**, the **failure behaviour**, and the
+**memory budget** before the traffic arrived.
+
+**Design the key, not just the cache.**

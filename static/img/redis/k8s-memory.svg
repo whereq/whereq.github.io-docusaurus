@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-label="Sizing Redis memory under a Kubernetes limit. Never set maxmemory equal to the container memory limit. Below the pod's memory limit you must leave headroom for allocator fragmentation, client and replication buffers, and the copy-on-write pages created during a persistence fork. maxmemory bounds only the dataset; the real process RSS is larger. If RSS crosses the container limit the kernel OOMKills the pod. The correct margin is measured against dataset size, write rate, and persistence behaviour — not a universal percentage.">
+  <defs>
+    <marker id="km" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .sub{font-size:11.5px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:11px;fill:#c3ccd7;}
+  </style>
+  <rect x="0" y="0" width="900" height="420" fill="#0d1117"/>
+  <text class="t c" x="450" y="32" font-size="16" font-weight="700" fill="#f5a623">Memory headroom — never set maxmemory = container limit</text>
+
+  <!-- container limit frame -->
+  <rect x="60" y="64" width="360" height="300" rx="12" fill="none" stroke="#f85149" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="t c" x="240" y="84" font-size="12" fill="#f85149">Kubernetes pod memory limit</text>
+
+  <!-- stacked budget -->
+  <!-- dataset (maxmemory) -->
+  <rect x="90" y="236" width="300" height="110" rx="6" fill="#1f6f43"/>
+  <text class="t c" x="240" y="284" font-size="13" fill="#dff3e6" font-weight="700">dataset</text>
+  <text class="t c" x="240" y="304" font-size="11" fill="#dff3e6">bounded by maxmemory</text>
+  <!-- maxmemory line -->
+  <line x1="60" y1="236" x2="430" y2="236" stroke="#3fb950" stroke-width="2"/>
+  <text class="t" x="440" y="240" font-size="12" fill="#3fb950">← maxmemory</text>
+
+  <!-- headroom blocks -->
+  <rect x="90" y="200" width="300" height="32" rx="4" fill="#355e8a"/>
+  <text class="t c" x="240" y="221" font-size="11" fill="#dce8f6">allocator fragmentation</text>
+  <rect x="90" y="164" width="300" height="32" rx="4" fill="#4a5478"/>
+  <text class="t c" x="240" y="185" font-size="11" fill="#e3e7f3">client + replication buffers</text>
+  <rect x="90" y="110" width="300" height="50" rx="4" fill="#8a3b36"/>
+  <text class="t c" x="240" y="130" font-size="11" fill="#ffd9d4">copy-on-write fork pages</text>
+  <text class="t c" x="240" y="148" font-size="10" fill="#ffd9d4">(spikes during BGSAVE / rewrite)</text>
+
+  <!-- headroom brace -->
+  <line x1="408" y1="110" x2="408" y2="232" stroke="#f5a623" stroke-width="1.6"/>
+  <text class="t" x="414" y="160" font-size="12" fill="#f5a623">head-</text>
+  <text class="t" x="414" y="176" font-size="12" fill="#f5a623">room</text>
+
+  <!-- right: rules -->
+  <text class="t" x="470" y="100" font-size="14" font-weight="700" fill="#e6edf3">Why the gap exists</text>
+  <text class="t sub" x="470" y="126">• maxmemory bounds the <tspan fill="#3fb950">dataset</tspan> only —</text>
+  <text class="t sub" x="470" y="144">  the process RSS is always larger.</text>
+  <text class="t sub" x="470" y="168">• A persistence <tspan fill="#f85149">fork</tspan> copies pages under</text>
+  <text class="t sub" x="470" y="186">  write load — the biggest transient spike.</text>
+  <text class="t sub" x="470" y="210">• Fragmentation + buffers are always-on</text>
+  <text class="t sub" x="470" y="228">  overhead on top of the data.</text>
+
+  <rect x="470" y="248" width="400" height="60" rx="8" fill="#2a1416" stroke="#f85149" stroke-width="1.4"/>
+  <text class="t c" x="670" y="272" font-size="12.5" fill="#f85149" font-weight="700">RSS &gt; pod limit → OOMKill</text>
+  <text class="t c sub" x="670" y="292">the pod is terminated, not throttled</text>
+
+  <text class="t sub" x="470" y="336">Right margin is <tspan fill="#f5a623">measured</tspan>, not assumed: size it against</text>
+  <text class="t sub" x="470" y="354">dataset size, write rate and persistence behaviour. Also set</text>
+  <text class="t sub" x="470" y="372">an eviction policy so the dataset cannot grow unbounded.</text>
+</svg>

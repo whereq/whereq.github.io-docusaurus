@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" role="img" aria-label="Redis persistence. RDB writes compact point-in-time snapshots — great for backups, disaster recovery and fast restart of large datasets, but a crash loses writes since the last snapshot. AOF is an append-only write log replayed on restart; durability versus performance is set by the fsync policy (every write, every second, or OS-decided). You can run RDB, AOF, both, or neither based on recovery-point and recovery-time goals. The fork and copy-on-write nuance: snapshots and AOF rewrites fork a child process that shares memory pages with the parent; a high write rate while the child lives forces page copies and can substantially inflate physical memory — dangerous under a Kubernetes memory limit.">
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .hd{font-weight:700;font-size:14px;}
+    .sub{font-size:11.5px;fill:#9da7b3;}
+    .good{font-size:11.5px;fill:#3fb950;}
+    .bad{font-size:11.5px;fill:#f85149;}
+    .mono{font-family:'Consolas',monospace;font-size:11px;fill:#c3ccd7;}
+  </style>
+  <rect x="0" y="0" width="920" height="470" fill="#0d1117"/>
+  <text class="t c" x="460" y="32" font-size="16" font-weight="700" fill="#f5a623">Persistence — RDB, AOF, and the fork you must budget memory for</text>
+
+  <!-- RDB -->
+  <rect x="16" y="52" width="288" height="190" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="80" fill="#f5a623">RDB — snapshots</text>
+  <text class="t sub" x="36" y="100">compact point-in-time dump</text>
+  <text class="t good" x="36" y="128">✓ small backup artifact</text>
+  <text class="t good" x="36" y="148">✓ DR-friendly, fast restart</text>
+  <text class="t good" x="36" y="168">✓ light normal I/O path</text>
+  <text class="t bad" x="36" y="196">✗ crash loses writes since</text>
+  <text class="t bad" x="36" y="214">  the last snapshot</text>
+  <text class="mono" x="36" y="236">save / BGSAVE</text>
+
+  <!-- AOF -->
+  <rect x="316" y="52" width="288" height="190" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t hd" x="336" y="80" fill="#f5a623">AOF — append log</text>
+  <text class="t sub" x="336" y="100">replay writes to rebuild state</text>
+  <text class="t sub" x="336" y="126">durability ⇄ performance via <tspan class="mono" fill="#c3ccd7">fsync</tspan>:</text>
+  <text class="t good" x="336" y="148">• always — safest, slowest</text>
+  <text class="t sub" x="336" y="168">• everysec — common balance</text>
+  <text class="t bad" x="336" y="188">• no — fastest, OS-decided</text>
+  <text class="t sub" x="336" y="216">Run RDB, AOF, both, or neither —</text>
+  <text class="t sub" x="336" y="232">choose by RPO / RTO goals.</text>
+
+  <!-- fsync meter -->
+  <rect x="616" y="52" width="288" height="190" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t hd" x="636" y="80" fill="#f5a623">Durability dial</text>
+  <text class="t sub" x="636" y="100">(AOF fsync policy)</text>
+  <line x1="640" y1="150" x2="884" y2="150" stroke="#30363d" stroke-width="3"/>
+  <circle cx="660" cy="150" r="7" fill="#3fb950"/>
+  <circle cx="762" cy="150" r="7" fill="#f5a623"/>
+  <circle cx="864" cy="150" r="7" fill="#f85149"/>
+  <text class="t good c" x="660" y="176">always</text>
+  <text class="t c" x="762" y="176" font-size="11" fill="#f5a623">everysec</text>
+  <text class="t bad c" x="864" y="176">no</text>
+  <text class="t sub c" x="660" y="198">safe · slow</text>
+  <text class="t sub c" x="762" y="198">balanced</text>
+  <text class="t sub c" x="864" y="198">fast · risky</text>
+  <text class="t sub c" x="760" y="228">more durability ← → more throughput</text>
+
+  <!-- FORK / COW -->
+  <rect x="16" y="258" width="888" height="196" rx="12" fill="#17110f" stroke="#3a2422" stroke-width="1.3"/>
+  <text class="t hd" x="36" y="286" fill="#f85149">Fork &amp; copy-on-write — the production memory trap</text>
+  <text class="t sub" x="36" y="306">BGSAVE and AOF rewrite fork a child that shares pages with the parent (copy-on-write)</text>
+
+  <!-- parent -->
+  <rect x="40" y="326" width="150" height="100" rx="9" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.5"/>
+  <text class="t c" x="115" y="350" font-size="12" fill="#f5a623">Parent (serving)</text>
+  <text class="t c sub" x="115" y="370">keeps taking writes</text>
+  <g>
+    <rect x="56" y="382" width="26" height="26" fill="#30363d"/><rect x="86" y="382" width="26" height="26" fill="#30363d"/>
+    <rect x="116" y="382" width="26" height="26" fill="#f85149"/><rect x="146" y="382" width="26" height="26" fill="#f85149"/>
+  </g>
+  <!-- child -->
+  <rect x="330" y="326" width="150" height="100" rx="9" fill="#161b22" stroke="#30363d" stroke-width="1.4"/>
+  <text class="t c" x="405" y="350" font-size="12">Forked child</text>
+  <text class="t c sub" x="405" y="370">writes snapshot</text>
+  <g>
+    <rect x="346" y="382" width="26" height="26" fill="#30363d"/><rect x="376" y="382" width="26" height="26" fill="#30363d"/>
+    <rect x="406" y="382" width="26" height="26" fill="#30363d"/><rect x="436" y="382" width="26" height="26" fill="#30363d"/>
+  </g>
+  <!-- shared pages arrow -->
+  <path d="M190 376 H326" stroke="#6e7681" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+  <text class="t sub c" x="258" y="368">shared pages</text>
+  <text class="t bad c" x="258" y="400">writes → copy</text>
+
+  <!-- memory bar -->
+  <text class="t sub" x="520" y="340">Physical memory while the child lives:</text>
+  <rect x="520" y="352" width="360" height="26" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <rect x="520" y="352" width="220" height="26" rx="4" fill="#1f6f43"/>
+  <rect x="740" y="352" width="100" height="26" fill="#8a3b36"/>
+  <text class="t c" x="630" y="370" font-size="10.5" fill="#dff3e6">dataset</text>
+  <text class="t c" x="790" y="370" font-size="10" fill="#ffd9d4">+ copied pages</text>
+  <text class="t bad" x="520" y="400">High write rate during fork inflates RSS beyond the</text>
+  <text class="t bad" x="520" y="418">dataset — under a K8s limit, a classic OOMKill.</text>
+  <text class="t sub" x="520" y="442">Watch INFO: latest_fork_usec, rdb_last_cow_size.</text>
+</svg>
