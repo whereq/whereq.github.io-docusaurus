@@ -65,9 +65,9 @@
   <!-- decision2 no -> state uncertainty -->
   <path d="M284 498 H244" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#v)"/>
   <text class="no" x="250" y="490">No</text>
-  <!-- decision2 yes -> retain (hug the far right, clear of the review box) -->
-  <path d="M556 498 H812 V300 H802" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#v)"/>
-  <text class="yes" x="568" y="490">Yes</text>
+  <!-- decision2 yes -> retain (routed up the corridor, clear of the review box) -->
+  <path d="M556 498 H592 V345 H660 V331" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#v)"/>
+  <text class="yes" x="560" y="490">Yes</text>
   <!-- retain -> human review -->
   <path d="M705 328 V458" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#v)"/>
   <!-- state uncertainty -> human review -->

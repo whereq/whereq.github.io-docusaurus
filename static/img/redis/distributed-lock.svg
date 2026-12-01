@@ -68,7 +68,7 @@
   <rect x="612" y="382" width="70" height="30" rx="5" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.1"/>
   <text class="mono c" x="647" y="402" fill="#f5a623" font-size="12">34</text>
   <text class="t sub" x="700" y="402">monotonic ↑</text>
-  <text class="t sub" x="488" y="436">Downstream system rejects any write carrying a</text>
-  <text class="t sub" x="488" y="454">token older than the newest it has seen → a stale</text>
-  <text class="t sub" x="488" y="470">holder cannot corrupt state even if its lock lingered.</text>
+  <text class="t sub" x="488" y="430">Downstream system rejects any write carrying a</text>
+  <text class="t sub" x="488" y="448">token older than the newest it has seen → a stale</text>
+  <text class="t sub" x="488" y="466">holder cannot corrupt state even if its lock lingered.</text>
 </svg>

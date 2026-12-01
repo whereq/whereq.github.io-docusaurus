@@ -33,15 +33,15 @@
   <text class="t c" x="430" y="334" font-size="13">required?</text>
 
   <!-- No: document rationale -->
-  <rect x="30" y="292" width="200" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
-  <text class="t c" x="130" y="315" font-size="12">Document rationale</text>
-  <text class="t c" x="130" y="333" font-size="12">&amp; required controls</text>
+  <rect x="30" y="240" width="200" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text class="t c" x="130" y="263" font-size="12">Document rationale</text>
+  <text class="t c" x="130" y="281" font-size="12">&amp; required controls</text>
 
   <!-- Yes: full assessment -->
-  <rect x="310" y="392" width="240" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <rect x="300" y="392" width="260" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
   <text class="t c" x="430" y="419" font-size="12">Complete full risk assessment</text>
 
-  <rect x="310" y="452" width="240" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <rect x="300" y="452" width="260" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
   <text class="t c" x="430" y="479" font-size="12">Determine specialist assessments</text>
 
   <!-- monitor -->
@@ -57,7 +57,7 @@
   <text class="yes" x="444" y="198">Yes</text>
   <path d="M430 250 V266" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#r)"/>
   <!-- D2 no -> document -->
-  <path d="M260 320 H130 V288" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#r)"/>
+  <path d="M260 320 H130 V299" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#r)"/>
   <text class="no" x="238" y="312">No</text>
   <!-- D2 yes -> full -->
   <path d="M430 370 V388" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#r)"/>
@@ -66,7 +66,7 @@
   <!-- record findings note -->
   <text class="t c" x="430" y="516" font-size="11" fill="#9da7b3">record findings, mitigations, owners &amp; approval</text>
   <!-- specialist -> monitor -->
-  <path d="M550 474 H606" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#r)"/>
+  <path d="M560 474 H606" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#r)"/>
   <!-- document -> monitor -->
-  <path d="M130 348 V496 H606" stroke="#6e7681" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#r)"/>
+  <path d="M130 296 V496 H606" stroke="#6e7681" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#r)"/>
 </svg>

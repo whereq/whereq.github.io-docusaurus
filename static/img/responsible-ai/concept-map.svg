@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" aria-label="Nested diagram: Artificial Intelligence contains Machine Learning, which contains Deep Learning, which contains Generative AI; Agentic AI builds on top and adds planning, tools and actions.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 440" role="img" aria-label="Nested diagram: Artificial Intelligence contains Machine Learning, which contains Deep Learning, which contains Generative AI; Agentic AI builds on top and adds planning, tools and actions.">
   <style>
     .t  { font-family: 'Segoe UI', system-ui, sans-serif; fill:#e6edf3; }
     .h  { font-weight:700; }
     .amber { fill:#f5a623; }
     .muted { fill:#9da7b3; font-size:12px; }
   </style>
-  <rect x="0" y="0" width="820" height="440" fill="#0d1117"/>
+  <rect x="0" y="0" width="840" height="440" fill="#0d1117"/>
 
   <!-- AI outer -->
   <rect x="24" y="24" width="520" height="392" rx="14" fill="#11161f" stroke="#30363d" stroke-width="1.5"/>
@@ -30,22 +30,21 @@
   <text class="muted" x="116" y="314">LLMs predict likely next tokens — fluent, not guaranteed true</text>
 
   <!-- Agentic (overlapping / built on top) -->
-  <rect x="576" y="92" width="220" height="256" rx="12" fill="#2a2112" stroke="#f5a623" stroke-width="1.8"/>
-  <text class="t h amber" x="596" y="120" font-size="16">Agentic AI</text>
-  <text class="t" x="596" y="144" font-size="13" fill="#e6edf3">Pursues a goal with</text>
-  <text class="t" x="596" y="162" font-size="13" fill="#e6edf3">some autonomy:</text>
-  <text class="t" x="596" y="196" font-size="13" fill="#f5a623">▸ plans subtasks</text>
-  <text class="t" x="596" y="222" font-size="13" fill="#f5a623">▸ uses tools &amp; services</text>
-  <text class="t" x="596" y="248" font-size="13" fill="#f5a623">▸ takes actions</text>
-  <text class="muted" x="596" y="292">May combine generative</text>
-  <text class="muted" x="596" y="308">models with conventional</text>
-  <text class="muted" x="596" y="324">software, search, databases</text>
+  <rect x="616" y="92" width="200" height="256" rx="12" fill="#2a2112" stroke="#f5a623" stroke-width="1.8"/>
+  <text class="t h amber" x="636" y="120" font-size="16">Agentic AI</text>
+  <text class="t" x="636" y="144" font-size="13" fill="#e6edf3">Pursues a goal with</text>
+  <text class="t" x="636" y="162" font-size="13" fill="#e6edf3">some autonomy:</text>
+  <text class="t" x="636" y="196" font-size="13" fill="#f5a623">▸ plans subtasks</text>
+  <text class="t" x="636" y="222" font-size="13" fill="#f5a623">▸ uses tools &amp; services</text>
+  <text class="t" x="636" y="248" font-size="13" fill="#f5a623">▸ takes actions</text>
+  <text class="muted" x="636" y="292">May combine generative</text>
+  <text class="muted" x="636" y="308">models with conventional</text>
+  <text class="muted" x="636" y="324">software, search, databases</text>
 
   <!-- connector GenAI -> Agentic -->
   <defs>
     <marker id="arw2" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f5a623"/></marker>
   </defs>
-  <path d="M472 252 H560 M560 200 V300" fill="none"/>
-  <path d="M472 262 H568" fill="none" stroke="#f5a623" stroke-width="1.6" marker-end="url(#arw2)"/>
-  <text class="muted" x="486" y="254" fill="#f5a623">builds on</text>
+  <path d="M472 262 H608" fill="none" stroke="#f5a623" stroke-width="1.6" marker-end="url(#arw2)"/>
+  <text class="muted" x="553" y="254" fill="#f5a623">builds on</text>
 </svg>

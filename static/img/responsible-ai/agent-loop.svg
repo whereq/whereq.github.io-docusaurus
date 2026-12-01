@@ -42,10 +42,10 @@
   <text class="t c" x="656" y="405" font-size="13">for review</text>
 
   <!-- human approves -->
-  <rect x="556" y="260" width="200" height="60" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.6"/>
-  <text class="t c" x="656" y="283" font-size="13" fill="#f5a623">Human approves</text>
-  <text class="t c" x="656" y="301" font-size="13" fill="#f5a623">consequential</text>
-  <text class="t c" x="656" y="319" font-size="13" fill="#f5a623">action</text>
+  <rect x="556" y="254" width="200" height="72" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.6"/>
+  <text class="t c" x="656" y="276" font-size="13" fill="#f5a623">Human approves</text>
+  <text class="t c" x="656" y="294" font-size="13" fill="#f5a623">consequential</text>
+  <text class="t c" x="656" y="312" font-size="13" fill="#f5a623">action</text>
 
   <!-- edges -->
   <path d="M390 66 V92" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#g)"/>
@@ -64,5 +64,5 @@
   <text class="yes" x="548" y="468">Yes</text>
 
   <!-- present -> human approves -->
-  <path d="M656 364 V324" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#g)"/>
+  <path d="M656 364 V330" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#g)"/>
 </svg>

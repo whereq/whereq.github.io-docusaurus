@@ -87,16 +87,16 @@
   <rect x="16" y="396" width="435" height="148" rx="11" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1.2"/>
   <text class="t hd" x="34" y="422">4 · Request coalescing (single-flight)</text>
   <circle cx="60" cy="462" r="6" fill="#58a6ff"/><circle cx="60" cy="482" r="6" fill="#58a6ff"/><circle cx="60" cy="502" r="6" fill="#58a6ff"/>
-  <rect x="120" y="456" width="120" height="52" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
-  <text class="t c" x="180" y="478" font-size="10.5">1 leader fetches</text>
-  <text class="t c sub" x="180" y="496">others wait / get stale</text>
+  <rect x="120" y="456" width="140" height="52" rx="7" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="190" y="478" font-size="10.5">1 leader fetches</text>
+  <text class="t c sub" x="190" y="496">others wait / get stale</text>
   <path d="M68 462 Q100 462 116 470" stroke="#58a6ff" stroke-width="1.2" fill="none"/>
   <path d="M68 482 H116" stroke="#58a6ff" stroke-width="1.2" fill="none" marker-end="url(#hkg)"/>
   <path d="M68 502 Q100 502 116 494" stroke="#58a6ff" stroke-width="1.2" fill="none"/>
   <rect x="300" y="456" width="130" height="52" rx="7" fill="#2a2112" stroke="#f5a623" stroke-width="1.2"/>
   <text class="t c" x="365" y="478" font-size="10.5" fill="#f5a623">one refresh</text>
   <text class="t c sub" x="365" y="496">to Redis / DB</text>
-  <path d="M240 482 H296" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#hkg)"/>
+  <path d="M260 482 H296" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#hkg)"/>
 
   <!-- 5 bucketed counters -->
   <rect x="463" y="396" width="441" height="148" rx="11" fill="#0f1a14" stroke="#1f3a2a" stroke-width="1.2"/>

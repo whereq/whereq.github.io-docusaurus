@@ -39,9 +39,9 @@
   <path d="M204 145 H252" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#gi)"/>
   <path d="M438 145 H474" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#gi)"/>
   <!-- proceed -->
-  <path d="M655 125 Q720 100 718 56 H716" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#gi)"/>
+  <path d="M655 131 Q706 56 719 56" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#gi)"/>
   <!-- do not proceed -->
-  <path d="M655 165 Q720 190 718 234 H716" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#gi)"/>
+  <path d="M655 159 Q706 236 719 236" stroke="#6e7681" stroke-width="1.8" fill="none" marker-end="url(#gi)"/>
   <!-- more info loops back -->
   <path d="M590 180 V250 H348 V184" stroke="#f5a623" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#gi)"/>
   <text class="amber c" x="469" y="270">more information needed → clarify scope, data, vendor, risks</text>

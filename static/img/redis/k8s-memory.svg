@@ -40,12 +40,12 @@
 
   <!-- right: rules -->
   <text class="t" x="470" y="100" font-size="14" font-weight="700" fill="#e6edf3">Why the gap exists</text>
-  <text class="t sub" x="470" y="126">• maxmemory bounds the <tspan fill="#3fb950">dataset</tspan> only —</text>
-  <text class="t sub" x="470" y="144">  the process RSS is always larger.</text>
-  <text class="t sub" x="470" y="168">• A persistence <tspan fill="#f85149">fork</tspan> copies pages under</text>
-  <text class="t sub" x="470" y="186">  write load — the biggest transient spike.</text>
-  <text class="t sub" x="470" y="210">• Fragmentation + buffers are always-on</text>
-  <text class="t sub" x="470" y="228">  overhead on top of the data.</text>
+  <text class="t sub" x="470" y="116">• maxmemory bounds the <tspan fill="#3fb950">dataset</tspan> only —</text>
+  <text class="t sub" x="470" y="134">  the process RSS is always larger.</text>
+  <text class="t sub" x="470" y="158">• A persistence <tspan fill="#f85149">fork</tspan> copies pages under</text>
+  <text class="t sub" x="470" y="176">  write load — the biggest transient spike.</text>
+  <text class="t sub" x="470" y="200">• Fragmentation + buffers are always-on</text>
+  <text class="t sub" x="470" y="218">  overhead on top of the data.</text>
 
   <rect x="470" y="248" width="400" height="60" rx="8" fill="#2a1416" stroke="#f85149" stroke-width="1.4"/>
   <text class="t c" x="670" y="272" font-size="12.5" fill="#f85149" font-weight="700">RSS &gt; pod limit → OOMKill</text>
