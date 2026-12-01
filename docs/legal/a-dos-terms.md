@@ -9,7 +9,7 @@ description: "The terms of service of A-DOS, the Android port of DOSBox. Free so
 **Effective date:** 28 November 2026
 **Applies to:** A-DOS for Android, package `com.whereq.ados`, and every build
 published under that package name.
-**Developer:** WhereQ — <googol.zhang@gmail.com>
+**Developer:** WhereQ — <whereq@gmail.com>
 **Privacy policy:** [Privacy Policy — A-DOS](/docs/privacy/a-dos)
 **Source code and licences:** [A-DOS — source code and licences](/docs/legal/a-dos-source)
 
@@ -103,7 +103,7 @@ normally one between you and whoever gave you the file.
 
 ## Contact
 
-- **Email:** <googol.zhang@gmail.com>
+- **Email:** <whereq@gmail.com>
 - **Terms of service:** <https://whereq.github.io/docs/legal/a-dos-terms/>
 - **Privacy policy:** [Privacy Policy — A-DOS](/docs/privacy/a-dos)
 - **Source code and licences:** [A-DOS — source code and licences](/docs/legal/a-dos-source)

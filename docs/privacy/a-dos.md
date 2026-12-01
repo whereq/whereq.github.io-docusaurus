@@ -9,7 +9,7 @@ description: "The privacy policy of A-DOS, the Android port of DOSBox. The app c
 **Effective date:** 26 November 2026
 **Applies to:** A-DOS for Android, package `com.whereq.ados`, and every build
 published under that package name.
-**Developer:** WhereQ — <googol.zhang@gmail.com>
+**Developer:** WhereQ — <whereq@gmail.com>
 **Source code:** [A-DOS — source code and licences](/docs/legal/a-dos-source)
 
 This is the privacy policy for **A-DOS**, the Android port of DOSBox. The app
@@ -111,5 +111,5 @@ top is updated. This page is the copy that is live.
 
 Questions about this policy:
 
-- **Email:** <googol.zhang@gmail.com>
+- **Email:** <whereq@gmail.com>
 - **Source code and licences:** [A-DOS — source code and licences](/docs/legal/a-dos-source)

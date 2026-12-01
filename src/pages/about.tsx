@@ -424,7 +424,7 @@ export default function About(): React.JSX.Element {
                 <p className={styles.heroTagline}>Time can fade everything</p>
                 <div className={styles.heroContact}>
                   <span><FaPhone className={styles.heroPhone} /> (416) ***-****</span>
-                  <span>✉️ <a href="mailto:googol.zhang@gmail.com">googol.zhang@gmail.com</a></span>
+                  <span>✉️ <a href="mailto:whereq@gmail.com">whereq@gmail.com</a></span>
                 </div>
               </div>
             </div>
