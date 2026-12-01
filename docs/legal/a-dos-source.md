@@ -24,10 +24,9 @@ where both of them are answered:
 | | |
 |---|---|
 | Version | 1.0.0.0 (`versionCode` 1000000) |
-| Repository | [`whereq/A-DOS`](https://github.com/whereq/A-DOS) — the complete source and its history |
-| Source commit | `80abbd9` |
+| Source | [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz) — the complete source of this build |
+| Source commit | `80abbd9` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| Archive | [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz) |
 | SHA-256 | `2a013e458ca25b5f67490a8fac2a1114ed245f7b6ef5a5da158a35b2d1c6f6af` |
 
 Verify it before you build it:
@@ -40,7 +39,7 @@ sha256sum a-dos-1.0.0.0-source.tar.gz
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `80abbd9` — the commit the snapshot above is taken from, so the
+made from `80abbd9` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
@@ -185,8 +184,8 @@ The native port this app grew out of is public as
 DOSBox core, the JNI glue and the build scripts under GPLv2. The emulator
 core in A-DOS is that same code with the product name changed; what sits
 on top of it is A-DOS's own application layer — the Play build — and its
-own documentation, which is why the snapshot above is published
-separately.
+own documentation, which is why the A-DOS source is published here as an
+archive of its own.
 
 ## Trademarks
 
