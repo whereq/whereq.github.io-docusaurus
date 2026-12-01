@@ -20,6 +20,11 @@ actually download, its SHA-256, and the release note that goes with it.
 - **Releases page:** <https://github.com/whereq/whereq-dosbox/releases>
 - **Repository:** <https://github.com/whereq/whereq-dosbox>
 
+**The sibling product.** **A-DOS** is the same emulator under its own product
+name, with its own Play build and its own application layer. Its source is
+published on this site too: the [A-DOS source page](/docs/legal/a-dos-source)
+carries the repository, the source snapshot of every build and its SHA-256.
+
 ## Where the APKs live
 
 From **1.0.0.9** on, every release is published on the releases page, with the

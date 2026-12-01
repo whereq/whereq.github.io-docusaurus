@@ -24,6 +24,7 @@ where both of them are answered:
 | | |
 |---|---|
 | Version | 1.0.0.0 (`versionCode` 1000000) |
+| Repository | [`whereq/A-DOS`](https://github.com/whereq/A-DOS) — the complete source and its history |
 | Source commit | `80abbd9` |
 | Licence | GNU General Public License, version 2 |
 | Archive | [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz) |
@@ -39,7 +40,7 @@ sha256sum a-dos-1.0.0.0-source.tar.gz
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `5261092` — the commit the snapshot above is taken from, so the
+made from `80abbd9` — the commit the snapshot above is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
