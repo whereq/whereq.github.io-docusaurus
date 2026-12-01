@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Kafka Connect and Kafka Streams. Connect runs source connectors that read an external system into a topic and sink connectors that write a topic to an external system. A source connector is at-least-once by default; exactly-once needs exactly.once.source.support enabled and a connector that implements it, and a sink is at-least-once unless the target is idempotent. Connect's internal topics are created automatically and have their own replication-factor settings, and its REST API is an admin plane that must not be publicly reachable. Streams runs a topology inside the application with a state store and a changelog topic, at-least-once by default.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="560" fill="#0d1117"/>
+
+  <!-- Connect -->
+  <rect x="24" y="18" width="912" height="250" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="46" font-size="14">Kafka Connect</text>
+
+  <rect x="44" y="96" width="250" height="64" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h c" x="169" y="122" font-size="14">source connector</text>
+  <text class="t sub c" x="169" y="144">reads an external system</text>
+  <path d="M304 124 H336" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="346" y="96" width="250" height="64" rx="10" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t h c" x="471" y="122" font-size="14" fill="#f5a623">Kafka</text>
+  <text class="t sub c" x="471" y="144">the topic is the contract</text>
+  <path d="M606 124 H638" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="648" y="96" width="250" height="64" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h c" x="773" y="122" font-size="14">sink connector</text>
+  <text class="t sub c" x="773" y="144">writes an external system</text>
+
+  <text class="t sub" x="44" y="190">source: at-least-once by default — exactly-once needs exactly.once.source.support = enabled</text>
+  <text class="t sub" x="44" y="210">and a connector that implements it; the others silently stay at-least-once</text>
+  <text class="t sub" x="44" y="230">sink: at-least-once unless the target is idempotent — build the dedupe in</text>
+  <text class="t sub" x="44" y="250">internal.topics.automatic.creation.enable = true — or pre-create them yourself</text>
+
+  <!-- Streams -->
+  <rect x="24" y="288" width="912" height="172" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="316" font-size="14">Kafka Streams</text>
+
+  <rect x="44" y="336" width="150" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c sub" x="119" y="362">source topic</text>
+  <path d="M204 358 H236" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="246" y="328" width="190" height="60" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t h c" x="341" y="352" font-size="13" fill="#f5a623">topology</text>
+  <text class="t sub c" x="341" y="372">in-process</text>
+  <path d="M446 358 H478" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="488" y="336" width="150" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c sub" x="563" y="362">output topic</text>
+  <rect x="658" y="328" width="258" height="60" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t h c" x="787" y="352" font-size="13">state store</text>
+  <text class="t sub c" x="787" y="372">changelog topic</text>
+
+  <text class="t sub" x="44" y="414">processing.guarantee = at_least_once by default · exactly_once uses the transaction machinery</text>
+  <text class="t sub" x="44" y="438">the changelog needs replication.factor = 3 and min.insync.replicas = 2 — otherwise the guarantee is gone</text>
+
+  <!-- the REST API -->
+  <rect x="24" y="480" width="912" height="60" rx="10" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t h" x="44" y="504" font-size="13" fill="#f5a623">the REST API is an admin plane — it creates connectors and reads their configs</text>
+  <text class="t sub" x="44" y="524">keep it on a separate listener, behind authentication, and never publicly reachable</text>
+</svg>

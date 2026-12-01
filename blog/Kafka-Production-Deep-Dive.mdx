@@ -1,0 +1,649 @@
+---
+title: "Kafka in Production — A Deep Dive for Kafka 4.4: Durability, Ordering, Consumer Groups, and the Footguns That Wait for You"
+slug: Kafka-Production-Deep-Dive
+date: 2026-12-01
+tags: [kafka, kafka-4, event-streaming, distributed-systems, producer, consumer-groups, exactly-once, backend, production, deep-dive]
+authors: whereq
+---
+
+Most Kafka incidents are not Kafka losing data. They are a producer that
+acknowledged a write to a leader that had no in-sync replica behind it, a
+consumer that sat too long between `poll()` calls and got thrown out of its
+group mid-batch, a topic auto-created with one partition and one replica
+because nobody disabled `auto.create.topics.enable`, or an "exactly-once"
+pipeline that was really at-least-once with an idempotent producer taped on
+top. Kafka is not hard to use. It is easy to *misuse* — and the defaults that
+protect a laptop are the ones that lose your data at 3 a.m.
+
+This is a deep dive written against the **latest stable Kafka — 4.4.0**, released
+**22 October 2026**. It walks the whole surface: the log model, producer
+durability, partitioning and ordering, replication and the ISR, consumer groups
+and rebalancing, offsets and retention, exactly-once, schemas, Connect and
+Streams, security, and the operational checklist. Every diagram is the
+load-bearing part; the prose connects them.
+
+<!-- truncate -->
+
+## What "Kafka 4.4" actually is (and why the defaults moved under you)
+
+Before the internals, five facts about the current release that change
+production decisions:
+
+- **Kafka is KRaft-only.** ZooKeeper was removed in **4.0** (18 March 2025).
+  There is no migration left to do, no `zookeeper.connect` left to unset, and
+  no excuse for running an old broker. `node.id` replaced `broker.id`, and the
+  `kafka-storage` tool prepares the metadata log.
+- **The cadence is three releases a year**, one every four months. The lines
+  supported today are **4.4.0** (22 Oct 2026), **4.3.2** (23 Oct 2026) and
+  **4.2.2** (29 Sep 2026). Bugfix releases happen "as needed for supported
+  releases only" — so a patch line is where the *data-loss fixes* land, not
+  the features.
+- **4.4.0 carries 25 KIPs and 963 commits since 4.3.0.** The ones that touch
+  production behaviour: **KIP-1170** (storage directories formatted by
+  `kafka-storage` are no longer forward-compatible — the broker must be the
+  same version as, or newer than, the tool that formatted the directory,
+  *regardless of* the `--release-version` you passed), **KIP-1191**
+  (dead-letter queues for share groups, which need `share.version=2`),
+  **KIP-909** (`bootstrap.resolve.timeout.ms`, so a client can re-resolve
+  `bootstrap.servers` after a DNS failure), **KIP-1319** (`TxnOffsetCommit` v6
+  carries topic IDs and granular errors), **KIP-1312** (controllers can be
+  unregistered), **KIP-1241** (`remote.copy.lag.bytes` / `.ms` for tiered
+  storage), **KIP-1242** (misrouted client connections are now detected), and
+  **KIP-1220** (`kafka-cluster.sh api-versions` replaces the deprecated
+  `kafka-broker-api-versions.sh`).
+- **Kafka 5.0 is already deprecating things.** `broker.id` (**KIP-1232**), the
+  `ClientQuotaCallback#updateClusterMetadata` method, and the remaining
+  Yammer-based classic-group metrics (**KIP-1301**) are all marked for removal.
+  If your runbook still says `broker.id`, it is already running on borrowed
+  time.
+- **Patch releases in the 4.x line are not cosmetic.** 4.3.2 fixed
+  **two potential data-loss issues** in tiered storage — size-based retention
+  and time-index truncation — plus dependency CVEs. 4.3.1 fixed a **critical
+  Kafka Streams RocksDB native memory leak** (KAFKA-20616).
+
+Versions and dates here are checked against
+[kafka.apache.org](https://kafka.apache.org/community/downloads/) and the
+project's release notes and upgrade guides; treat `4.4.0` as "current at time
+of writing" and confirm against your distribution.
+
+## The mental model
+
+Kafka is a **distributed, partitioned, replicated, append-only log**. Three
+consequences follow immediately, and every footgun in this post is a corollary
+of one of them:
+
+1. **Order is per partition.** Not per topic. Global ordering across a topic
+   does not exist and cannot be created by tuning.
+2. **A record lives only as long as it is retained.** Kafka is not a database.
+   There is no `UPDATE` and no `DELETE` of a record — only offsets moving and
+   segments disappearing.
+3. **Everything is a retry.** Networks fail, brokers bounce, and the client
+   retries. So the design question is never "will it fail?" but always
+   "**what does a duplicate do?**"
+
+Retire the phrase "Kafka gives exactly-once delivery" in design reviews. Kafka
+gives you **at-least-once by default**, and it gives you **exactly-once for a
+Kafka-to-Kafka read-process-write cycle** if — and only if — you turn on the
+idempotent producer, use a transaction, and read with
+`isolation.level=read_committed`. Everything else is at-least-once, and *your*
+side effects have to be idempotent.
+
+### Topic, partition, offset, segment
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/log-anatomy.svg" alt="Anatomy of a Kafka log: a topic named orders with three partitions, each partition a row of records numbered by offset, and a consumer group where one member owns partitions 0 and 1 and another owns partition 2." width="100%" />
+</figure>
+
+| Term | What it actually is |
+|---|---|
+| **Topic** | A named, logical stream. Not a container that holds data — a name over a set of partitions. |
+| **Partition** | The unit of parallelism *and* of ordering. One ordered log, one leader, N−1 followers. |
+| **Offset** | A position **inside one partition**. `orders-3@1024` means partition 3, position 1024. Not a global id. |
+| **Segment** | A chunk of a partition's log on disk (`log.segment.bytes`, default 1 GiB). Retention deletes whole segments. |
+| **Replication factor** | How many copies of each partition exist, leader included. RF=3 means three copies. |
+| **Consumer group** | A set of consumers that split the partitions of a topic between them. One partition, one owner. |
+
+The single sentence worth memorising: **a partition is a log, an offset is a
+position in that log, and a consumer group is a set of readers that divide the
+logs between them.**
+
+## The producer — where durability is actually decided
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/producer-durability.svg" alt="The producer durability ladder: acks=0 is a firehose with no acknowledgement, acks=1 waits for the leader only, acks=all waits for the in-sync replicas, and the idempotent producer plus a transaction add exactly-once on top." width="100%" />
+</figure>
+
+Most "Kafka lost my message" incidents are decided by three settings and
+nothing else. Here are the 4.x producer defaults, all of which differ from
+what older runbooks still say:
+
+| Setting | 4.x default | What it means |
+|---|---|---|
+| `acks` | `all` | Wait for the full in-sync replica set. Since 3.0. |
+| `enable.idempotence` | `true` | Exactly one copy per producer session per partition. Since 3.0. |
+| `max.in.flight.requests.per.connection` | `5` | Ordering is preserved up to 5 in flight. |
+| `retries` | `Integer.MAX_VALUE` | When idempotence is on. |
+| `linger.ms` | `5` | **Changed from `0` in 4.0** — the producer now waits 5 ms for company. |
+| `batch.size` | `16384` | Bytes per partition batch, *before* compression. |
+| `buffer.memory` | `33554432` | 32 MB of accumulator, per producer instance. |
+| `compression.type` | `none` | |
+| `delivery.timeout.ms` | `120000` | Total budget for a record, retries included. |
+| `request.timeout.ms` | `30000` | |
+| `max.block.ms` | `60000` | How long `send()` may block when the buffer is full. |
+| `partitioner.class` | unset | The built-in partitioner. `DefaultPartitioner` and `UniformStickyPartitioner` were **removed in 4.0**. |
+
+Now the things that bite:
+
+- **`acks=all` on its own is not durability.** It means "wait for every replica
+  currently in the ISR". If the ISR has shrunk to one replica, `acks=all`
+  waits for one replica — which is `acks=1` with extra steps. What turns it
+  into a guarantee is **`min.insync.replicas=2`** on the topic, which *rejects*
+  the write when the ISR is too small. A rejection is loud and retryable; a
+  silent loss is neither.
+- **`acks=0` is a firehose.** No acknowledgement at all, `RecordMetadata.offset`
+  is `-1`, and you cannot know whether the write happened. It is fine for
+  metrics and telemetry that you can afford to lose, and wrong for everything
+  else.
+- **`enable.idempotence=true` is not a magic word.** It requires `acks=all`,
+  `retries > 0` and `max.in.flight ≤ 5`; if you set a conflicting value the
+  client disables idempotence *silently*. It gives you exactly one copy per
+  producer session per partition — it does **not** deduplicate across a
+  producer restart, and it does **not** order anything across partitions.
+- **`linger.ms` changed from 0 to 5 in 4.0.** Your producer now waits up to
+  5 ms for company by default. Throughput up, tail latency up by up to 5 ms.
+  If a latency SLO moved after your 4.0 upgrade, this is why.
+- **`max.block.ms=60000` is the one that blocks your thread.** If the
+  accumulator fills — a broker stall, a slow network, a huge record — `send()`
+  blocks for up to a minute and then throws `TimeoutException`. A long GC pause
+  or a partition outage becomes backpressure in your request thread.
+- **`delivery.timeout.ms=120000` bounds the whole retry budget.** When it
+  expires the record is failed — and it may still be in the log. A blind retry
+  duplicates it.
+- **A record larger than `batch.size` gets its own unbatched allocation**
+  outside the pooled buffer. One oversized record in a hot path is a
+  well-known way to blow up `buffer.memory`.
+
+> **Senior nuance:** the producer's `buffer.memory` is a *client-side* budget.
+> A producer with 32 MB of buffer and 200 instances across a fleet is holding
+> 6.4 GB in client memory — memory the broker cannot see and cannot shed.
+
+## Partitioning, keying, and the hot partition
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/partition-keying.svg" alt="How a record key maps to a partition: the key is hashed and taken modulo the partition count, which is what buys per-key ordering; the same mechanism concentrates a hot key onto one partition and one broker." width="100%" />
+</figure>
+
+- **With a key**, the built-in partitioner hashes it (murmur2) and takes the
+  result modulo the partition count. Same key → same partition → **ordering
+  per key**. That is the entire ordering guarantee, and it is a consequence of
+  the hashing, not a separate feature.
+- **Without a key**, the built-in sticky partitioner sends records to one
+  partition until it has enough bytes for a batch, then moves. Great for
+  throughput, zero ordering.
+- **The partition count is a one-shot decision.** You can add partitions; you
+  can never remove them, and you cannot re-map existing keys to different
+  partitions without rewriting the data. Key scheme — same. Both are the
+  hardest things to change after the fact.
+- **The hot partition** is the classic scaling failure: one key, one customer,
+  one device, one tenant that owns most of the traffic. Everything for that
+  key lands on one partition, on one broker, and that broker becomes the
+  bottleneck while its consumer lag becomes the group's lag. Adding partitions
+  does **not** help an existing hot key; adding brokers does not either.
+  - Sub-shard the key (`customerId` → `customerId + ":" + hash % 16`) when the
+    domain allows it — but understand that you are trading per-key ordering for
+    distribution, and only if your consumer does not need per-key order.
+  - Split the topic when the key is a genuine entity identity and the volume
+    is irreducible.
+  - Watch for the second-order effect: a hot partition is also a hot
+    *consumer*, because one consumer owns one partition and can only process it
+    serially. Two hot partitions need two consumers, not one.
+- **`auto.create.topics.enable` defaults to `true`, `num.partitions` defaults
+  to `1`, and `default.replication.factor` defaults to `1`.** Those three
+  defaults together mean a typo'd topic name silently creates a
+  single-partition, single-replica topic: no redundancy, no parallelism, no
+  alarm, and a topic you cannot fix by adding partitions later. **Create
+  topics explicitly and set `auto.create.topics.enable=false`.**
+
+Sizing, in one line: partitions ≈ (target throughput ÷ comfortable
+per-partition throughput), rounded up, then check partitions-per-broker —
+a broker with hundreds of partitions pays more in controller and group
+coordination than it gains.
+
+## Replication, the ISR, and the durability knob
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/replication-isr.svg" alt="Replication of one partition across a leader and two followers, the in-sync replica set, the min.insync.replicas threshold that rejects writes when the set is too small, and the unclean leader election that must stay off." width="100%" />
+</figure>
+
+- **Leader and followers.** Every partition has exactly one leader. Writes go
+  to the leader; followers fetch from it. Only the leader serves reads and
+  writes for that partition.
+- **The ISR is the health metric.** The in-sync replica set is the replicas
+  that have caught up. A follower that lags more than
+  `replica.lag.time.max.ms` (30 s) is *removed* from the ISR — it is not
+  dead, it is just behind, and it will rejoin when it catches up.
+- **`min.insync.replicas` is the durability knob, and its default is `1`.**
+  With RF=3 and `min.insync.replicas=2`, a write is rejected when fewer than
+  two replicas are in sync. That converts a silent data-loss window into a
+  visible, retryable error — which is exactly what you want. With the default
+  of `1` you have no protection at all: `acks=all` will happily succeed on a
+  single surviving replica.
+- **`unclean.leader.election.enable` defaults to `false`. Leave it false.**
+  Turning it on lets an out-of-sync follower become leader, so it can serve
+  stale data and silently drop the records the old leader had and it did not.
+  It is the "availability at the cost of silent corruption" switch, and
+  turning it on is a decision about which you are willing to lose.
+- **ELR (eligible leader replicas, KIP-966)** is on by default for new
+  clusters since 4.1. A follower that fell out of the ISR but is still close
+  enough stays in the *eligible* set, so a failover does not have to promote a
+  badly-lagging replica. Mind the side effect: once ELR is enabled, a
+  `min.insync.replicas` you set at the **broker** level is dropped and it
+  becomes a **cluster**-level setting — check where your value actually lives.
+
+The subtle one, worth stating twice: **the leader can be perfectly healthy
+while the ISR is degraded.** `acks=all` waits for the *current* ISR, so if
+the ISR is down to one replica, `acks=all` returns fast and durability is
+gone. That is why `min.insync.replicas` is the setting that actually encodes
+your durability requirement — and why it must be set per topic, not just
+per cluster.
+
+## Consumer groups, rebalancing, and the classic footgun
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/consumer-rebalance.svg" alt="The max.poll.interval footgun: a consumer polls a batch of 500 records, spends longer than max.poll.interval.ms processing it, is declared failed, and its partitions move to another member while it is still working, so the same records are processed twice." width="100%" />
+</figure>
+
+| Consumer setting | 4.x default | Note |
+|---|---|---|
+| `group.protocol` | `classic` | `consumer` selects the KIP-848 protocol, which you opt into. |
+| `session.timeout.ms` | `45000` | Classic protocol only; the consumer protocol uses the broker's `group.consumer.session.timeout.ms` (default `45000`). |
+| `heartbeat.interval.ms` | `3000` | Classic protocol only; the consumer protocol uses `group.consumer.heartbeat.interval.ms` (default `5000`). |
+| `max.poll.interval.ms` | `300000` | The maximum delay between `poll()` calls. |
+| `max.poll.records` | `500` | Records handed to you per poll. |
+| `enable.auto.commit` | `true` | |
+| `auto.offset.reset` | `latest` | **A new group starts at the end of the log.** |
+
+- **The partition is the unit of parallelism.** One partition is consumed by
+  exactly one member of a group. A group with 20 members and 8 partitions has
+  12 members doing nothing. Scaling a consumer means adding partitions (or
+  adding *topics*), not adding instances.
+- **The footgun is arithmetic, not folklore.** `max.poll.records=500` and
+  `max.poll.interval.ms=300000`. If 500 records take more than five minutes to
+  process — a slow downstream call, a rate-limited API, a GC pause, a cold
+  cache — the consumer is declared failed, the group rebalances, and its
+  partitions move to another member **while the first consumer is still
+  processing them**. Now the same records are processed twice, concurrently,
+  and the original consumer's commit fails with `CommitFailedException`.
+- **The fix is not "raise the timeout."** Raise it if you must, but the real
+  fix is to (a) take a smaller batch (`max.poll.records`), (b) keep the
+  per-batch processing time well under the poll interval, (c) hand long work
+  to a separate executor and commit offsets only for what has actually
+  finished, and (d) use **static membership** (`group.instance.id`) so a
+  restarting consumer keeps its partitions and a deploy does not trigger a
+  rebalance at all.
+- **Rebalance storms.** A rolling deploy of *N* consumers causes *N*
+  rebalances, and under the classic protocol the default **eager** assignor
+  stops the world while each one happens. Use
+  `partition.assignment.strategy=CooperativeStickyAssignor` so partitions are
+  moved incrementally and only the affected ones are revoked, or move to
+  `group.protocol=consumer` (KIP-848), where the *broker* does the assignment
+  and does it incrementally.
+- **`onPartitionsRevoked` is the last safe moment** to flush and commit before
+  another member takes over. Work that is still in flight at that point will
+  be handed to somebody else.
+- **`group.coordinator.rebalance.protocols` is deprecated in 4.3** and will be
+  removed. Plan for the new protocol rather than for that flag.
+
+## Offsets — where the data actually disappears
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/offset-commit.svg" alt="Offset commit ordering: committing the offset before the side effect loses work on a crash, while committing after the side effect duplicates it, and auto-commit can commit past records that were never processed." width="100%" />
+</figure>
+
+- Offsets live in **`__consumer_offsets`**, a compacted internal topic (RF 3
+  by default). The group coordinator owns the *assignment*; `__consumer_offsets`
+  owns the *position*.
+- **Commit order decides whether you lose or duplicate.** Processing first and
+  committing second gives **at-least-once** — a crash in between replays the
+  batch, which is the safe direction. Committing first and processing second
+  gives **at-most-once** — a crash in between *loses* the batch, which is the
+  dangerous direction. Choose deliberately; the safe default is to duplicate.
+- **Auto-commit commits the position of the last poll**, not the last record
+  you processed. With slow processing, auto-commit can commit *past* records
+  you never finished — silent data loss, with no error anywhere. Either
+  disable it (`enable.auto.commit=false`) and commit explicitly after
+  processing, or accept that it is only safe for at-most-once workloads.
+- **`auto.offset.reset=latest` is the default.** A brand-new consumer group
+  starts at the *end* of the log and skips everything already written. That is
+  right for a live tail and catastrophic for a consumer that must replay
+  history. Set `earliest` where replay matters, and be explicit about it.
+- **Retention can invalidate a committed offset.** If the group's committed
+  offset points at data that retention has already deleted, Kafka does not
+  error — the consumer silently starts at the log start and reprocesses
+  everything still there. A duplicate storm with no alarm. The group must
+  finish inside the retention window, or the window must be sized for the
+  group's worst-case outage.
+
+## Retention, storage, and tiered storage
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/retention-storage.svg" alt="How retention works: the log is a sequence of segments, time-based and size-based retention delete whole segments, log compaction keeps the last value per key, and tiered storage moves cold segments to object storage." width="100%" />
+</figure>
+
+- **The log is a sequence of segments** (`log.segment.bytes`, default 1 GiB).
+  Retention deletes whole segments — never a record inside one. That is why
+  your effective retention is "up to one segment more than you asked for".
+- **Time-based and size-based retention both apply**, and whichever fires
+  first deletes the segment. `retention.ms` defaults to 7 days. Setting only
+  one of the two lets an unbounded topic fill the disk.
+- **Log compaction keeps the last value per key** and removes older ones. Use
+  it for state-like topics — `__consumer_offsets`, Streams changelogs,
+  compacted snapshots — and never for an event log, because compaction
+  destroys the intermediate values an event consumer needs.
+- **Tiered storage** (KIP-405) moves cold segments to object storage. It is a
+  broker-level switch (`remote.log.storage.system.enable`) *plus* a per-topic
+  switch (`remote.storage.enable`), with `local.retention.ms` controlling how
+  long data stays on local disk. The trade is cheap storage against a slower
+  read path — and 4.3.2 had to fix **two potential data-loss issues** in
+  exactly this area (size-based retention and time-index truncation). Use a
+  supported patch release and *test a restore*.
+- **Disk is the constraint that actually bites.** A broker that cannot keep up
+  with the write rate stalls the producer, the producer's `buffer.memory`
+  fills, and then `max.block.ms` fires and your request thread blocks. Watch
+  disk I/O wait, not just free space.
+
+## Exactly-once — and the trap inside it
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/exactly-once.svg" alt="The three ingredients of exactly-once in Kafka: an idempotent producer, a transaction that writes the output and commits the consumer offsets atomically, and a consumer reading with isolation.level=read_committed so aborted records are never published." width="100%" />
+</figure>
+
+- **The three ingredients**, all of which must be present:
+  `enable.idempotence=true` on the producer, a **transaction** that writes the
+  output and commits the consumer offsets atomically, and
+  `isolation.level=read_committed` on the consumer.
+- **The transaction is the load-bearing part.** It is what makes the output
+  write and the offset commit one atomic unit. Without it, "exactly-once"
+  degenerates into at-least-once with an idempotent producer.
+- **The trap: `read_uncommitted` is the default, and it shows you aborted
+  records.** If a transaction aborts, its records are still physically in the
+  log until the transaction markers are cleaned up, and a `read_uncommitted`
+  consumer will read them and publish them. Set `isolation.level=read_committed`
+  or your exactly-once pipeline will emit records you explicitly rolled back.
+- **`read_committed` has a second consequence: the last stable offset.** A
+  consumer stops at the LSO. If a producer crashes mid-transaction and leaves
+  the transaction open, consumers **stall** until `transaction.timeout.ms`
+  (default 60 s) expires and the transaction is aborted. This is the "my
+  consumer mysteriously stopped" incident, and it is usually a zombie
+  transaction, not a slow consumer.
+- **The scope limit.** Kafka's exactly-once covers the Kafka-to-Kafka cycle.
+  It does **not** make an external side effect exactly-once — a charge, an
+  email, an HTTP call. Kafka cannot atomically commit an offset and a
+  Postgres write. For those, use the **outbox pattern**: write the business
+  row and the outbox row in one database transaction, and let a relay publish
+  the outbox. An idempotency key on the downstream side remains the
+  belt-and-braces.
+- **Kafka Streams' `processing.guarantee=exactly_once`** uses exactly this
+  machinery: a transaction over the output topic and the offset commit, plus a
+  changelog topic for the state stores. The changelog needs the same
+  `replication.factor=3` and `min.insync.replicas=2` as everything else — a
+  changelog with RF 1 destroys the guarantee it is there to provide.
+- **Kafka 4.4 adds transactional state stores** (KIP-892): state stores can
+  now participate in the transaction, enabled with
+  `enable.transactional.statestores`, which defaults to **`false`**.
+
+## Schemas — the contract that breaks at 3 a.m.
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/schema-evolution.svg" alt="Schema evolution and the compatibility modes: backward, forward, full and none, showing which side can read which version and which changes each mode accepts." width="100%" />
+</figure>
+
+- **Kafka stores bytes.** It never checks that your producer and your consumer
+  agree on what those bytes mean. That is the entire reason a Schema Registry
+  exists — and the reason "it worked yesterday" is not an argument.
+- **The compatibility modes:**
+  - **BACKWARD** — a consumer on the new schema can read data written with the
+    old one. The right default when you control the consumers.
+  - **FORWARD** — a consumer on the old schema can read data written with the
+    new one. The right default when *someone else* consumes your topic and
+    will upgrade later.
+  - **FULL** — both directions. The strictest and the most disruptive.
+  - **NONE** — no checks. Which is how a breaking change reaches production.
+- **What actually breaks:** removing a field, renaming a field, or changing a
+  field's type. Adding a field *with a default* is fine under BACKWARD;
+  making a field optional is BACKWARD-compatible only if the consumer can
+  genuinely cope with it missing.
+- **Avro, Protobuf and JSON Schema** all work. Pick one and enforce it.
+  Protobuf's own wire format tolerates more changes than the registry will
+  let you through, so with Protobuf the registry *is* the compatibility
+  enforcement — which is the point of using it.
+- **Register the schema in the same deploy as the code that produces it.** A
+  producer that starts writing v2 before the consumers are upgraded is the
+  classic version-skew incident, and the registry's compatibility check is
+  what stops it — if you use it.
+
+## Kafka Connect and Kafka Streams
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/connect-streams.svg" alt="Kafka Connect moving data into and out of Kafka with source and sink connectors, and Kafka Streams running a topology inside an application with state stores and a changelog topic." width="100%" />
+</figure>
+
+- **Connect moves data in and out.** A *source* connector reads an external
+  system into a topic; a *sink* connector writes a topic to an external
+  system. Two concerns dominate production work: the connector's **offset
+  semantics**, and the fact that a **sink to an external database is
+  at-least-once** unless the connector supports idempotency or you build
+  deduplication in yourself.
+- **Exactly-once for a source connector is opt-in and partial.**
+  `exactly.once.source.support` defaults to **`disabled`**; enabling it
+  cluster-wide gives exactly-once only from the connectors that implement it.
+  The rest silently stay at-least-once.
+- **Connect's internal topics are created for you** —
+  `config.storage.topic`, `offset.storage.topic` and `status.storage.topic`,
+  each with its own replication-factor setting
+  (`config.storage.replication.factor`,
+  `offset.storage.replication.factor`,
+  `status.storage.replication.factor`). Those default to **3**, which is what
+  you want; the trap is `-1`, which means "use the broker's
+  `default.replication.factor` instead" — and on a cluster where that is still
+  `1`, your Connect offsets topic becomes a single point of failure that
+  nobody is watching. Since 4.4,
+  `internal.topics.automatic.creation.enable` (default **`true`**, KIP-1209)
+  lets you turn the auto-creation off and pre-create those topics yourself.
+- **Connect's REST API is an admin plane.** It creates connectors, reads
+  their configurations, and has historically leaked secrets.
+  [CVE-2026-116593](https://kafka.apache.org/community/cve-list/) (configuration
+  provider values exposed through the validation endpoint) and
+  CVE-2026-115644 (an admin REST authentication bypass) are exactly this
+  class of bug. Keep the REST API on a separate listener, behind
+  authentication, and never publicly reachable.
+- **Streams is a library, not a service.** It runs inside your application,
+  with a state store on local disk (`state.dir`) that is a *cache of the
+  changelog*, not the system of record. Size it for the working set.
+- **4.3.1 fixed a critical Kafka Streams RocksDB native memory leak**
+  (KAFKA-20616). If you run RocksDB state stores on 4.3.0, upgrade — this is
+  the kind of fix that shows up as a slow OOM on a node you cannot explain.
+
+## Security baseline
+
+- **Transport.** TLS on every listener. `SSL` or `SASL_SSL`, never
+  `PLAINTEXT` across a host boundary. SCRAM over plaintext is replayable
+  ([CVE-2024-56128](https://kafka.apache.org/community/cve-list/)), so SCRAM
+  belongs with TLS, not instead of it.
+- **Authentication.** SASL/SCRAM-SHA-512, or OAUTHBEARER with a JWKS
+  endpoint — **and check that the JWKS endpoint is actually configured.**
+  [CVE-2026-110985](https://kafka.apache.org/community/cve-list/) is the case
+  that should frighten you: with `sasl.oauthbearer.jwks.endpoint.url` unset,
+  the broker **silently** falls back to a validator that does not verify the
+  JWT signature, algorithm or issuer, and starts with no warning at all. A
+  forged `alg:none` token becomes a full cluster takeover. Verify the URL is
+  set, and that issuer and audience are validated
+  (CVE-2026-110952).
+- **Authorization.** The `StandardAuthorizer` with per-topic ACLs: one
+  principal per application, `Read`/`Write`/`Describe`/`Create` on its own
+  topics, `Read` on its own consumer group, `Describe` on the cluster.
+  CVE-2026-41115 was an improper authorization check in
+  `CONSUMER_GROUP_DESCRIBE` — review your group ACLs for least privilege.
+- **Run the broker as a low-privilege OS user.**
+  [CVE-2026-112375](https://kafka.apache.org/community/cve-list/) let an
+  authenticated principal with *no* grants read arbitrary broker files and
+  environment variables through `IncrementalAlterConfigs`. The fix is in
+  4.2.2 / 4.3.2 / 4.4.0 — and the defence in depth is a broker process that
+  simply cannot read your keystore.
+- **The October 2026 batch.** Several CVEs were announced on **28 October
+  2026** and fixed in **4.2.2, 4.3.2 and 4.4.0**, including broker
+  out-of-memory amplification in request parsing that happens *before*
+  authentication (CVE-2026-111108, CVE-2026-111115), unbounded allocation
+  when decoding compressed batches (CVE-2026-114349), and unbounded allocations
+  in Streams and client deserializers (CVE-2026-111551). If you are on 4.1.x,
+  this is your upgrade.
+- **And one that upgrading alone does not fix.** CVE-2026-114349's mitigation
+  is to set **`max.decompressed.message.bytes`** to a bounded value; its
+  default is effectively unlimited (~2 GiB) for backward compatibility, so an
+  upgraded broker is still exposed until you set it. A ~90-byte crafted
+  compressed request can otherwise declare a 2 GiB body and OOM the broker —
+  and on a broker started with `-XX:+ExitOnOutOfMemoryError` it terminates the
+  JVM. Worse, in a compacted topic the crafted record kills the **log
+  cleaner**, which is not restarted; with the default single cleaner thread,
+  compaction then stops for the whole broker, including `__consumer_offsets`
+  and `__transaction_state`, and the condition persists across restarts.
+- **The producer client bug worth knowing.**
+  [CVE-2026-35554](https://kafka.apache.org/community/cve-list/) (fixed in
+  3.9.2, 4.0.2, 4.1.2, 4.2.0) was a buffer-pool race that could deliver a
+  message to the **wrong topic** with no error reported at all. That is a
+  correctness bug, not a security one, and it is silent.
+- **Client libraries ship separately.** `kafka-clients` is what your
+  application actually runs, and several 2026 CVEs are client-side. Keep the
+  client version in step with the broker.
+- **Log level is a security setting.** The `NetworkClient` component logs
+  entire requests and responses at `DEBUG` — including `SaslAuthenticate`
+  payloads (CVE-2026-33558). Keep it at `INFO`.
+
+## Observability and troubleshooting
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/lag-debugging.svg" alt="A debugging order for consumer lag: check whether the consumer is alive, whether the lag is on one partition or all of them, whether the producer is throttling, and whether the broker is the bottleneck on disk or network." width="100%" />
+</figure>
+
+- **Consumer lag is the headline metric.**
+  `kafka-consumer-groups.sh --describe --group <g>` shows `CURRENT-OFFSET`,
+  `LOG-END-OFFSET` and `LAG` per partition. The *shape* of the lag tells you
+  the cause: an **evenly spread** lag is a throughput problem; a lag
+  **concentrated in one partition** is a hot key, a stuck consumer, or a
+  partition whose leader is degraded.
+- **Work the four questions in order:**
+  1. Is the consumer running at all? (A group with no live members shows lag
+     growing on every partition.)
+  2. Is it one partition or all of them? (One partition → hot key or a
+     partitioned outage. All of them → throughput or the producer.)
+  3. Is the **producer** the bottleneck? (`RecordQueueTimeAvgMs`, the
+     `buffer-available` gauge, the record reject rate.)
+  4. Is the **broker** the bottleneck? (Request handler idle %, network
+     processor idle %, log flush latency, disk I/O wait.)
+- **Watch producer throttling.** If the broker is throttling producers
+  (the quota or the `produce` throttle), adding consumer capacity changes
+  nothing at all. Look at the difference between the record send rate and the
+  record reject rate.
+- **Watch `UnderReplicatedPartitions` and `OfflinePartitionsCount`.** A
+  non-zero URP means the ISR is degraded — and with
+  `min.insync.replicas=2` it also means writes are being rejected right now.
+- **The three latencies that explain most "Kafka got slow":**
+  `request-latency` (p99 of `Produce` and `Fetch`), `log-flush-latency-ms`
+  (disk), and GC pause time. If you only have three dashboards, those are
+  them.
+- **The CLIs worth memorising:** `kafka-cluster.sh api-versions` (replaces the
+  deprecated `kafka-broker-api-versions.sh`), `kafka-consumer-groups.sh
+  --describe`, `kafka-topics.sh --describe --under-replicated-partitions`, and
+  `kafka-producer-perf-test.sh` — which in 4.4 gained `--record-key-range`
+  and `--key-distribution`, so you can *reproduce* a key skew instead of
+  guessing at it.
+
+## Running Kafka under Kubernetes
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/k8s-brokers.svg" alt="Running Kafka on Kubernetes: a StatefulSet with one volume per broker, a heap sized well below the pod limit so the page cache can do its work, and an odd-sized KRaft controller quorum spread across zones." width="100%" />
+</figure>
+
+A Kafka broker is a **stateful, disk-bound** workload, and the Kubernetes
+mistakes are specific:
+
+- **StatefulSet, one PVC per broker, `local` storage class.** The page cache
+  is the broker's buffer; it must not live on a network volume.
+- **Size the heap well below the pod limit.** Kafka is designed to use the
+  OS page cache. The long-standing convention is roughly 6 GiB of heap on a
+  24 GiB machine — the rest is page cache, and the page cache is what makes
+  Kafka fast. A heap sized to the pod limit pushes the page cache out and
+  turns every read into disk I/O.
+- **The KRaft controllers are the metadata quorum.** An odd number (3 or 5),
+  spread across zones, with their own storage and their own
+  `controller.quorum.voters` — or `controller.quorum.bootstrap.servers` for a
+  dynamic quorum. They are small processes and they are *the* quorum: losing
+  two of three is a cluster-wide outage. Since 4.4 they can be unregistered
+  (KIP-1312) rather than scaled down.
+- **The storage-format trap (KIP-1170).** Since 4.4, a storage directory
+  formatted by `kafka-storage` is **not forward-compatible**: the broker must
+  be the same version as, or newer than, the tool that formatted it,
+  *regardless of* the `--release-version` you passed at format time. Two
+  practical consequences: **you cannot roll a broker back** below the version
+  that formatted its directory, and you cannot use a newer `kafka-storage` to
+  format a directory for an older broker. Format with the version you will
+  actually run.
+- **Graceful shutdown is not optional.** A broker should leave the ISR and
+  move its partition leaders away before the pod is killed. Without a
+  `preStop` hook and enough termination grace, every rolling deploy creates an
+  under-replicated partition — and with `min.insync.replicas=2`, a burst of
+  rejected writes that looks exactly like a broker outage.
+- **Anti-affinity and topology spread.** Brokers on distinct nodes, and the
+  controllers more so than the brokers.
+
+## A senior design framework
+
+For almost any Kafka architecture question, answer in this order — it is the
+difference between "we use Kafka" and a design that survives production:
+
+1. **Requirement & delivery guarantee** (at-least-once? exactly-once? what is
+   the RPO, and what is the *business* cost of a duplicate?)
+2. **Topic & partition design** (count, key scheme, how it grows)
+3. **Record schema & compatibility mode**
+4. **Producer configuration** (acks, idempotence, transactions, batching,
+   limits)
+5. **Replication & durability** (RF, `min.insync.replicas`,
+   `unclean.leader.election.enable`)
+6. **Consumer group & assignment** (group id, protocol, assignor, static
+   membership)
+7. **Offset management & side-effect idempotency** (commit order, outbox,
+   dedupe keys)
+8. **Retention & storage** (time and size, compaction, tiered storage)
+9. **Security & isolation** (TLS, SASL, ACLs, one principal per application)
+10. **Capacity & failure behaviour** (hot keys, rebalance storms, broker loss,
+    disk pressure)
+11. **Observability & runbooks** (lag, URP, throttling, alerts)
+
+Five rules worth memorizing:
+
+- **Order is per partition.** Everything else is inference.
+- **`acks=all` without `min.insync.replicas` is not durability** — it is a
+  latency setting.
+- **Commit the offset *after* the side effect.** A duplicate is recoverable; a
+  silent loss is not.
+- **Kafka's exactly-once stops at the Kafka boundary.** External effects need
+  an outbox and an idempotency key.
+- **Partition count and key scheme are one-shot decisions.** They are the
+  hardest things to change later, and the easiest to get wrong early.
+
+---
+
+Kafka 4.4 is a better Kafka than the one you started with: KRaft-only,
+transactions everywhere, share groups with dead-letter queues, a new consumer
+protocol, and a security posture that got a great deal of attention in October
+2026. None of it changes the physics. A partition is still a single ordered log
+on a single leader. An offset still points at a position in a log that
+retention is allowed to delete. A consumer that stops polling still loses its
+partitions. A producer that retries still duplicates.
+
+The teams that run Kafka well are not the ones who memorised the defaults —
+they are the ones who decided **what the guarantee was**, **which partition the
+key lands in**, **what happens when the consumer is slow**, and **what happens
+when the write is retried**, before the traffic arrived.
+
+**Design the guarantee, not just the pipeline.**

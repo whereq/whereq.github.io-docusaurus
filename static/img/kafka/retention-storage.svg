@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 566" role="img" aria-label="How Kafka retention works. The log is a sequence of segments and retention deletes whole segments, oldest first, never a record inside one, so the effective retention is up to one segment more than you asked for. Three policies apply: time-based retention, size-based retention, and log compaction, which keeps the last value per key and must never be used for an event log. Tiered storage moves cold segments to object storage; 4.3.2 fixed two potential data-loss issues in it.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="566" fill="#0d1117"/>
+
+  <!-- panel: segments -->
+  <rect x="24" y="18" width="912" height="180" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="46" font-size="14">the log is a sequence of segments</text>
+
+  <rect x="44" y="70" width="140" height="52" rx="6" fill="#2a1206" stroke="#a0413a" stroke-width="1.4"/>
+  <text class="t h" x="60" y="92" font-size="13">segment 0</text>
+  <text class="t mono" x="60" y="112" fill="#e08b84">oldest → deleted</text>
+  <rect x="196" y="70" width="140" height="52" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="212" y="92" font-size="13">segment 1</text>
+  <text class="t mono" x="212" y="112">1000 – 1999</text>
+  <rect x="348" y="70" width="140" height="52" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="364" y="92" font-size="13">segment 2</text>
+  <text class="t mono" x="364" y="112">2000 – 2999</text>
+  <rect x="500" y="70" width="140" height="52" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="516" y="92" font-size="13">segment 3</text>
+  <text class="t mono" x="516" y="112">3000 – 3999</text>
+  <rect x="652" y="70" width="140" height="52" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="668" y="92" font-size="13">segment 4</text>
+  <text class="t mono" x="668" y="112">4000 – …</text>
+
+  <text class="t sub" x="44" y="150">retention deletes whole segments, oldest first — never a record inside one</text>
+  <text class="t sub" x="44" y="170">so the effective retention is up to one segment more than you asked for</text>
+
+  <!-- panel: policies -->
+  <rect x="24" y="218" width="912" height="160" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="246" font-size="14">three ways a topic lets go of data</text>
+
+  <rect x="44" y="266" width="272" height="92" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="60" y="290" font-size="13">time-based</text>
+  <text class="t sub" x="60" y="314">retention.ms = 7 days by default</text>
+  <text class="t sub" x="60" y="334">whole segments past the age go</text>
+
+  <rect x="348" y="266" width="272" height="92" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="364" y="290" font-size="13">size-based</text>
+  <text class="t sub" x="364" y="314">retention.bytes</text>
+  <text class="t sub" x="364" y="334">whichever fires first deletes it</text>
+
+  <rect x="652" y="266" width="272" height="92" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="668" y="290" font-size="13">compaction</text>
+  <text class="t sub" x="668" y="314">keeps the last value per key</text>
+  <text class="t sub" x="668" y="334">state topics only — never an event log</text>
+
+  <!-- panel: tiered storage -->
+  <rect x="24" y="398" width="912" height="148" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="426" font-size="14">tiered storage (KIP-405)</text>
+
+  <rect x="44" y="440" width="200" height="48" rx="8" fill="#1a2233" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t h c" x="144" y="470" font-size="13">local disk</text>
+  <path d="M254 464 H286" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="296" y="440" width="200" height="48" rx="8" fill="#1a2233" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t h c" x="396" y="470" font-size="13">the broker</text>
+  <path d="M506 464 H538" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="548" y="440" width="220" height="48" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.3"/>
+  <text class="t h c" x="658" y="470" font-size="13" fill="#f5a623">object storage</text>
+
+  <text class="t sub" x="44" y="508">remote.log.storage.system.enable (broker) · remote.storage.enable (topic) · local.retention.ms</text>
+  <text class="t sub" x="44" y="528">4.3.2 fixed two potential data-loss issues in tiered storage — use a supported patch release and test a restore</text>
+</svg>

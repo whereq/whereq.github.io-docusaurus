@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Schema evolution and the four compatibility modes. A topic moves from schema v1 to v2 to v3 while a consumer still reads v2, and the registry's compatibility check is what stops a producer writing v3 too early. The modes are BACKWARD, where a new consumer reads old data, FORWARD, where an old consumer reads new data, FULL, where both work, and NONE, where nothing is checked. What actually breaks a consumer is removing a field, renaming a field, or changing a field's type.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="540" fill="#0d1117"/>
+
+  <!-- version skew -->
+  <rect x="24" y="18" width="912" height="170" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="46" font-size="14">the registry is what stops version skew</text>
+
+  <rect x="44" y="76" width="140" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c sub" x="114" y="103">v1 · order created</text>
+  <path d="M194 98 H236" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="244" y="76" width="140" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c sub" x="314" y="103">v2 · + status field</text>
+  <path d="M394 98 H436" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="444" y="76" width="140" height="44" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c sub" x="514" y="103" fill="#f5a623">v3 · status renamed</text>
+  <path d="M594 98 H616" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <rect x="624" y="76" width="292" height="44" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c sub" x="770" y="103">a consumer on v2 reading v3 data</text>
+
+  <text class="t sub" x="44" y="148">a producer that writes v3 before the consumers upgrade is the incident</text>
+  <text class="t sub" x="44" y="168">the compatibility check is what stops it — if you use a registry</text>
+
+  <!-- compatibility modes -->
+  <rect x="24" y="208" width="912" height="170" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="236" font-size="14">the four compatibility modes</text>
+
+  <rect x="44" y="256" width="204" height="102" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="60" y="280" font-size="13" fill="#f5a623">BACKWARD</text>
+  <text class="t sub" x="60" y="304">new reads old</text>
+  <text class="t sub" x="60" y="324">you own the consumers</text>
+  <text class="t sub" x="60" y="344">add a field with default: ok</text>
+
+  <rect x="268" y="256" width="204" height="102" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="284" y="280" font-size="13" fill="#f5a623">FORWARD</text>
+  <text class="t sub" x="284" y="304">old reads new</text>
+  <text class="t sub" x="284" y="324">for consumers you do not own</text>
+  <text class="t sub" x="284" y="344">they upgrade later</text>
+
+  <rect x="492" y="256" width="204" height="102" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="508" y="280" font-size="13" fill="#f5a623">FULL</text>
+  <text class="t sub" x="508" y="304">both directions</text>
+  <text class="t sub" x="508" y="324">the strictest, and the most</text>
+  <text class="t sub" x="508" y="344">disruptive</text>
+
+  <rect x="716" y="256" width="204" height="102" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="732" y="280" font-size="13" fill="#f5a623">NONE</text>
+  <text class="t sub" x="732" y="304">no checks at all</text>
+  <text class="t sub" x="732" y="324">how a breaking change</text>
+  <text class="t sub" x="732" y="344">reaches production</text>
+
+  <!-- what breaks -->
+  <rect x="24" y="398" width="912" height="122" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="426" font-size="14">what actually breaks a consumer</text>
+
+  <rect x="44" y="440" width="272" height="40" rx="8" fill="#2a1206" stroke="#a0413a" stroke-width="1.3"/>
+  <text class="t c sub" x="180" y="465">removing a field</text>
+  <rect x="348" y="440" width="272" height="40" rx="8" fill="#2a1206" stroke="#a0413a" stroke-width="1.3"/>
+  <text class="t c sub" x="484" y="465">renaming a field</text>
+  <rect x="652" y="440" width="272" height="40" rx="8" fill="#2a1206" stroke="#a0413a" stroke-width="1.3"/>
+  <text class="t c sub" x="788" y="465">changing a field's type</text>
+
+  <text class="t sub" x="44" y="504">adding a field with a default is fine under BACKWARD — but the consumer must cope with it missing</text>
+</svg>

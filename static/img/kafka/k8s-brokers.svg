@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Running Kafka on Kubernetes. A broker pod must leave most of its memory to the page cache, because the page cache is the buffer; a heap sized to the pod limit pushes it out and turns reads into disk I/O. Log directories belong on local storage with one persistent volume per broker. The KRaft controller quorum is three controllers spread across zones, and losing two of three is an outage. Three things bite: the storage-format trap, where since 4.4 a directory formatted by kafka-storage cannot be rolled back, graceful shutdown, which needs the broker to leave the ISR before it dies, and anti-affinity.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="540" fill="#0d1117"/>
+
+  <!-- one broker pod -->
+  <rect x="24" y="18" width="460" height="300" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="46" font-size="14">one broker pod</text>
+
+  <rect x="44" y="70" width="150" height="56" rx="6" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c sub" x="119" y="103" fill="#f5a623">heap ~6 GiB</text>
+  <rect x="194" y="70" width="270" height="56" rx="6" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c sub" x="329" y="103">page cache — the rest of the pod</text>
+
+  <text class="t sub" x="44" y="152">the page cache is the buffer</text>
+  <text class="t sub" x="44" y="172">a heap sized to the pod limit pushes it out</text>
+  <text class="t sub" x="44" y="192">and turns every read into disk I/O</text>
+
+  <rect x="44" y="212" width="420" height="48" rx="8" fill="#1a2233" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t sub" x="64" y="241">log.dirs on local storage — one PVC per broker</text>
+
+  <text class="t sub" x="44" y="288">StatefulSet · one PVC per broker · local storage class</text>
+  <text class="t sub" x="44" y="308">pod anti-affinity · topology spread across zones</text>
+
+  <!-- the controller quorum -->
+  <rect x="500" y="18" width="436" height="300" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="520" y="46" font-size="14">the KRaft controller quorum</text>
+
+  <rect x="508" y="64" width="424" height="84" rx="10" fill="none" stroke="#f5a623" stroke-width="1.3" stroke-dasharray="6 5"/>
+  <rect x="520" y="76" width="120" height="60" rx="8" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.3"/>
+  <text class="t h c" x="580" y="100" font-size="13" fill="#f5a623">controller 1</text>
+  <text class="t sub c" x="580" y="120">zone a</text>
+  <rect x="660" y="76" width="120" height="60" rx="8" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.3"/>
+  <text class="t h c" x="720" y="100" font-size="13" fill="#f5a623">controller 2</text>
+  <text class="t sub c" x="720" y="120">zone b</text>
+  <rect x="800" y="76" width="120" height="60" rx="8" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.3"/>
+  <text class="t h c" x="860" y="100" font-size="13" fill="#f5a623">controller 3</text>
+  <text class="t sub c" x="860" y="120">zone c</text>
+
+  <text class="t sub" x="520" y="164">quorum — three controllers, odd, across zones</text>
+  <text class="t sub" x="520" y="196">· they are the metadata quorum — losing two of three is an outage</text>
+  <text class="t sub" x="520" y="216">· controller.quorum.voters, or .bootstrap.servers</text>
+  <text class="t sub" x="520" y="236">· since 4.4 they can be unregistered (KIP-1312)</text>
+  <text class="t sub" x="520" y="256">· they are small, but they are the quorum</text>
+  <text class="t sub" x="520" y="286">· spread them across zones — more than the brokers</text>
+  <text class="t sub" x="520" y="306">· combined broker,controller is fine in dev, not in production</text>
+
+  <!-- three things that bite -->
+  <rect x="24" y="338" width="912" height="182" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="366" font-size="14">three things that bite on Kubernetes</text>
+
+  <rect x="44" y="386" width="272" height="120" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="60" y="410" font-size="13" fill="#f5a623">the storage-format trap</text>
+  <text class="t sub" x="60" y="434">a directory formatted by kafka-storage</text>
+  <text class="t sub" x="60" y="454">is not forward-compatible (KIP-1170)</text>
+  <text class="t sub" x="60" y="474">the broker must be the same version as,</text>
+  <text class="t sub" x="60" y="494">or newer than the tool that formatted it</text>
+
+  <rect x="348" y="386" width="272" height="120" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="364" y="410" font-size="13" fill="#f5a623">graceful shutdown</text>
+  <text class="t sub" x="364" y="434">a broker must leave the ISR before</text>
+  <text class="t sub" x="364" y="454">it is killed, and its partition</text>
+  <text class="t sub" x="364" y="474">leaders must move away</text>
+  <text class="t sub" x="364" y="494">every deploy = URP + rejected writes</text>
+
+  <rect x="652" y="386" width="272" height="120" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="668" y="410" font-size="13" fill="#f5a623">anti-affinity and spread</text>
+  <text class="t sub" x="668" y="434">brokers on distinct nodes</text>
+  <text class="t sub" x="668" y="454">controllers across zones — more so</text>
+  <text class="t sub" x="668" y="474">local storage class only</text>
+  <text class="t sub" x="668" y="494">not a network volume for log.dirs</text>
+</svg>

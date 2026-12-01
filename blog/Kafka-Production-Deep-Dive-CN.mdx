@@ -1,0 +1,544 @@
+---
+title: "Kafka 生产实战 —— 面向 Kafka 4.4 的深度指南：持久性、顺序性、消费者组，以及那些等着你的坑"
+slug: Kafka-Production-Deep-Dive-CN
+date: 2026-12-01
+tags: [kafka, kafka-4, 事件流, 分布式系统, 生产者, 消费者组, 恰好一次, 后端, 生产实战, 深度解析]
+authors: whereq
+---
+
+多数被归咎于 Kafka 的故障，其实并不是 Kafka 弄丢了数据。真相往往是这样：
+一个生产者把写入确认给了身后没有任何同步副本的 leader；一个消费者在两次
+`poll()` 之间待得太久，于是在处理批次的中途被踢出了它的消费者组；一个 topic
+因为没人关掉 `auto.create.topics.enable`，被自动创建成只有一个分区、一个副本；
+或者一条号称"恰好一次"的流水线，其实是"至少一次"外面贴了一层幂等生产者。
+Kafka 并不难用。它只是很容易被*用错*——而那些保护笔记本的默认值，正是
+凌晨三点让你丢数据的那些。
+
+这是一篇对照**最新稳定版 Kafka —— 4.4.0**（2026 年 10 月 22 日发布）写的
+深度指南。它走遍整个面：日志模型、生产者持久性、分区与顺序、复制与 ISR、
+消费者组与再均衡、位点与保留策略、恰好一次、Schema、Connect 与 Streams、
+安全，以及排障清单。每张图都是承重件；文字只是把它们连起来。
+
+<!-- truncate -->
+
+## "Kafka 4.4" 到底是什么（以及那些默认值为什么在你脚下动了）
+
+在讲内幕之前，先说当前版本里五个会影响生产决策的事实：
+
+- **Kafka 只剩 KRaft。** ZooKeeper 在 **4.0**（2025 年 3 月 18 日）被移除。
+  没有迁移要做，没有 `zookeeper.connect` 要清理，也不存在"我们还在用老
+  broker"这种借口。`node.id` 取代了 `broker.id`，元数据日志由
+  `kafka-storage` 工具准备。
+- **发布节奏是每年三个版本**，大约每四个月一个。当前受支持的分支是
+  **4.4.0**（2026-10-22）、**4.3.2**（2026-10-23）和 **4.2.2**
+  （2026-09-29）。官方说明是"只为受支持的版本按需发布补丁版"——所以补丁线
+  才是*修数据丢失*的地方，而不是发新功能的地方。
+- **4.4.0 相对 4.3.0 带来了 25 个 KIP 和 963 次提交。** 其中影响生产行为的
+  有：**KIP-1170**（由 `kafka-storage` 格式化出来的存储目录不再向前兼容——
+  broker 的版本必须与格式化它的 `kafka-storage` 工具相同或更新，*与你当初
+  传的* `--release-version`*无关）；**KIP-1191**（share group 的死信队列，
+  需要 `share.version=2`）；**KIP-909**（`bootstrap.resolve.timeout.ms`，让
+  客户端在 DNS 解析失败后能重新解析 `bootstrap.servers`）；**KIP-1319**
+  （`TxnOffsetCommit` v6 携带 topic ID 和细粒度错误码）；**KIP-1312**
+  （controller 可以被注销）；**KIP-1241**（分层存储的
+  `remote.copy.lag.bytes` / `.ms`）；**KIP-1242**（现在能检测出被发错路的
+  客户端连接）；**KIP-1220**（`kafka-cluster.sh api-versions` 取代了已废弃的
+  `kafka-broker-api-versions.sh`）。
+- **Kafka 5.0 已经在废弃一些东西。** `broker.id`（**KIP-1232**）、
+  `ClientQuotaCallback#updateClusterMetadata` 方法，以及剩余的基于 Yammer
+  的 classic group 指标（**KIP-1301**）都被标记为将移除。如果你的 runbook
+  里还写着 `broker.id`，那它已经在借用不该借的时间了。
+- **4.x 线上的补丁版本不是装饰。** 4.3.2 修复了分层存储里的**两个潜在数据
+  丢失问题**——按大小保留与时间索引截断，外加一批依赖 CVE。4.3.1 修复了一个
+  **关键的 Kafka Streams RocksDB 原生内存泄漏**（KAFKA-20616）。
+
+本文的版本与日期对照
+[kafka.apache.org](https://kafka.apache.org/community/downloads/) 与项目的
+发布说明和升级指南核对；请把 `4.4.0` 当作"写作时的当前版本"，并以你的
+发行版为准。
+
+## 心智模型
+
+Kafka 是一个**分布式、分区化、多副本的只追加日志**。三条推论立刻成立，而本文
+的每一个坑都是其中某一条的必然结果：
+
+1. **顺序是分区内的。** 不是 topic 内的。跨整个 topic 的全局顺序并不存在，
+   靠调参也造不出来。
+2. **一条记录只活到它被保留为止。** Kafka 不是数据库。没有 `UPDATE`，也没有
+   对一条记录的 `DELETE`——只有位点在移动，以及段在消失。
+3. **一切都是重试。** 网络会坏，broker 会重启，客户端会重试。所以设计问题
+   永远不是"会不会失败"，而是"**重复的那条会怎样？**"
+
+在设计评审里，请退休"Kafka 提供恰好一次投递"这句话。Kafka 默认给你**至少
+一次**；只有在**开启幂等生产者、使用事务、并以
+`isolation.level=read_committed` 读取**这三件事同时做到时，它才会给你
+**Kafka 到 Kafka 的读-处理-写循环**上的恰好一次。其余一切都是至少一次，
+而*你的*副作用必须幂等。
+
+### Topic、partition、offset、segment
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/log-anatomy.svg" alt="Kafka 日志的解剖：名为 orders 的 topic 有三个分区，每个分区是一行按 offset 编号的记录，同一分区内的记录共享同一个 key。名为 billing 的消费者组读取它们：一个成员拥有分区 0 和 1，另一个拥有分区 2。位点存放在压缩过的内部 topic __consumer_offsets 里，顺序只在分区内保证，跨 topic 永不保证。" width="100%" />
+</figure>
+
+| 术语 | 它到底是什么 |
+|---|---|
+| **Topic** | 一个有名字的逻辑流。它不是装数据的容器——而是一组分区之上的名字。 |
+| **Partition** | 并行度的单位，*也是*顺序的单位。一条有序日志、一个 leader、N−1 个 follower。 |
+| **Offset** | **某一个分区内部**的位置。`orders-3@1024` 表示分区 3、位置 1024。它不是全局 id。 |
+| **Segment** | 一个分区的日志在磁盘上的一段（`log.segment.bytes`，默认 1 GiB）。保留策略删的是整段。 |
+| **Replication factor** | 每个分区存在多少份拷贝，含 leader 本身。RF=3 意味着三份。 |
+| **Consumer group** | 一组把某 topic 的分区瓜分给自己的消费者。一个分区，一个归属者。 |
+
+值得背下来的一句话：**分区是一条日志，位点是这条日志里的一个位置，消费者组
+是一组把日志分掉给彼此的读者。**
+
+## 生产者 —— 持久性真正被决定的地方
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/producer-durability.svg" alt="生产者持久性阶梯：acks=0 是没有任何确认的消防水管，acks=1 只等 leader，acks=all 等所有同步副本；在其之上，幂等生产者加上事务提供恰好一次。" width="100%" />
+</figure>
+
+多数"Kafka 丢了我那条消息"的事故，只由三个设置决定，其余一概无关。以下是 4.x
+的生产者默认值，其中好几条与旧 runbook 里写的已经不同：
+
+| 设置 | 4.x 默认值 | 含义 |
+|---|---|---|
+| `acks` | `all` | 等整个同步副本集合。3.0 起。 |
+| `enable.idempotence` | `true` | 每个 producer session、每个分区只留一份。3.0 起。 |
+| `max.in.flight.requests.per.connection` | `5` | 在途不超过 5 时顺序得以保持。 |
+| `retries` | `Integer.MAX_VALUE` | 开启幂等时。 |
+| `linger.ms` | `5` | **4.0 起从 `0` 改成 `5`**——生产者现在会主动等 5 ms 凑批。 |
+| `batch.size` | `16384` | 每分区每批的字节数，*压缩之前*。 |
+| `buffer.memory` | `33554432` | 32 MB 累加器，**每个 producer 实例一份**。 |
+| `compression.type` | `none` | |
+| `delivery.timeout.ms` | `120000` | 一条记录的重试总预算，含重试。 |
+| `request.timeout.ms` | `30000` | |
+| `max.block.ms` | `60000` | 缓冲区满时 `send()` 最多阻塞多久。 |
+| `partitioner.class` | 未设置 | 使用内置分区器。`DefaultPartitioner` 与 `UniformStickyPartitioner` 在 **4.0 已被移除**。 |
+
+现在说会咬人的地方：
+
+- **`acks=all` 本身并不是持久性。** 它的意思是"等当前 ISR 里的每个副本"。
+  如果 ISR 已经缩到一个副本，`acks=all` 就是等一个副本——那只是多了几步的
+  `acks=1`。把它变成保证的是 topic 上的 **`min.insync.replicas=2`**，而它
+  的作用是在 ISR 太小的时候**拒绝**这次写入。拒绝是响亮的、可重试的；静默
+  丢失两者都不是。
+- **`acks=0` 是消防水管。** 完全没有确认，`RecordMetadata.offset` 是 `-1`，
+  你无法知道写入到底发生没有。它适合你丢得起的指标和遥测，不适合其它任何
+  东西。
+- **`enable.idempotence=true` 不是魔法词。** 它要求 `acks=all`、
+  `retries > 0` 且 `max.in.flight ≤ 5`；如果你设了冲突的值，客户端会
+  *静默地*关闭幂等。它保证的是每个 producer session 每个分区一份——它
+  **不**跨 producer 重启去重，也**不**提供跨分区的顺序。
+- **`linger.ms` 在 4.0 从 0 变成了 5。** 你的生产者现在默认最多等 5 ms 凑批。
+  吞吐上去了，尾延迟也上去最多 5 ms。如果升级到 4.0 之后延迟 SLO 变了，
+  原因就在这里。
+- **`max.block.ms=60000` 是那个会阻塞你线程的设置。** 累加器一旦被填满——
+  broker 卡顿、网络变慢、单条记录过大——`send()` 就会阻塞最长一分钟，然后
+  抛出 `TimeoutException`。一次长时间 GC 或一个分区故障，就变成了请求线程
+  上的背压。
+- **`delivery.timeout.ms=120000` 框住了整个重试预算。** 它到期时记录被判为
+  失败——而那条记录**可能已经在日志里**。一次盲目重试就多出一份。
+- **比 `batch.size` 大的记录会拿到自己独立的、不可池化的分配。** 热路径上
+  一条超大的记录，是撑爆 `buffer.memory` 的经典方式。
+
+> **资深细节：** 生产者的 `buffer.memory` 是*客户端*预算。一个 32 MB 缓冲、
+> 200 个实例的集群，就是 6.4 GB 的客户端内存——broker 看不到、也无法回收
+> 的内存。
+
+## 分区、键，以及热分区
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/partition-keying.svg" alt="一条记录的 key 如何决定分区：key 被哈希后对分区数取模，这正是按 key 保序的来源；同一套机制也让热 key 全部落到一个分区和一个 broker 上。" width="100%" />
+</figure>
+
+- **带 key 时**，内置分区器对它做哈希（murmur2）再对分区数取模。同一个 key
+  → 同一个分区 → **按 key 保序**。这就是全部的顺序保证，它是哈希的副产品，
+  而不是另一个独立功能。
+- **不带 key 时**，内置的 sticky 分区器会把记录一直发往同一个分区，直到凑够
+  一个批次的字节数才换。对吞吐很好，顺序为零。
+- **分区数是一次性决定。** 你可以加分区，但永远不能删；而不重写数据，你
+  也无法把已有 key 改映射到别的分区。键的设计方案——同样如此。这两样是上线
+  之后最难改的东西。
+- **热分区**是经典的扩展性故障：一个 key、一个客户、一台设备、一个租户，
+  占了大部分流量。这个 key 的所有数据都落到同一个分区、同一个 broker，那个
+  broker 就成了瓶颈，而它的消费延迟就成了整个组的消费延迟。加分区分**帮不上**
+  一个已经存在的热 key；加 broker 也一样。
+  - 当业务允许时对 key 做子分片（`customerId` → `customerId + ":" + hash % 16`）
+    ——但要明白你是在用"按 key 保序"换"分布"，而且前提是消费者不需要按 key
+    的顺序。
+  - 当那个 key 确实是实体身份、且量无法削减时，把 topic 拆开。
+  - 还要盯住二阶效应：热分区同时也是热*消费者*——一个消费者只拥有一个
+    分区，只能串行处理它。两个热分区需要两个消费者，不是一个。
+- **`auto.create.topics.enable` 默认 `true`，`num.partitions` 默认 `1`，
+  `default.replication.factor` 默认 `1`。** 这三个默认值合在一起意味着：一个
+  拼错的 topic 名会悄悄创建一个单分区、单副本的 topic——没有冗余、没有并行、
+  没有告警，而且这个 topic 之后还不能靠加分区来补救。**显式创建 topic，并把
+  `auto.create.topics.enable` 设为 `false`。**
+
+一行话说完定容：分区数 ≈（目标吞吐 ÷ 单分区的舒适吞吐），向上取整，然后检查
+每 broker 的分区数——几百个分区的 broker，在 controller 与消费者组协调上
+付出的代价比它换来的更多。
+
+## 复制、ISR，以及那个持久性旋钮
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/replication-isr.svg" alt="一个分区的三份拷贝：leader 与两个 follower，in-sync replica 集合，min.insync.replicas 阈值在集合过小时拒绝写入，以及必须保持关闭的 unclean leader election。" width="100%" />
+</figure>
+
+- **Leader 与 follower。** 每个分区恰好有一个 leader。写入走 leader，follower
+  从 leader 拉取。只有 leader 为该分区提供读与写。
+- **ISR 是健康度指标。** 同步副本集合是那些已经跟上的副本。落后超过
+  `replica.lag.time.max.ms`（30 秒）的 follower 会被*移出* ISR——它没死，
+  只是落后了，追上之后会重新加入。
+- **`min.insync.replicas` 才是持久性旋钮，而它的默认值是 `1`。** 在 RF=3、
+  `min.insync.replicas=2` 下，同步副本少于两个时写入会被拒绝。这把一个静默的
+  数据丢失窗口，换成了一次响亮的、可重试的错误——这正是你想要的。而在默认
+  值 `1` 下你毫无保护：`acks=all` 会乐于在只剩一个副本时成功。
+- **`unclean.leader.election.enable` 默认 `false`。保持它 false。** 打开它会
+  允许一个落后的 follower 当选 leader，于是它可以提供陈旧数据，并静默丢掉
+  老 leader 有而它没有的记录。它是"用静默损坏换可用性"的开关，打开它意味着
+  你接受自己愿意丢掉什么。
+- **ELR（eligible leader replicas，KIP-966）** 自 4.1 起对新集群默认开启。
+  掉出 ISR 但仍足够接近的 follower 会留在*候选*集合里，于是故障切换不必
+  提拔一个严重落后的副本。留意它的副作用：ELR 启用后，你设在 **broker 级**
+  的 `min.insync.replicas` 会被移除，它变成一个**集群级**设置——请确认你的
+  值究竟落在哪里。
+
+那个微妙的点，值得说两遍：**leader 完全健康的同时，ISR 也可能已经退化。**
+`acks=all` 等的是*当前*的 ISR，所以如果 ISR 只剩一个副本，`acks=all` 会很快
+返回，而持久性已经没了。这就是为什么 `min.insync.replicas` 才是真正编码你
+持久性要求的那个设置——也为什么它必须按 topic 设置，而不只是按集群设置。
+
+## 消费者组、再均衡，以及那个经典坑
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/consumer-rebalance.svg" alt="max.poll.interval 的坑：消费者取回 500 条记录，处理时间超过 max.poll.interval.ms（五分钟），于是被判定为失败，分区在它还在干活时转移给了另一个成员，同一批记录被处理了两次。" width="100%" />
+</figure>
+
+| 消费者设置 | 4.x 默认值 | 备注 |
+|---|---|---|
+| `group.protocol` | `classic` | `consumer` 选择 KIP-848 协议，需要你主动开启。 |
+| `session.timeout.ms` | `45000` | 仅 classic 协议；consumer 协议用 broker 的 `group.consumer.session.timeout.ms`（默认 `45000`）。 |
+| `heartbeat.interval.ms` | `3000` | 仅 classic 协议；consumer 协议用 `group.consumer.heartbeat.interval.ms`（默认 `5000`）。 |
+| `max.poll.interval.ms` | `300000` | 两次 `poll()` 之间的最大间隔。 |
+| `max.poll.records` | `500` | 每次 poll 交给你的记录数。 |
+| `enable.auto.commit` | `true` | |
+| `auto.offset.reset` | `latest` | **新组从日志末尾开始。** |
+
+- **分区是并行度的单位。** 一个分区由组内恰好一个成员消费。20 个成员、8 个
+  分区的组，有 12 个成员在空转。扩展消费者意味着加分区（或加 *topic*），
+  而不是加实例。
+- **这个坑是算术，不是都市传说。** `max.poll.records=500` 与
+  `max.poll.interval.ms=300000`。如果 500 条记录要处理超过五分钟——一次慢的
+  下游调用、一个被限流的 API、一次 GC 暂停、一次冷缓存——消费者就被判定
+  失败，组开始再均衡，而它的分区**在第一个消费者还在处理它们的时候**转移
+  给了另一个成员。于是同一批记录被并发地处理了两次，而原消费者的提交会带着
+  `CommitFailedException` 失败。
+- **解法不是"把超时调大"。** 非调不可就调，但真正的解法是：(a) 取更小的
+  批次（`max.poll.records`），(b) 让每批的处理时间远低于 poll 间隔，
+  (c) 把耗时的工作交给独立的执行器，并且只提交*真正完成*的那部分位点，
+  (d) 使用**静态成员**（`group.instance.id`），让重启的消费者保住自己的分区，
+  一次发布根本不再触发再均衡。
+- **再均衡风暴。** 滚动发布 *N* 个消费者就会引发 *N* 次再均衡，而在 classic
+  协议下默认的 **eager** 分配器每次都要让全世界停下来。用
+  `partition.assignment.strategy=CooperativeStickyAssignor` 让分区增量移动、
+  只撤销受影响的那几个；或者迁移到 `group.protocol=consumer`（KIP-848），
+  由 *broker* 来做分配，而且是增量地做。
+- **`onPartitionsRevoked` 是最后一个安全时刻**，用来 flush 和提交，之后
+  这些分区就归别人了。此刻仍在途中的工作会被交给别人。
+- **`group.coordinator.rebalance.protocols` 在 4.3 已被废弃**并将被移除。
+  请为新协议做规划，而不是为那个开关做规划。
+
+## 位点 —— 数据真正消失的地方
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/offset-commit.svg" alt="位点提交顺序决定你丢失还是重复工作：先提交位点再处理，崩溃时那条记录就丢了；先处理再提交位点，崩溃时会重复；而自动提交提交的是上一次 poll 的位置，不是最后处理的记录。" width="100%" />
+</figure>
+
+- 位点存放在 **`__consumer_offsets`**，一个压缩过的内部 topic（默认 RF 3）。
+  组协调器拥有*分配*；`__consumer_offsets` 拥有*位置*。
+- **提交顺序决定你是丢失还是重复。** 先处理、后提交 = **至少一次**——中间
+  崩溃会重放这一批，这是安全的方向。先提交、后处理 = **至多一次**——中间
+  崩溃会*丢掉*这一批，这是危险的方向。请刻意选择；安全的默认值是重复。
+- **自动提交提交的是上一次 poll 的位置**，不是你处理完的最后一条记录。处理
+  慢的时候，自动提交可能提交到那些你*根本没处理完*的记录之后——静默的数据
+  丢失，链路上没有任何报错。要么关掉它（`enable.auto.commit=false`）并在
+  处理后显式提交，要么接受它只对"至多一次"型负载是安全的。
+- **`auto.offset.reset=latest` 是默认值。** 一个全新的消费者组从日志*末尾*
+  开始，把它之前已经写入的一切全部跳过。对实时尾部这是对的，对必须重放历史
+  的消费者则是灾难。哪里需要重放就设 `earliest`，并且要明确地写下来。
+- **保留策略会让已提交的位点失效。** 如果组的已提交位点指向的数据已经被保留
+  策略删掉，Kafka 不会报错——消费者会静默地从日志开头重来，把还在的全部
+  重处理一遍。这是一场没有任何告警的重复风暴。这个组必须在保留窗口内追完，
+  或者窗口要按这个组的最坏停机时长来定。
+
+## 保留、存储与分层存储
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/retention-storage.svg" alt="保留策略如何工作：日志是一串段，按时间与按大小的保留都删除整段，日志压缩保留每个 key 的最后一个值，分层存储把冷段搬到对象存储。" width="100%" />
+</figure>
+
+- **日志是一串段**（`log.segment.bytes`，默认 1 GiB）。保留策略删的是整段，
+  从不删段内的某条记录。这就是为什么你实际拿到的保留时间比你要求的"多出
+  最多一段"。
+- **按时间和按大小的保留同时生效**，先到的那一个删掉该段。`retention.ms`
+  默认 7 天。只设其中一个，会让一个无界的 topic 吃满磁盘。
+- **日志压缩保留每个 key 的最后一个值**，并移除更早的。它用于状态型的 topic
+  ——`__consumer_offsets`、Streams 的 changelog、压缩过的快照——**绝不要**用于
+  事件日志，因为压缩会摧毁事件消费者需要的中间值。
+- **分层存储**（KIP-405）把冷段搬到对象存储。它是 broker 级开关
+  （`remote.log.storage.system.enable`）*加上* topic 级开关
+  （`remote.storage.enable`），并由 `local.retention.ms` 控制数据在本地磁盘
+  上待多久。这笔交易的另一面是更便宜的存储对更慢的读路径——而 4.3.2 恰好
+  在这个区域修了**两个潜在数据丢失问题**（按大小保留与时间索引截断）。请用
+  受支持的补丁版本，并且**演练一次恢复**。
+- **磁盘才是真正会咬人的那个约束。** 一个跟不上的写入速率的 broker 会卡住
+  生产者，生产者的 `buffer.memory` 被填满，然后 `max.block.ms` 触发，你的
+  请求线程被阻塞。要盯磁盘 I/O 等待，而不只是剩余空间。
+
+## 恰好一次 —— 以及它里面的那个陷阱
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/exactly-once.svg" alt="Kafka 恰好一次的三个要件：幂等生产者、把输出写入与位点提交放进同一个事务的原子单元，以及以 isolation.level=read_committed 读取、从而永不发布被中止记录的消费者。" width="100%" />
+</figure>
+
+- **三个要件**，缺一不可：生产者的 `enable.idempotence=true`、一个把输出写入
+  与消费者位点提交放进同一个原子单元的**事务**，以及消费者的
+  `isolation.level=read_committed`。
+- **事务是承重的那一个。** 它让"输出写入"和"位点提交"成为一个原子单元。
+  没有它，"恰好一次"就退化成"至少一次 + 一个幂等生产者"。
+- **陷阱：`read_uncommitted` 是默认值，而它会让你看见被中止的记录。** 如果
+  一个事务被中止，它的记录在事务标记被清理之前仍然物理地留在日志里，而
+  `read_uncommitted` 的消费者会读到它们并把它们发布出去。不设
+  `isolation.level=read_committed`，你的恰好一次流水线就会发布你明确回滚掉的
+  记录。
+- **`read_committed` 还有第二个后果：最后稳定位点（LSO）。** 消费者会停在
+  LSO 上。如果生产者在事务中途崩溃并把事务留在开启状态，消费者会**卡住**，
+  直到 `transaction.timeout.ms`（默认 60 秒）到期、事务被中止。这就是那个
+  "我的消费者莫名其妙停了"的事故，而它通常是一个僵尸事务，不是慢消费者。
+- **范围限制。** Kafka 的恰好一次覆盖的是 Kafka 到 Kafka 的循环。它**不**
+  能让一个外部副作用变成恰好一次——扣款、发邮件、发 HTTP 请求。Kafka 无法
+  原子地提交一个位点和一次 Postgres 写入。这些场景请用 **outbox 模式**：
+  在同一个数据库事务里写业务行和 outbox 行，再由一个 relay 把 outbox 发布
+  出去。下游的幂等键仍然是双保险。
+- **Kafka Streams 的 `processing.guarantee=exactly_once`** 用的正是这套机制：
+  对输出 topic 和位点提交开一个事务，再加一个状态存储的 changelog topic。
+  这个 changelog 需要和别的 topic 一样的 `replication.factor=3` 与
+  `min.insync.replicas=2`——一个 RF=1 的 changelog 会毁掉它本该提供的保证。
+- **Kafka 4.4 新增了事务性状态存储**（KIP-892）：状态存储现在可以参与事务，
+  用 `enable.transactional.statestores` 开启，而它的默认值是 **`false`**。
+
+## Schema —— 那个凌晨三点破裂的契约
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/schema-evolution.svg" alt="Schema 演进与兼容模式：backward、forward、full 与 none，各自说明哪一侧能读哪一版，以及每种模式接受哪些改动。" width="100%" />
+</figure>
+
+- **Kafka 存的是字节。** 它从不检查你的生产者与你的消费者对这些字节的含义
+  是否一致。这就是 Schema Registry 存在的全部理由——也是"昨天还好好的"不能
+  当作论据的理由。
+- **兼容模式：**
+  - **BACKWARD** —— 用新 schema 的消费者能读用旧 schema 写的数据。当消费者
+    由你掌控时，这是正确的默认值。
+  - **FORWARD** —— 用旧 schema 的消费者能读用新 schema 写的数据。当*别人*
+    消费你的 topic、且会在以后才升级时，这是正确的默认值。
+  - **FULL** —— 两个方向都可以。最严格，也最具破坏性。
+  - **NONE** —— 不做任何检查。一个破坏性变更就是这样进入生产的。
+- **真正会坏的是这些：** 删掉一个字段、给字段改名、改变字段类型。在 BACKWARD
+  下*带默认值地*新增一个字段是可以的；把一个字段改成可选，在 BACKWARD 下兼容
+  ——但前提是消费者真的能扛住它缺失。
+- **Avro、Protobuf 与 JSON Schema** 都能用。选一种并强制执行。Protobuf 自身的
+  wire format 容忍的变更比 registry 放行的更多，所以在 Protobuf 里 registry
+  *就是*兼容性执法者——而这正是你用它的理由。
+- **把 schema 的注册和产出它的代码放进同一次发布。** 生产者先于消费者升级写
+  v2，就是那个经典的版本错配事故，而 registry 的兼容性检查正是用来拦住它的
+  ——如果你用了它。
+
+## Kafka Connect 与 Kafka Streams
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/connect-streams.svg" alt="Kafka Connect 用 source 与 sink 连接器在 Kafka 内外搬数据；Kafka Streams 则在应用内运行一个带状态存储与 changelog topic 的拓扑。" width="100%" />
+</figure>
+
+- **Connect 负责把数据搬进搬出。** *source* 连接器把外部系统读进 topic；
+  *sink* 连接器把 topic 写到外部系统。生产上有两件事占主导：连接器的
+  **位点语义**，以及**写向外部数据库的 sink 默认是至少一次**——除非连接器
+  本身支持幂等，或者你自己在下游做去重。
+- **source 连接器的恰好一次是可选的，而且只覆盖一部分。**
+  `exactly.once.source.support` 默认是 **`disabled`**；在集群范围打开它，也
+  只有真正实现了它的连接器才拿到恰好一次，其余悄悄保持至少一次。
+- **Connect 的内部 topic 是替你创建的**——`config.storage.topic`、
+  `offset.storage.topic` 与 `status.storage.topic`，每一个都有自己的副本数
+  设置（`config.storage.replication.factor`、
+  `offset.storage.replication.factor`、`status.storage.replication.factor`）。
+  它们的默认值是 **3**，这正是你想要的；坑在于 `-1`——它的含义是"改用 broker
+  的 `default.replication.factor`"——而在一个那项仍然是 `1` 的集群上，你的
+  Connect 位点 topic 就成了一个人人不管的单点故障。自 4.4 起，
+  `internal.topics.automatic.creation.enable`（默认 **`true`**，KIP-1209）
+  让你可以关掉自动创建，改为预先自己建好这些 topic。
+- **Connect 的 REST API 是一个管理面。** 它能创建连接器、读取它们的配置，
+  而且历史上还泄露过密钥。
+  [CVE-2026-116593](https://kafka.apache.org/community/cve-list/)（校验端点
+  暴露配置 provider 的值）与 CVE-2026-115644（Admin REST 接口的认证绕过）
+  正是这一类问题。请把 REST API 放在单独的 listener 上、置于认证之后，
+  永远不要暴露到公网。
+- **Streams 是一个库，不是一个服务。** 它跑在你的应用里，本地磁盘上的状态
+  存储（`state.dir`）是 changelog 的*缓存*，而不是权威数据源。按工作集大小
+  来规划它。
+- **4.3.1 修复了一个关键的 Kafka Streams RocksDB 原生内存泄漏**
+  （KAFKA-20616）。如果你在 4.3.0 上跑 RocksDB 状态存储，请升级——这类修复
+  通常表现为某个你解释不清的节点上的缓慢 OOM。
+
+## 安全基线
+
+- **传输层。** 每个 listener 都要 TLS。跨主机边界时用 `SSL` 或 `SASL_SSL`，
+  绝不用 `PLAINTEXT`。明文上的 SCRAM 是可重放的
+  （[CVE-2024-56128](https://kafka.apache.org/community/cve-list/)），所以
+  SCRAM 要配 TLS，而不是用来替代 TLS。
+- **认证。** SASL/SCRAM-SHA-512，或者带 JWKS 端点的 OAUTHBEARER——**并且
+  要确认那个 JWKS 端点确实配了。**
+  [CVE-2026-110985](https://kafka.apache.org/community/cve-list/) 是最该让
+  你害怕的一个：当 `sasl.oauthbearer.jwks.endpoint.url` 未设置时，broker 会
+  **静默**回退到一个完全不校验 JWT 签名、算法和签发者的校验器，而且启动时
+  没有任何警告。一个伪造的 `alg:none` token 就是一次完整的集群接管。请确认
+  该 URL 已设置，并且签发者与受众都做了校验（CVE-2026-110952）。
+- **授权。** 使用 `StandardAuthorizer` 配合按 topic 的 ACL：每个应用一个
+  principal，对自己的 topic 有 `Read`/`Write`/`Describe`/`Create`，对自己的
+  消费者组有 `Read`，对集群有 `Describe`。CVE-2026-41115 是
+  `CONSUMER_GROUP_DESCRIBE` 上的授权检查不当——请按最小权限复查你的组
+  ACL。
+- **用低权限的操作系统用户跑 broker。**
+  [CVE-2026-112375](https://kafka.apache.org/community/cve-list/) 让一个
+  *没有任何*授权的已认证 principal 通过 `IncrementalAlterConfigs` 读取任意
+  broker 文件与环境变量。修复在 4.2.2 / 4.3.2 / 4.4.0——而纵深防御是让
+  broker 进程**根本读不到**你的 keystore。
+- **2026 年 10 月那一批。** 若干 CVE 于 **2026 年 10 月 28 日**公布，并在
+  **4.2.2、4.3.2 和 4.4.0** 中修复，其中包括发生在*认证之前*的请求解析
+  内存放大型 broker OOM（CVE-2026-111108、CVE-2026-111115）、解码压缩
+  批次时的无界分配（CVE-2026-114349），以及 Streams 与客户端反序列化器中
+  的无界分配（CVE-2026-111551）。如果你还在 4.1.x 上，这就是你的升级理由。
+- **还有一个是升级也修不好的。** CVE-2026-114349 的缓解措施是把
+  **`max.decompressed.message.bytes`** 设成一个有界的值；为了向后兼容，它的
+  默认值实际上是无限的（约 2 GiB），所以升过级的 broker 在你设置之前仍然
+  暴露。一个约 90 字节的构造压缩请求就能声明 2 GiB 的 body 并让 broker
+  OOM——在用 `-XX:+ExitOnOutOfMemoryError` 启动的 broker 上，它会直接终结
+  JVM。更糟的是，在压缩 topic 上，这条构造记录会杀死**日志清理线程**，而它
+  不会被重启；在默认只有一个清理线程的情况下，压缩就为整个 broker 停摆了，
+  包括 `__consumer_offsets` 和 `__transaction_state`，而且重启也治不好。
+- **那个值得知道的生产者客户端 bug。**
+  [CVE-2026-35554](https://kafka.apache.org/community/cve-list/)（修复于
+  3.9.2、4.0.2、4.1.2、4.2.0）是一个缓冲池竞态，可能把消息投递到**错误的
+  topic**，而且不报任何错。那是正确性 bug，不是安全 bug，但它是静默的。
+- **客户端库是单独发布的。** `kafka-clients` 才是你的应用真正跑的东西，而
+  2026 年的若干 CVE 就在客户端侧。让客户端版本与 broker 保持同步。
+- **日志级别是一项安全设置。** `NetworkClient` 组件会在 `DEBUG` 级别打印
+  完整的请求与响应——包括 `SaslAuthenticate` 的载荷（CVE-2026-33558）。
+  把它保持在 `INFO`。
+
+## 可观测性与排障
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/lag-debugging.svg" alt="消费延迟的排查顺序：先看消费者是否活着，再看延迟是在一个分区上还是所有分区上，接着看是不是生产者在限速，最后看是不是 broker 是瓶颈。" width="100%" />
+</figure>
+
+- **消费延迟是头号指标。**
+  `kafka-consumer-groups.sh --describe --group <g>` 会按分区显示
+  `CURRENT-OFFSET`、`LOG-END-OFFSET` 和 `LAG`。延迟的*形状*告诉你原因：
+  **均匀分布**的延迟是吞吐问题；**集中在一个分区**的延迟是热 key、卡住的
+  消费者，或者那个分区的 leader 已经退化。
+- **按顺序回答四个问题：**
+  1. 消费者到底还活着吗？（一个没有活成员的组，会在每个分区上延迟都在涨。）
+  2. 是在一个分区上，还是所有分区上？（一个分区 → 热 key 或分区级故障。所有
+     分区 → 吞吐或生产者。）
+  3. **生产者**是瓶颈吗？（`RecordQueueTimeAvgMs`、`buffer-available` 指标、
+     记录拒绝率。）
+  4. **broker**是瓶颈吗？（请求处理器空闲率、网络处理器空闲率、日志 flush
+     延迟、磁盘 I/O 等待。）
+- **盯住生产者限速。** 如果 broker 正在限速生产者，那么增加消费者容量
+  完全没有意义。看记录发送速率与记录拒绝速率之间的差。
+- **盯 `UnderReplicatedPartitions` 和 `OfflinePartitionsCount`。** URP 非零
+  意味着 ISR 已经退化——而在 `min.insync.replicas=2` 下，它还意味着写入
+  *此刻*正在被拒绝。
+- **解释大部分"Kafka 变慢了"的三个延迟：** `request-latency`（`Produce` 与
+  `Fetch` 的 p99）、`log-flush-latency-ms`（磁盘），以及 GC 停顿时间。如果
+  你只能保留三个看板，就留这三个。
+- **值得背下来的 CLI：** `kafka-cluster.sh api-versions`（取代了废弃的
+  `kafka-broker-api-versions.sh`）、`kafka-consumer-groups.sh --describe`、
+  `kafka-topics.sh --describe --under-replicated-partitions`，以及
+  `kafka-producer-perf-test.sh`——它在 4.4 增加了 `--record-key-range` 和
+  `--key-distribution`，让你能*复现*键倾斜，而不是靠猜。
+
+## 在 Kubernetes 下运行 Kafka
+
+<figure style={{textAlign: 'center', margin: '1.5rem 0'}}>
+  <img src="/img/kafka/k8s-brokers.svg" alt="在 Kubernetes 上运行 Kafka：StatefulSet，每个 broker 一个卷，堆内存要远小于 pod 上限以便 page cache 发挥作用，以及跨可用区分布的奇数个 KRaft controller 组成法定人数。" width="100%" />
+</figure>
+
+Kafka broker 是**有状态、磁盘受限**的负载，Kubernetes 上的错误也很具体：
+
+- **StatefulSet，每个 broker 一个 PVC，`local` 存储类。** page cache 就是
+  broker 的缓冲，它绝不能放在网络卷上。
+- **堆内存要远小于 pod 上限。** Kafka 的设计就是要用操作系统的 page cache。
+  长期沿用的经验值是 24 GiB 机器上约 6 GiB 堆——剩下的是 page cache，而
+  page cache 才是 Kafka 快的原因。把堆配成 pod 上限会把 page cache 挤出去，
+  于是每次读都变成磁盘 I/O。
+- **KRaft controller 就是元数据法定人数。** 奇数个（3 或 5），跨可用区分布，
+  各自独立存储，各自配 `controller.quorum.voters`——或者用
+  `controller.quorum.bootstrap.servers` 走动态法定人数。它们进程很小，但它们
+  *就是*法定人数：三丢二就是一次全集群故障。自 4.4 起它们可以被注销
+  （KIP-1312），而不是缩容。
+- **存储格式的陷阱（KIP-1170）。** 自 4.4 起，由 `kafka-storage` 格式化出来
+  的存储目录**不向前兼容**：broker 的版本必须与格式化它的工具相同或更新，
+  *与*格式化时传的 `--release-version` *无关*。两个实际后果：**你无法把
+  broker 回滚**到格式化它那个版本之下；你也无法用更新的 `kafka-storage` 去
+  为一个更老的 broker 格式化目录。请用你真正要运行的那个版本来格式化。
+- **优雅停机不是可选项。** broker 在被杀掉之前应当退出 ISR，并把分区 leader
+  迁走。没有 `preStop` 钩子和足够的 termination grace，每次滚动发布都会
+  制造一个欠复制分区——而在 `min.insync.replicas=2` 下，那是一波看起来和
+  broker 宕机一模一样的写入拒绝。
+- **反亲和与拓扑分散。** broker 落在不同的节点上，controller 更要如此。
+
+## 一套资深设计框架
+
+面对几乎任何 Kafka 架构问题，按这个顺序作答——它是"我们用了 Kafka"和
+"一个能扛住生产的设计"之间的区别：
+
+1. **需求与投递保证**（至少一次？恰好一次？RPO 是多少？而一次*业务*上
+   的重复，代价又是什么？）
+2. **Topic 与分区设计**（数量、键的设计方案、如何增长）
+3. **记录 schema 与兼容模式**
+4. **生产者配置**（acks、幂等、事务、批量、限额）
+5. **复制与持久性**（RF、`min.insync.replicas`、
+   `unclean.leader.election.enable`）
+6. **消费者组与分配**（group id、协议、分配器、静态成员）
+7. **位点管理与副作用幂等**（提交顺序、outbox、去重键）
+8. **保留与存储**（时间与大小、压缩、分层存储）
+9. **安全与隔离**（TLS、SASL、ACL、每个应用一个 principal）
+10. **容量与故障行为**（热键、再均衡风暴、broker 丢失、磁盘压力）
+11. **可观测性与 runbook**（延迟、URP、限速、告警）
+
+五条值得背下来的规则：
+
+- **顺序是分区的。** 其余一切都是推论。
+- **没有 `min.insync.replicas` 的 `acks=all` 不是持久性**——它只是一个延迟
+  设置。
+- **在副作用*之后*提交位点。** 重复可以恢复；静默的丢失不行。
+- **Kafka 的恰好一次止步于 Kafka 的边界。** 外部副作用需要 outbox 和幂等键。
+- **分区数和键的设计方案是一次性决定。** 它们是事后最难改的东西，也是
+  早期最容易改错的东西。
+
+---
+
+Kafka 4.4 是一个比你当初那个更好的 Kafka：只剩 KRaft、事务无处不在、带死信
+队列的 share group、新的消费者协议，以及在 2026 年 10 月获得大量关注的
+安全态势。但这些都不改变物理定律。一个分区仍然是一台 leader 上的单条有序
+日志。一个位点仍然指向一段可能被保留策略删掉的位置。一个停止 poll 的消费者
+仍然会失去它的分区。一个会重试的生产者仍然会重复。
+
+把 Kafka 跑好的团队，不是背下默认值的那些；而是在流量到来之前，就决定好了
+**保证是什么**、**键落在哪个分区**、**消费者变慢时会怎样**、以及**写入被
+重试时会怎样**的那些。
+
+**设计保证，而不只是设计流水线。**

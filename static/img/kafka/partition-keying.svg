@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-label="How a record key picks a partition, and how the same mechanism creates a hot partition. On the left, a record with key order:1042 is hashed and taken modulo the partition count, landing on one partition, and that is where per-key ordering comes from. Without a key the sticky partitioner sends records to one partition until the batch is full, with no ordering. On the right, one key owns most of the traffic, concentrating load on a single broker, and neither more partitions nor more brokers fix an existing hot key.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="500" fill="#0d1117"/>
+
+  <!-- left panel: the mechanism -->
+  <rect x="24" y="18" width="476" height="470" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="46" font-size="14">how a key picks a partition</text>
+
+  <rect x="44" y="66" width="436" height="60" rx="8" fill="#1b2a3f" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="mono" x="64" y="90">key = order:1042</text>
+  <text class="mono" x="64" y="110">value = { amount: 42 }</text>
+
+  <path d="M262 130 V156" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <rect x="44" y="160" width="436" height="56" rx="8" fill="#1a2233" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="mono" x="64" y="194">partition = murmur2(key) % numPartitions</text>
+
+  <path d="M262 220 V246" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <rect x="44" y="250" width="80" height="76" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h c" x="84" y="274" font-size="13">p0</text>
+  <text class="t sub c" x="84" y="296">order:7</text>
+  <rect x="132" y="250" width="80" height="76" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h c" x="172" y="274" font-size="13">p1</text>
+  <text class="t sub c" x="172" y="296">order:19</text>
+  <rect x="220" y="250" width="80" height="76" rx="6" fill="#2a2112" stroke="#f5a623" stroke-width="1.6"/>
+  <text class="t h c" x="260" y="274" font-size="13" fill="#f5a623">p2</text>
+  <text class="t sub c" x="260" y="296" fill="#f5a623">order:1042</text>
+  <rect x="308" y="250" width="80" height="76" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h c" x="348" y="274" font-size="13">p3</text>
+  <text class="t sub c" x="348" y="296">order:31</text>
+  <rect x="396" y="250" width="80" height="76" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h c" x="436" y="274" font-size="13">p4</text>
+  <text class="t sub c" x="436" y="296">order:44</text>
+
+  <text class="t sub" x="44" y="350">the same key always lands on the same partition</text>
+  <text class="t sub" x="44" y="370">— and that is where ordering comes from</text>
+
+  <rect x="44" y="386" width="436" height="86" rx="8" fill="#1a1206" stroke="#f5a623" stroke-width="1.2"/>
+  <text class="t sub" x="64" y="410">without a key the sticky partitioner sends</text>
+  <text class="t sub" x="64" y="430">records to one partition until the batch</text>
+  <text class="t sub" x="64" y="450">is full — and there is no ordering at all</text>
+
+  <!-- right panel: the hot partition -->
+  <rect x="520" y="18" width="416" height="470" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="540" y="46" font-size="14">the hot partition</text>
+
+  <rect x="540" y="70" width="70" height="104" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <rect x="560" y="139" width="30" height="11" fill="#6e7681"/>
+  <text class="t sub c" x="575" y="166">p0</text>
+  <rect x="620" y="70" width="70" height="104" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <rect x="640" y="133" width="30" height="17" fill="#6e7681"/>
+  <text class="t sub c" x="655" y="166">p1</text>
+  <rect x="700" y="70" width="70" height="104" rx="6" fill="#2a2112" stroke="#f5a623" stroke-width="1.6"/>
+  <rect x="720" y="90" width="30" height="60" fill="#f5a623"/>
+  <text class="t h c" x="735" y="166" fill="#f5a623">p2</text>
+  <rect x="780" y="70" width="70" height="104" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <rect x="800" y="141" width="30" height="9" fill="#6e7681"/>
+  <text class="t sub c" x="815" y="166">p3</text>
+  <rect x="860" y="70" width="70" height="104" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <rect x="880" y="144" width="30" height="6" fill="#6e7681"/>
+  <text class="t sub c" x="895" y="166">p4</text>
+
+  <text class="t sub" x="540" y="194">one key owns most of the traffic</text>
+  <text class="t sub" x="540" y="222">· one broker becomes the bottleneck</text>
+  <text class="t sub" x="540" y="242">· its consumer lag becomes the group's lag</text>
+  <text class="t sub" x="540" y="262">· adding partitions does NOT help</text>
+  <text class="t sub" x="540" y="282">· adding brokers does NOT help</text>
+
+  <rect x="540" y="302" width="376" height="120" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t h" x="560" y="326" font-size="13">the fixes</text>
+  <text class="t sub" x="560" y="350">· sub-shard the key (hash % 16) — costs order</text>
+  <text class="t sub" x="560" y="370">· split the topic when the key is an identity</text>
+  <text class="t sub" x="560" y="390">· a hot partition also needs a hot consumer</text>
+  <text class="t sub" x="560" y="410">· watch per-partition produce rate, not averages</text>
+
+  <text class="t sub" x="540" y="470">a partition count can only grow — never shrink</text>
+</svg>
