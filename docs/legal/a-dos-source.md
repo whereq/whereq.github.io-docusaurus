@@ -25,21 +25,21 @@ where both of them are answered:
 |---|---|
 | Version | 1.0.0.0 (`versionCode` 1000000) |
 | Source | [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz) — the complete source of this build |
-| Source commit | `80abbd9` — the commit the archive is taken from |
+| Source commit | `79e15f1` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| SHA-256 | `2a013e458ca25b5f67490a8fac2a1114ed245f7b6ef5a5da158a35b2d1c6f6af` |
+| SHA-256 | `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80` |
 
 Verify it before you build it:
 
 ```sh
 curl -LO https://whereq.github.io/downloads/a-dos-1.0.0.0-source.tar.gz
 sha256sum a-dos-1.0.0.0-source.tar.gz
-# 2a013e458ca25b5f67490a8fac2a1114ed245f7b6ef5a5da158a35b2d1c6f6af
+# dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `80abbd9` — the commit the archive is taken from, so the
+made from `79e15f1` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
@@ -121,6 +121,19 @@ the trade in full.
 **The release build cannot sign itself.** `bin/build.sh apk --release` now
 fails with an actionable message when no release keystore is configured,
 instead of quietly signing with the debug key.
+
+**A save made in Game Mode says so out loud.** The launcher's status line is
+not on screen while the gamepad is, so a save made from there had no feedback
+at all: the machine state was written and nothing said so. The result comes as
+a toast over the game now, so the player learns which slot was written without
+leaving the game.
+
+**The build has one home for the packaged app.** The Gradle tree is the single
+source of truth for the APK and the App Bundle
+(`android/app/build/outputs/`), the native tree holds the C/C++ output
+(`build/`), and the signing material lives in `keys/` — outside the build tree,
+so a clean can never delete a signing key. `docs/BUILD-LAYOUT.md` in the
+archive is the map.
 
 ## Building it
 
