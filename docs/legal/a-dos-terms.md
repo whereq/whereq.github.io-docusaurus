@@ -1,12 +1,12 @@
 ---
 sidebar_position: 4
 title: "Terms of Service — A-DOS"
-description: "The terms of service of A-DOS, the Android port of DOSBox. Free software, no accounts, nothing collected and nothing paid for."
+description: "The terms of service of A-DOS, the Android port of DOSBox. Open source under the GPL, one-off purchase, no accounts and nothing collected."
 ---
 
 # Terms of Service — A-DOS
 
-**Effective date:** 28 November 2026
+**Effective date:** 2 December 2026
 **Applies to:** A-DOS for Android, package `com.whereq.ados`, and every build
 published under that package name.
 **Developer:** WhereQ — <whereq@gmail.com>
@@ -22,10 +22,12 @@ it as an app on Google Play is.
 
 ## What A-DOS is
 
-A-DOS is free software that emulates a DOS computer on an Android phone. It is:
+A-DOS is free software (in the GNU sense) that emulates a DOS computer on an
+Android phone. It is:
 
-- **free of charge** — there is no purchase price, no subscription, no paid
-  tier, no in-app purchase and no advertising;
+- **sold as a one-off purchase** — the app is sold on Google Play for
+  USD 4.99, which Google converts into the local price in each market; there is
+  no subscription, no paid tier, no in-app purchase and no advertising;
 - **open source** under the GNU General Public License, version 2 — the source
   of every published build is published as well, on the source page above;
 - **offline** — it has no network access at all, so it cannot send anything
@@ -33,12 +35,13 @@ A-DOS is free software that emulates a DOS computer on an Android phone. It is:
 - **yours to keep** — because the source is published, the program stays
   available to you even if it is withdrawn from the store.
 
-## No paid services, no accounts
+## One purchase, no accounts
 
-There is no account to create, no subscription to cancel and nothing to pay for.
+There is no account to create and no subscription to cancel. You pay once, on
+Google Play, for the app itself, and there is nothing further to pay for.
 Where you have paid somebody else — a carrier, a store, or a third party that
 resells the app — that contract is with that party and not with WhereQ; the
-app you receive is the free software described here.
+app you receive is the software described here.
 
 Nothing in these terms removes a right you have under the consumer law of your
 country that cannot lawfully be removed.
