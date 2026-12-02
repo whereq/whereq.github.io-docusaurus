@@ -23,27 +23,50 @@ where both of them are answered:
 
 | | |
 |---|---|
-| Version | 1.0.0.0 (`versionCode` 1000000) |
-| Source | [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz) — the complete source of this build |
-| Source commit | `79e15f1` — the commit the archive is taken from |
+| Version | 1.0.0.1 (`versionCode` 1000001) |
+| Source | [`a-dos-1.0.0.1-source.tar.gz`](/downloads/a-dos-1.0.0.1-source.tar.gz) — the complete source of this build |
+| Source commit | `15f5d6d` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| SHA-256 | `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80` |
+| SHA-256 | `2018c65b5f6d0776578020020ea9a0024ce776dfacf5e1cb4a0f77f9847cd45a` |
 
 Verify it before you build it:
 
 ```sh
-curl -LO https://whereq.github.io/downloads/a-dos-1.0.0.0-source.tar.gz
-sha256sum a-dos-1.0.0.0-source.tar.gz
-# dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80
+curl -LO https://whereq.github.io/downloads/a-dos-1.0.0.1-source.tar.gz
+sha256sum a-dos-1.0.0.1-source.tar.gz
+# 2018c65b5f6d0776578020020ea9a0024ce776dfacf5e1cb4a0f77f9847cd45a
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `79e15f1` — the commit the archive is taken from, so the
+made from `15f5d6d` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
 baseline, the benchmark, the dev toolchain and the build scripts.
+
+The source of the previous release is still published, as it has to be:
+[`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz),
+SHA-256 `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80`.
+
+### What this build changes
+
+**The Save states sheet scrolls, so the last slot is reachable.** The sheet —
+the dialog with the five save-state slots — put its content into the dialog
+as a plain `LinearLayout`. A dialog's custom view panel is capped by the
+screen height, and a view that is not a scrolling container is **clipped** at
+that cap, not scrolled. On a phone held in landscape the bottom of the sheet
+was cut off: the fifth slot was half a row high, its **Save** and **Load**
+buttons were drawn as empty grey rectangles, and the *Load saves from a
+folder…* link below them was gone altogether, with no way to reach any of it.
+
+The content goes into a `ScrollView` now, so every slot is within reach on
+every screen and the link at the bottom comes back into view by scrolling. It
+is one dialog with two ways in — the launcher's **States** button and the
+gamepad's **SAVE** chip that floats the sheet over the gamepad — so the one
+fix covers both.
+
+Everything else is the app of 1.0.0.0, described below.
 
 ### What this build adds
 
