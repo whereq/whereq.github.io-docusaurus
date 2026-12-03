@@ -23,33 +23,59 @@ where both of them are answered:
 
 | | |
 |---|---|
-| Version | 1.0.0.1 (`versionCode` 1000001) |
-| Source | [`a-dos-1.0.0.1-source.tar.gz`](/downloads/a-dos-1.0.0.1-source.tar.gz) — the complete source of this build |
-| Source commit | `15f5d6d` — the commit the archive is taken from |
+| Version | 1.0.1.0 (`versionCode` 1000100) |
+| Source | [`a-dos-1.0.1.0-source.tar.gz`](/downloads/a-dos-1.0.1.0-source.tar.gz) — the complete source of this build |
+| Source commit | `431e198` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| SHA-256 | `2018c65b5f6d0776578020020ea9a0024ce776dfacf5e1cb4a0f77f9847cd45a` |
+| SHA-256 | `ea89c8ed6cd834dacc6d6190a320d36fb7b0c369b71753a8f98fd3c379cffe02` |
 
 Verify it before you build it:
 
 ```sh
-curl -LO https://whereq.github.io/downloads/a-dos-1.0.0.1-source.tar.gz
-sha256sum a-dos-1.0.0.1-source.tar.gz
-# 2018c65b5f6d0776578020020ea9a0024ce776dfacf5e1cb4a0f77f9847cd45a
+curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.0-source.tar.gz
+sha256sum a-dos-1.0.1.0-source.tar.gz
+# ea89c8ed6cd834dacc6d6190a320d36fb7b0c369b71753a8f98fd3c379cffe02
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `15f5d6d` — the commit the archive is taken from, so the
+made from `431e198` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
 baseline, the benchmark, the dev toolchain and the build scripts.
 
-The source of the previous release is still published, as it has to be:
-[`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz),
+The source of the previous releases is still published, as it has to be:
+[`a-dos-1.0.0.1-source.tar.gz`](/downloads/a-dos-1.0.0.1-source.tar.gz),
+SHA-256 `2018c65b5f6d0776578020020ea9a0024ce776dfacf5e1cb4a0f77f9847cd45a`,
+and [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz),
 SHA-256 `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80`.
 
 ### What this build changes
+
+**The version number and the version code agree.** They did not before. The
+version code is what Google Play enforces — it has to be higher than every
+code the app has ever uploaded, on any track — and the encoding this
+repository uses (`major·10⁶ + minor·10⁴ + patch·10² + build`) turned the
+release that went to production into `1.0.0.2` carrying the code `1000003`.
+The store showed a version that did not correspond to its own code, and the
+numbering had to skip a step because of it.
+
+**1.0.1.0 carries the code `1000100`**, which is what the encoding says
+`1.0.1.0` is. The name in the store, the name in the launcher footer, the
+name the emulator core reports and the code Play holds are now one thing.
+
+**The build survives a machine without an NDK.** The lookup of the NDK in
+`toolchain/env.sh` ran `ls` on a glob that matches nothing when the SDK
+carries no NDK — a CI runner, for instance — and under `set -e` the failing
+command substitution killed the build with a bare exit code and no message.
+The glob is expanded by the shell and filtered with a directory test now, so
+a machine without an NDK ships the untrimmed debug symbols instead of
+failing.
+
+Everything else is the app of 1.0.0.1, described below.
+
+### What 1.0.0.1 changed
 
 **The Save states sheet scrolls, so the last slot is reachable.** The sheet —
 the dialog with the five save-state slots — put its content into the dialog
@@ -68,7 +94,7 @@ fix covers both.
 
 Everything else is the app of 1.0.0.0, described below.
 
-### What this build adds
+### What 1.0.0.0 adds
 
 **Game Mode** turns the on-screen keyboard into a gamepad: a full-screen
 overlay with an 8-way D-pad, a trackball and a face button, in three
