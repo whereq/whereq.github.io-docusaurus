@@ -1,0 +1,164 @@
+---
+title: "A-DOS 1.0.1.0: the DOS machine that cannot phone home"
+slug: A-DOS-1.0.1.0
+date: 2026-12-02
+tags: [dosbox, android, emulator, retro, google-play, open-source, whereq]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="A-DOS"
+    sources={{
+      light: '/img/apps/a-dos-logo.png',
+      dark: '/img/apps/a-dos-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## The prompt, and the permission that never came
+
+There was a moment, in the middle of a game on a phone, when a small box came up
+asking for something. I don't remember what it was — a microphone, probably, or
+the address book. What I remember is the reflex: *deny*, and then the
+annoyance of a game that wanted to keep running anyway.
+
+That is the shape of the modern phone. Every app arrives with a list of things
+it would like: your location, your contacts, your photos, your attention, and a
+slice of the ad budget to pay for the privilege of knowing you. Most of them
+want it for the same reason: to tell somebody what you are doing.
+
+A-DOS wants to run DOS games. That is the entire requirement.
+
+So it asks for **one** permission — `VIBRATE`, so the phone can buzz when a
+keystroke lands — and it does not ask for `INTERNET` at all. Not "we won't
+collect your data": the app is not *able* to. There is no network code in it.
+You can read the manifest, and it is one line long.
+
+That is not an accident of the design. It is the design.
+
+<!-- truncate -->
+
+## What it actually is
+
+**A-DOS** is the Android port of **DOSBox**. The emulator core is the real
+thing — the same C and C++ that ran on a beige tower in 1994, compiled for
+Android with the NDK, running the same sound chip emulation, the same VGA
+modes, the same keyboard table. Not a JavaScript re-implementation in a WebView.
+A real machine, in your pocket, with a real `C:\>` prompt.
+
+![The A-DOS boot screen: the emulator's own welcome text, a DOS shell at the Z:\> prompt, and the on-screen keyboard filling both sides of the screen in landscape](/img/apps/a-dos-01-boot.png)
+
+The keyboard is on screen because there is no other way to type. It is laid out
+the way a keyboard is laid out — QWERTY on the left, the function block on the
+right, the arrows and the mouse where your thumbs are — and it is drawn by the
+app itself, in about a hundred lines of layout code, because the alternative
+was a grid of grey rectangles.
+
+Turn the phone and the layout follows. Pick up a game and the keyboard gets out
+of the way.
+
+### The parts that took the longest
+
+**Game Mode** turns that keyboard into a gamepad. A Konami code on the
+keyboard opens a full-screen overlay with an 8-way D-pad, a trackball and a
+face button, in three profiles — HYBRID, ACTION and POINT & CLICK — with
+per-game remaps. It is the difference between *fighting* the emulator and
+playing the game.
+
+**Save states** are five slots per game, and each one says when it was made —
+"Yesterday 21:40", "Nov 25 09:12" — so two saves from the same day can be
+told apart by eye. They survive a reinstall if you point the app at a folder
+on the phone once: the state is mirrored there, and it is still there after the
+app is replaced.
+
+**The mixer** is tuned for a phone, not for a desktop. Under the steady CPU
+load of OPL/FM music a desktop-tuned resampler hunts and bends a sustained
+note into an audible warble — a beep that is only there while the music plays.
+This build runs at 48 kHz with a deeper buffer, and the channels that do not
+run at the mixer's own rate are interpolated rather than held. Measured on this
+build, the junk under a sustained 440 Hz note drops from −11.7 dB to −51.3 dB
+relative to the fundamental.
+
+And there is **no foreground service**. The app declares one permission, runs
+no service, and keeps nothing alive in the background. Leaving the app ends
+the emulator process.
+
+![STARFALL running, with the on-screen keyboard on both sides of the screen](/img/apps/a-dos-04-starfall.png)
+
+## The honest technical note
+
+This is not a wrapper around something else. It is an emulator, and it is big:
+
+| | |
+|---|---|
+| The core | DOSBox **r4305** — GPLv2, the actual upstream sources |
+| The sound | **SDL2 2.30.0**, statically linked, zlib licence |
+| The app layer | Kotlin, Android, one permission |
+| The APK | ~16.6 MB, three ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| Android | 5.0 and up (API 21), built against API 36 |
+
+**The complete source is published**, as GPLv2 §3 requires and as this app's
+licence demands: [the source of this build, with a checksum to verify
+it](https://whereq.github.io/docs/legal/a-dos-source/). Every build gets its
+own archive, so a copy of the binary and a copy of the source always match.
+
+The signing key is this project's own release key, and it is the key Google
+Play holds as the app signing key. That means the copy installed from the
+store and the APK in the repository carry **one** certificate: either installs
+over the other in place, with no uninstall and no lost save states.
+
+And when the emulator does crash on a user's phone, the native debug symbols
+go to Play with the upload — so the report arrives as a real stack trace
+instead of an address.
+
+![The licence screen inside the app: A-DOS is free software, the GNU General Public License version 2, and the link to the complete source code of this build](/img/apps/a-dos-03-licences.png)
+
+And the licence travels with the app: open the game launcher, tap **Licences**
+in the footer, and you get the GPL text, the attribution notices of every part
+it is made of, and the address of the source of this exact build.
+
+## Why it is on a store, and why it costs money
+
+Until now A-DOS was a sideload: an APK on a GitHub release, installable if you
+know what you are doing and you trust the key. That reaches a few thousand
+people. It reaches nobody who has never heard of it, which is most people who
+have a DOS game they would like to play again.
+
+A store listing reaches them. So A-DOS is on **Google Play**, in 173
+countries, at **USD 4.99**.
+
+The price buys the build. It does not buy anything else. The program stays
+GPLv2, the source stays published, and the licence stays what it is — a one-off
+payment for a copy of software that was never proprietary in the first place.
+No subscription, no account, no unlock, no in-app anything. The app has no
+network permission to sell your attention with, and no ads to sell.
+
+![The Files panel: install a bundle, and the licence and privacy policy links in the footer](/img/apps/a-dos-02-files-panel.png)
+
+## Credits
+
+A-DOS stands on three other people's work, and it would not exist without them.
+
+- **[The DOSBox Team](https://www.dosbox.com/)** — the emulator core, r4305,
+  GPLv2. Every copyright and licence header is intact in the source archive.
+  DOSBox is a trademark of the DOSBox project; A-DOS is not affiliated with,
+  sponsored or endorsed by them.
+- **[SDL2](https://www.libsdl.org/)** — the sound layer, zlib licence. Its
+  notice travels with the binary; its source does not have to be published.
+- **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)** — the public
+  port this app grew out of. A-DOS is that same core with the product name
+  changed, plus the application layer on top, which is why A-DOS publishes its
+  own source rather than pretending to be the other project.
+
+And to the people who filed the bugs that made the save-state sheet scroll, the
+mixer stop warbling, and the version number and the version code agree with
+each other — thank you.
+
+---
+
+**A-DOS 1.0.1.0** is on [Google Play](https://play.google.com/store/apps/details?id=com.whereq.ados).
+The source is [here](https://whereq.github.io/docs/legal/a-dos-source/).

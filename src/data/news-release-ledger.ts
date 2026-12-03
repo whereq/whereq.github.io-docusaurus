@@ -13,6 +13,8 @@
  *   caijing.today   git tags (bin/release.sh)
  *   whereq.com      the README (the open-source release) + the deployment record
  *   whereq-dosbox   git tags (bin/release.sh)
+ *   a-dos           docs/releases/*.md (private repository; the release note
+ *                  is published as the announcement post)
  *   qhaul.ca        git tags (bin/release.sh)
  *   ccbus.cc        docs/releases/*.md + git tags
  *   keytomarvel     git tags + the commit history
@@ -522,6 +524,17 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
         date: '2026-11-11',
         title: 'WhereQ-DOSBox — native Android port of DOSBox r4305',
         url: tag('whereq-dosbox', 'v1.0.0.1'),
+      },
+  ],
+  // The A-DOS repository is private, so its release notes are not linked the
+  // way the other applications' are: the public record of a release is the
+  // announcement post, which carries the release's own story.
+  'a-dos': [
+      {
+        version: 'v1.0.1.0',
+        date: '2026-12-02',
+        title: 'Release 1.0.1.0 — the version and the code agree',
+        url: '/blog/A-DOS-1.0.1.0',
       },
   ],
   'qhaul': [

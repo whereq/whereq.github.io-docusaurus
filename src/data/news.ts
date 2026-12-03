@@ -280,6 +280,33 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
       },
     ],
   },
+  {
+    id: 'a-dos',
+    name: 'A-DOS',
+    role: 'The Machine Room',
+    tagline:
+      'The DOSBox emulator, built natively for Android and sold on Google Play — one permission, no ads, no tracking, and the complete source of every build published.',
+    url: 'https://play.google.com/store/apps/details?id=com.whereq.ados',
+    // No `repo`, and that is deliberate: the A-DOS repository is private, so a
+    // Source button would point at a page nobody can open. Its source is open
+    // all the same — GPLv2 requires it, and it is published in full under
+    // /docs/legal/a-dos-source, one archive per build. Do not "fix" this by
+    // adding the repository.
+    logo: '/img/apps/a-dos.png',
+    accent: '#50e088',
+    announcements: [
+      {
+        title: 'A-DOS 1.0.1.0: the DOS machine that cannot phone home',
+        url: '/blog/A-DOS-1.0.1.0',
+        date: '2026-12-02',
+      },
+      {
+        title: 'A-DOS 1.0.1.0：不会给家里打电话的 DOS 机器',
+        url: '/blog/A-DOS-1.0.1.0-CN',
+        date: '2026-12-02',
+      },
+    ],
+  },
 ];
 
 /**
