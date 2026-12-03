@@ -45,10 +45,11 @@ That is not an accident of the design. It is the design.
 ## What it actually is
 
 **A-DOS** is the Android port of **DOSBox**. The emulator core is the real
-thing — the same C and C++ that ran on a beige tower in 1994, compiled for
-Android with the NDK, running the same sound chip emulation, the same VGA
-modes, the same keyboard table. Not a JavaScript re-implementation in a WebView.
-A real machine, in your pocket, with a real `C:\>` prompt.
+thing — DOSBox's own C and C++, compiled for Android with the NDK, running the
+same OPL/AdLib and Sound Blaster emulation, the same VGA modes, the same
+keyboard table, emulating the same 1994 beige-tower machine. Not a JavaScript
+re-implementation in a WebView. A real machine, in your pocket, with a real
+`C:\>` prompt.
 
 ![The A-DOS boot screen: the emulator's own welcome text, a DOS shell at the Z:\> prompt, and the on-screen keyboard filling both sides of the screen in landscape](/img/apps/a-dos-01-boot.png)
 
@@ -95,7 +96,7 @@ This is not a wrapper around something else. It is an emulator, and it is big:
 
 | | |
 |---|---|
-| The core | DOSBox **r4305** — GPLv2, the actual upstream sources |
+| The core | DOSBox **r4305** — GPLv2, the upstream sources as maintained by the em-dosbox fork |
 | The sound | **SDL2 2.30.0**, statically linked, zlib licence |
 | The app layer | Kotlin, Android, one permission |
 | The APK | ~16.6 MB, three ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
@@ -141,12 +142,16 @@ network permission to sell your attention with, and no ads to sell.
 
 ## Credits
 
-A-DOS stands on three other people's work, and it would not exist without them.
+A-DOS stands on four other people's work, and it would not exist without them.
 
 - **[The DOSBox Team](https://www.dosbox.com/)** — the emulator core, r4305,
   GPLv2. Every copyright and licence header is intact in the source archive.
   DOSBox is a trademark of the DOSBox project; A-DOS is not affiliated with,
   sponsored or endorsed by them.
+- **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)** — the fork of DOSBox
+  r4305 that A-DOS actually vendors: Boris Gjenero's SDL2 branch, imported
+  verbatim. This is the tree the emulator core above is built from, so it
+  belongs in the credits too.
 - **[SDL2](https://www.libsdl.org/)** — the sound layer, zlib licence. Its
   notice travels with the binary; its source does not have to be published.
 - **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)** — the public

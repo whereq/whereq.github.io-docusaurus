@@ -35,7 +35,7 @@ A-DOS 要做的事情只有一件：跑 DOS 游戏。需求就这么多。
 
 ## 它到底是什么
 
-**A-DOS** 是 **DOSBox** 的 Android 移植版。模拟器内核是真的那份东西——1994 年跑在米色主机上的同一套 C 和 C++，用 NDK 编译到 Android 上，跑同一套声卡模拟、同一套 VGA 模式、同一张键盘表。不是 WebView 里的 JavaScript 仿写。是一台真的机器，装在口袋里，带着一个真的 `C:\>` 提示符。
+**A-DOS** 是 **DOSBox** 的 Android 移植版。模拟器内核是真的那份东西——DOSBox 自己的 C 和 C++，用 NDK 编译到 Android 上，跑同一套 OPL/AdLib 和 Sound Blaster 模拟、同一套 VGA 模式、同一张键盘表，模拟的还是那台 1994 年的米色主机。不是 WebView 里的 JavaScript 仿写。是一台真的机器，装在口袋里，带着一个真的 `C:\>` 提示符。
 
 ![A-DOS 的开机画面：模拟器自己的欢迎文字、Z:\> 下的 DOS shell，以及横屏两侧铺满的屏幕键盘](/img/apps/a-dos-01-boot.png)
 
@@ -61,7 +61,7 @@ A-DOS 要做的事情只有一件：跑 DOS 游戏。需求就这么多。
 
 | | |
 |---|---|
-| 内核 | DOSBox **r4305**——GPLv2，真正的上游源码 |
+| 内核 | DOSBox **r4305**——GPLv2，上游源码，em-dosbox 这个 fork 维护的版本 |
 | 声音 | **SDL2 2.30.0**，静态链接，zlib 许可 |
 | 应用层 | Kotlin / Android，一个权限 |
 | APK | 约 16.6 MB，三种 ABI（`arm64-v8a`、`armeabi-v7a`、`x86_64`） |
@@ -89,9 +89,10 @@ A-DOS 要做的事情只有一件：跑 DOS 游戏。需求就这么多。
 
 ## 致谢
 
-A-DOS 站在三个别人的工作上，没有它们它不会存在。
+A-DOS 站在四个别人的工作上，没有它们它不会存在。
 
 - **[DOSBox Team](https://www.dosbox.com/)**——模拟器内核 r4305，GPLv2。源码归档里每一份版权和许可头都原样保留。DOSBox 是 DOSBox 项目的商标；A-DOS 与他们没有隶属、赞助或背书关系。
+- **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**——A-DOS 实际引入的那个 DOSBox r4305 分支：Boris Gjenero 维护的 SDL2 版本，原样导入。上面那个模拟器内核就是从这份树编译出来的，所以它也得进致谢。
 - **[SDL2](https://www.libsdl.org/)**——声音层，zlib 许可。它的声明要随二进制走，源码不必公开。
 - **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)**——这个 App 长出来的那个公开移植版。A-DOS 就是同一份内核换了产品名，再加上上面那层应用，所以 A-DOS 公开自己的源码，而不是假装自己就是另一个项目。
 
