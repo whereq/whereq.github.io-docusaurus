@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="The context budget and compaction. The top panel ranks what goes into the context window: system instructions and policy are always kept because they carry the security boundary; the current request and task state are always kept; the evidence the agent is working on is kept verbatim; recent history and long-term memory are optional and get summarized; irrelevant history is excluded. The bottom panel shows compaction: history passes a trigger, structured state extraction pulls out the objective, the findings and the evidence, the context is compacted into a summary, and the loop continues with the evidence still addressable.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+    <marker id="b" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f5a623"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="620" fill="#0d1117"/>
+
+  <!-- the priority stack -->
+  <rect x="24" y="18" width="912" height="366" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">the context budget</text>
+  <text class="t sub" x="44" y="68">a context window is not a storage bucket — order decides what survives</text>
+
+  <rect x="44" y="92" width="872" height="48" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t h" x="68" y="112" font-size="13">system instructions and policy</text>
+  <text class="t sub" x="68" y="129">the security boundary — never summarized away</text>
+  <text class="t am" x="896" y="122" text-anchor="end">always</text>
+
+  <rect x="44" y="144" width="872" height="48" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="68" y="164" font-size="13">the current request and task state</text>
+  <text class="t sub" x="68" y="181">what the agent is doing right now</text>
+  <text class="t am" x="896" y="174" text-anchor="end">always</text>
+
+  <rect x="44" y="196" width="872" height="48" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="68" y="216" font-size="13">the evidence it is working on</text>
+  <text class="t sub" x="68" y="233">logs, documents, query results — kept exact</text>
+  <text class="t am" x="896" y="226" text-anchor="end">verbatim</text>
+
+  <rect x="44" y="248" width="872" height="48" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="68" y="268" font-size="13">recent history and long-term memory</text>
+  <text class="t sub" x="68" y="285">summarize it once it stops paying for itself</text>
+  <text class="t am" x="896" y="278" text-anchor="end">optional</text>
+
+  <rect x="44" y="300" width="872" height="48" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="68" y="320" font-size="13">irrelevant history</text>
+  <text class="t sub" x="68" y="337">unrelated conversations, stale runs, dead ends</text>
+  <text class="t am" x="896" y="330" text-anchor="end">exclude</text>
+
+  <!-- compaction -->
+  <rect x="24" y="400" width="912" height="204" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="430" font-size="15">compaction</text>
+  <text class="t sub" x="44" y="450">the lossy step you have to design for, not discover</text>
+
+  <rect x="44" y="470" width="156" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="122" y="492" font-size="13">history</text>
+  <text class="t c sub" x="122" y="510">every step so far</text>
+
+  <rect x="216" y="470" width="156" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="294" y="492" font-size="13">trigger</text>
+  <text class="t c sub" x="294" y="510">at a token threshold</text>
+
+  <rect x="388" y="470" width="156" height="56" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c h" x="466" y="492" font-size="13">extract state</text>
+  <text class="t c sub" x="466" y="510">goal, findings, proof</text>
+
+  <rect x="560" y="470" width="156" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="638" y="492" font-size="13">compact</text>
+  <text class="t c sub" x="638" y="510">a structured summary</text>
+
+  <rect x="732" y="470" width="156" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="810" y="492" font-size="13">continue</text>
+  <text class="t c sub" x="810" y="510">the loop, unchanged</text>
+
+  <path d="M200 498 H214" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M372 498 H386" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M544 498 H558" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M716 498 H730" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <path d="M810 526 V556 H122 V530" stroke="#f5a623" stroke-width="1.6" fill="none" marker-end="url(#b)"/>
+  <text class="t c sub" x="466" y="548">the loop resumes</text>
+
+  <text class="t sub" x="44" y="586">a summary is not the evidence: keep exact error strings and references, and let the agent re-read the source</text>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Two multi-agent coordination patterns. On the left, orchestration: a central orchestrator fans out to research, analysis and validation agents and gathers a final result, which makes every transition easy to audit but makes the orchestrator a bottleneck. On the right, choreography: agents coordinate through an event bus with no central controller, which decouples them but distributes the coordination. The bottom panel lists the rules: start with one agent, give every agent an explicit responsibility, hand off with a structured contract, cap the delegation depth and the total budget, centralize authorization, and evaluate the outcome rather than each agent in isolation.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+    <marker id="b" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f5a623"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="540" fill="#0d1117"/>
+
+  <!-- orchestration -->
+  <rect x="24" y="18" width="436" height="356" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">orchestration</text>
+  <text class="t sub" x="44" y="68">one controller owns every transition</text>
+
+  <rect x="114" y="88" width="160" height="36" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c" x="194" y="112" font-size="13">orchestrator</text>
+  <path d="M194 124 V142" stroke="#f5a623" stroke-width="1.5" fill="none"/>
+  <path d="M104 142 H284" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M104 142 V162" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+  <path d="M194 142 V162" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+  <path d="M284 142 V162" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+
+  <rect x="54" y="164" width="100" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="104" y="188" font-size="12">research</text>
+  <rect x="144" y="164" width="100" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="194" y="188" font-size="12">analysis</text>
+  <rect x="234" y="164" width="100" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="284" y="188" font-size="12">validation</text>
+
+  <path d="M104 200 V214" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M194 200 V214" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M284 200 V214" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M104 214 H284" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M194 214 V234" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+
+  <rect x="114" y="236" width="160" height="34" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="194" y="258" font-size="13">final result</text>
+
+  <text class="t sub" x="44" y="306">one controller: easy to audit, easy to budget,</text>
+  <text class="t sub" x="44" y="328">easy to reason about — and a bottleneck</text>
+  <text class="t sub" x="44" y="350">when one of its agents goes slow</text>
+
+  <!-- choreography -->
+  <rect x="500" y="18" width="436" height="356" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="520" y="48" font-size="15">choreography</text>
+  <text class="t sub" x="520" y="68">no central controller — agents react to events</text>
+
+  <rect x="560" y="88" width="140" height="30" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="630" y="109" font-size="12">agent A</text>
+  <path d="M630 118 V132" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+
+  <rect x="550" y="134" width="160" height="30" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c" x="630" y="155" font-size="12">event bus</text>
+  <path d="M630 164 V178" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+
+  <rect x="560" y="180" width="140" height="30" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="630" y="201" font-size="12">agent B</text>
+  <path d="M630 210 V224" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+
+  <rect x="550" y="226" width="160" height="30" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c" x="630" y="247" font-size="12">event bus</text>
+  <path d="M630 256 V270" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+
+  <rect x="560" y="272" width="140" height="30" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="630" y="293" font-size="12">agent C</text>
+
+  <text class="t sub" x="520" y="326">decoupled and scalable — but now the coordination</text>
+  <text class="t sub" x="520" y="348">is distributed, and the failures are harder to see</text>
+
+  <!-- the rules -->
+  <rect x="24" y="394" width="912" height="130" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="424" font-size="15">the rules for multi-agent systems</text>
+
+  <text class="t sub" x="44" y="456">· start with one agent — add another only when the split is real</text>
+  <text class="t sub" x="44" y="480">· give every agent one explicit responsibility</text>
+  <text class="t sub" x="44" y="504">· hand off with a structured contract, not prose</text>
+
+  <text class="t sub" x="520" y="456">· cap the delegation depth and the total budget</text>
+  <text class="t sub" x="520" y="480">· centralize the authorization decision</text>
+  <text class="t sub" x="520" y="504">· evaluate the outcome, not each agent in isolation</text>
+</svg>

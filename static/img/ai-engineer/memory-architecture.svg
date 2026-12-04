@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Agent memory. The top panel divides memory into four kinds with the store each belongs in: working memory holds the current run and lives in the context window; episodic memory holds what happened last time and lives in an event store; semantic memory holds durable facts and lives in a relational store; procedural memory holds how to do the task and lives in the skill registry. The bottom panel shows retrieval as an ordered pipeline: identity and tenant filter, permission check, semantic search, recency and relevance, conflict resolution, then context injection.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="540" fill="#0d1117"/>
+
+  <!-- the four kinds -->
+  <rect x="24" y="18" width="912" height="250" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">four kinds of memory, and the store each one belongs in</text>
+  <text class="t sub" x="44" y="68">the taxonomy held — what changed is that procedural memory is now a product feature</text>
+
+  <rect x="44" y="92" width="208" height="148" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="64" y="118" font-size="14">working</text>
+  <text class="t sub" x="64" y="138">the current run</text>
+  <text class="t sub" x="64" y="162">· task state</text>
+  <text class="t sub" x="64" y="182">· pending tool calls</text>
+  <text class="t sub" x="64" y="202">· intermediate results</text>
+  <text class="t am" x="64" y="226">in the context window</text>
+
+  <rect x="268" y="92" width="208" height="148" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="288" y="118" font-size="14">episodic</text>
+  <text class="t sub" x="288" y="138">what happened last time</text>
+  <text class="t sub" x="288" y="162">· past incidents</text>
+  <text class="t sub" x="288" y="182">· resolved cases</text>
+  <text class="t sub" x="288" y="202">· the session log</text>
+  <text class="t am" x="288" y="226">an event store</text>
+
+  <rect x="492" y="92" width="208" height="148" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="512" y="118" font-size="14">semantic</text>
+  <text class="t sub" x="512" y="138">durable facts</text>
+  <text class="t sub" x="512" y="162">· user preferences</text>
+  <text class="t sub" x="512" y="182">· environment facts</text>
+  <text class="t sub" x="512" y="202">· entity links</text>
+  <text class="t am" x="512" y="226">a relational store</text>
+
+  <rect x="716" y="92" width="208" height="148" rx="10" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t h" x="736" y="118" font-size="14">procedural</text>
+  <text class="t sub" x="736" y="138">how to do the task</text>
+  <text class="t sub" x="736" y="162">· runbooks</text>
+  <text class="t sub" x="736" y="182">· checklists</text>
+  <text class="t sub" x="736" y="202">· skills</text>
+  <text class="t am" x="736" y="226">the skill registry</text>
+
+  <!-- retrieval -->
+  <rect x="24" y="288" width="912" height="230" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="318" font-size="15">retrieval is a pipeline, not a similarity search</text>
+  <text class="t sub" x="44" y="338">similarity decides what is relevant; authorization decides what is allowed</text>
+
+  <rect x="44" y="360" width="132" height="56" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c h" x="110" y="382" font-size="12">identity /</text>
+  <text class="t c sub" x="110" y="400">tenant filter</text>
+
+  <rect x="188" y="360" width="132" height="56" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c h" x="254" y="382" font-size="12">permission</text>
+  <text class="t c sub" x="254" y="400">check</text>
+
+  <rect x="332" y="360" width="132" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="398" y="382" font-size="12">semantic</text>
+  <text class="t c sub" x="398" y="400">search</text>
+
+  <rect x="476" y="360" width="132" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="542" y="382" font-size="12">recency and</text>
+  <text class="t c sub" x="542" y="400">relevance</text>
+
+  <rect x="620" y="360" width="132" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="686" y="382" font-size="12">conflict</text>
+  <text class="t c sub" x="686" y="400">resolution</text>
+
+  <rect x="764" y="360" width="132" height="56" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="830" y="382" font-size="12">context</text>
+  <text class="t c sub" x="830" y="400">injection</text>
+
+  <path d="M176 388 H186" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <path d="M320 388 H330" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <path d="M464 388 H474" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M608 388 H618" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M752 388 H762" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <text class="t h" x="44" y="452" font-size="13">the order is the security property</text>
+  <text class="t sub" x="44" y="476">a vector index is a relevance engine, not an access-control system —</text>
+  <text class="t sub" x="44" y="496">similarity alone will happily hand back another tenant's memory</text>
+</svg>

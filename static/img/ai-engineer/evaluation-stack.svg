@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="Agent evaluation. The top panel divides evaluation into four layers: unit tests for deterministic code such as argument validation, authorization checks, retry logic and compaction; tool tests for the tool contract covering schemas, authentication, error handling, timeouts and response parsing; trajectory tests that ask whether the agent took the right path; and end-to-end tests that ask whether the real task got done under policy and budget. The middle panel shows the regression loop: a golden dataset, run the agent, score the trace, gate the pull request, then promote production traces back into the dataset. The bottom panel lists the metrics and warns that LLM-as-a-judge is useful but noisy.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="620" fill="#0d1117"/>
+
+  <!-- four layers -->
+  <rect x="24" y="18" width="912" height="250" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">evaluate the run, not just the reply</text>
+  <text class="t sub" x="44" y="68">four layers, and each one catches what the one above it cannot</text>
+
+  <rect x="44" y="92" width="208" height="150" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="64" y="118" font-size="14">1 · unit</text>
+  <text class="t sub" x="64" y="138">deterministic code</text>
+  <text class="t sub" x="64" y="162">· argument validation</text>
+  <text class="t sub" x="64" y="182">· authorization checks</text>
+  <text class="t sub" x="64" y="202">· retry logic</text>
+  <text class="t sub" x="64" y="222">· context compaction</text>
+
+  <rect x="268" y="92" width="208" height="150" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="288" y="118" font-size="14">2 · tool</text>
+  <text class="t sub" x="288" y="138">the tool contract</text>
+  <text class="t sub" x="288" y="162">· schemas and auth</text>
+  <text class="t sub" x="288" y="182">· error handling</text>
+  <text class="t sub" x="288" y="202">· timeouts</text>
+  <text class="t sub" x="288" y="222">· response parsing</text>
+
+  <rect x="492" y="92" width="208" height="150" rx="10" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t h" x="512" y="118" font-size="14">3 · trajectory</text>
+  <text class="t sub" x="512" y="138">the path it took</text>
+  <text class="t sub" x="512" y="162">· the right tools?</text>
+  <text class="t sub" x="512" y="182">· the right order?</text>
+  <text class="t sub" x="512" y="202">· did it stop when it should?</text>
+  <text class="t sub" x="512" y="222">· did it ever loop?</text>
+
+  <rect x="716" y="92" width="208" height="150" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="736" y="118" font-size="14">4 · end to end</text>
+  <text class="t sub" x="736" y="138">the real outcome</text>
+  <text class="t sub" x="736" y="162">· did the task get done?</text>
+  <text class="t sub" x="736" y="182">· under policy and budget?</text>
+  <text class="t sub" x="736" y="222">· was the answer right?</text>
+
+  <!-- the regression loop -->
+  <rect x="24" y="288" width="912" height="140" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="318" font-size="15">the loop that keeps it honest</text>
+
+  <rect x="44" y="340" width="160" height="48" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="124" y="369" font-size="12">golden dataset</text>
+  <rect x="220" y="340" width="160" height="48" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="300" y="369" font-size="12">run the agent</text>
+  <rect x="396" y="340" width="160" height="48" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c" x="476" y="369" font-size="12">score the trace</text>
+  <rect x="572" y="340" width="160" height="48" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="652" y="369" font-size="12">gate the pull request</text>
+  <rect x="748" y="340" width="160" height="48" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="828" y="369" font-size="12">promote real traces</text>
+
+  <path d="M204 364 H218" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M380 364 H394" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M556 364 H570" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+  <path d="M732 364 H746" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <text class="t sub" x="44" y="414">production traffic is the best dataset you will ever get — but it needs human labels before it becomes one</text>
+
+  <!-- metrics and the judge -->
+  <rect x="24" y="448" width="912" height="150" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="478" font-size="15">the metrics, and the one thing to be careful about</text>
+
+  <text class="t sub" x="44" y="510">· task success rate</text>
+  <text class="t sub" x="44" y="534">· tool-call accuracy</text>
+  <text class="t sub" x="44" y="558">· policy compliance</text>
+  <text class="t sub" x="44" y="582">· cost per success</text>
+
+  <text class="t h" x="520" y="510" font-size="13">LLM-as-a-judge is useful, and noisy</text>
+  <text class="t sub" x="520" y="534">· good for rubrics and step-level checks</text>
+  <text class="t sub" x="520" y="558">· pairwise verdicts flip — aggregate many runs</text>
+  <text class="t sub" x="520" y="582">· calibrate against human labels; prefer objective checks</text>
+</svg>

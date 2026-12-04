@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" role="img" aria-label="Observability for agents. The left panel shows one run as one trace, with spans nesting the way the agent actually worked: an orchestrator, a research agent that called a search tool, an analysis agent that made an LLM call, and a validation agent, with the identifiers that tie the spans together. The right panel lists five metric families — quality, reliability, performance, cost and security — and highlights cost per successful task as the metric that actually matters. The bottom panel notes that the OpenTelemetry GenAI conventions reached version 0.1.0 on 21 November 2026 and that every one of its 98 attributes is still marked Development.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="590" fill="#0d1117"/>
+
+  <!-- the trace -->
+  <rect x="24" y="18" width="436" height="440" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">one run, one trace</text>
+  <text class="t sub" x="44" y="68">the spans nest the way the agent actually worked</text>
+
+  <text class="t mono am" x="44" y="102">trace: request-123</text>
+  <text class="t mono" x="64" y="132">├─ orchestrator</text>
+  <text class="t mono" x="84" y="158">├─ research agent</text>
+  <text class="t mono" x="104" y="184">│  └─ search tool</text>
+  <text class="t mono" x="84" y="210">├─ analysis agent</text>
+  <text class="t mono" x="104" y="236">│  └─ llm call</text>
+  <text class="t mono" x="84" y="262">└─ validation agent</text>
+
+  <text class="t sub" x="44" y="300">each span carries latency, status, the model or</text>
+  <text class="t sub" x="44" y="320">tool it used, and the tokens it cost</text>
+
+  <text class="t h" x="44" y="356" font-size="13">the identifiers</text>
+  <text class="t mono" x="44" y="382">gen_ai.conversation.id</text>
+  <text class="t mono" x="44" y="404">gen_ai.agent.id</text>
+  <text class="t mono" x="44" y="426">gen_ai.tool.call.id</text>
+  <text class="t mono" x="44" y="448">mcp.session.id</text>
+
+  <!-- the metrics -->
+  <rect x="500" y="18" width="436" height="440" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="520" y="48" font-size="15">what to measure</text>
+  <text class="t sub" x="520" y="68">five families, and only one of them is a quality metric</text>
+
+  <text class="t h" x="520" y="100" font-size="13">quality</text>
+  <text class="t sub" x="520" y="122">task success · tool accuracy · grounding</text>
+
+  <text class="t h" x="520" y="148" font-size="13">reliability</text>
+  <text class="t sub" x="520" y="170">failure rate · timeouts · retries · loop-limit stops</text>
+
+  <text class="t h" x="520" y="196" font-size="13">performance</text>
+  <text class="t sub" x="520" y="218">end to end · time to first token · tool latency</text>
+
+  <text class="t h" x="520" y="244" font-size="13">cost</text>
+  <text class="t sub" x="520" y="266">tokens · spend per request · spend per success</text>
+
+  <text class="t h" x="520" y="292" font-size="13">security</text>
+  <text class="t sub" x="520" y="314">denied calls · injection hits · data leaks</text>
+
+  <rect x="520" y="336" width="396" height="52" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t h" x="540" y="360" font-size="13">cost per successful task</text>
+  <text class="t sub" x="540" y="378">a cheap request that keeps failing is not cheap</text>
+
+  <text class="t sub" x="520" y="412">the target is quality per unit of cost —</text>
+  <text class="t sub" x="520" y="432">never tokens per request</text>
+
+  <!-- the conventions -->
+  <rect x="24" y="478" width="912" height="90" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="508" font-size="15">the conventions are young</text>
+  <text class="t sub" x="44" y="530">the OpenTelemetry GenAI conventions reached v0.1.0 on 21 November 2026, in their own repository</text>
+  <text class="t sub" x="44" y="550">every one of their 98 attributes is still marked Development — build against them, not on them</text>
+</svg>

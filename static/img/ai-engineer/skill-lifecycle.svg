@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-label="How an Agent Skill is loaded. The left column shows the three tiers of progressive disclosure: the catalog, which holds only the name and description at about a hundred tokens per skill and is always in context; the instructions, the entire SKILL.md body, loaded only when the skill is chosen, recommended to stay under five thousand tokens; and the resources, the scripts, references and assets, read only when they are referenced. The right column shows the folder on disk and the YAML frontmatter of a SKILL.md file.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="500" fill="#0d1117"/>
+
+  <rect x="24" y="18" width="912" height="464" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">progressive disclosure</text>
+  <text class="t sub" x="44" y="68">a skill costs tokens in three stages, and only two of them are optional</text>
+
+  <!-- tier 1 -->
+  <rect x="44" y="92" width="516" height="84" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="64" y="120" font-size="13">1 · the catalog</text>
+  <text class="t sub" x="64" y="144">name and description only — always in context</text>
+  <text class="t am" x="540" y="120" text-anchor="end">~100 tokens / skill</text>
+
+  <!-- tier 2 -->
+  <rect x="44" y="190" width="516" height="84" rx="10" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t h" x="64" y="218" font-size="13">2 · the instructions</text>
+  <text class="t sub" x="64" y="242">the whole SKILL.md body — loaded on activation</text>
+  <text class="t am" x="540" y="218" text-anchor="end">under 5,000 tokens</text>
+
+  <!-- tier 3 -->
+  <rect x="44" y="288" width="516" height="84" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="64" y="316" font-size="13">3 · the resources</text>
+  <text class="t sub" x="64" y="340">scripts, references, assets — read only if needed</text>
+  <text class="t am" x="540" y="316" text-anchor="end">as much as it needs</text>
+
+  <text class="t sub" x="44" y="404">discovery and loading are different problems: find the skill</text>
+  <text class="t sub" x="44" y="424">in the catalog, then pay for its body only once it is chosen</text>
+  <text class="t sub" x="44" y="452">a skill is instructions — the model still decides what to do with them</text>
+
+  <!-- the folder -->
+  <text class="t h" x="600" y="100" font-size="13">a skill is a folder</text>
+  <text class="t mono" x="600" y="130">skills/</text>
+  <text class="t mono" x="600" y="150">  kubernetes-troubleshooting/</text>
+  <text class="t am" x="600" y="170">    SKILL.md</text>
+  <text class="t mono" x="600" y="190">    scripts/</text>
+  <text class="t mono" x="600" y="210">      collect_logs.py</text>
+  <text class="t mono" x="600" y="230">    references/</text>
+  <text class="t mono" x="600" y="250">      troubleshooting.md</text>
+
+  <text class="t h" x="600" y="296" font-size="13">and SKILL.md opens with frontmatter</text>
+  <text class="t mono" x="600" y="324">---</text>
+  <text class="t mono" x="600" y="344">name: kubernetes-troubleshooting</text>
+  <text class="t mono" x="600" y="364">description: Investigate Kubernetes</text>
+  <text class="t mono" x="600" y="384">  workload failures.</text>
+  <text class="t mono" x="600" y="404">---</text>
+
+  <text class="t sub" x="600" y="436">name must match the folder; description is capped</text>
+  <text class="t sub" x="600" y="456">at 1,024 characters — and it is what the agent reads</text>
+</svg>

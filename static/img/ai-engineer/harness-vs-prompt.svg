@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-label="Where a guarantee should live. The left panel shows five guarantees left to a prompt: infinite loops handled by telling the model to stop, invalid tool arguments handled by asking the model to be careful, runaway cost handled by asking the model to be concise, unauthorized actions handled by asking the model not to act, and lost progress handled by asking the model to remember. The right panel shows the same five guarantees in a harness: a step limit, schema validation, a token budget, an authorization check, and a durable checkpoint.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="470" fill="#0d1117"/>
+
+  <rect x="24" y="18" width="436" height="396" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">in the prompt</text>
+  <text class="t sub" x="44" y="68">a request, and a hope</text>
+
+  <text class="t h" x="44" y="108" font-size="13">infinite loops</text>
+  <text class="t sub" x="44" y="130">tell the model to stop</text>
+
+  <text class="t h" x="44" y="164" font-size="13">invalid tool arguments</text>
+  <text class="t sub" x="44" y="186">ask the model to be careful</text>
+
+  <text class="t h" x="44" y="220" font-size="13">runaway cost</text>
+  <text class="t sub" x="44" y="242">ask the model to be concise</text>
+
+  <text class="t h" x="44" y="276" font-size="13">unauthorized actions</text>
+  <text class="t sub" x="44" y="298">ask the model not to act</text>
+
+  <text class="t h" x="44" y="332" font-size="13">lost progress</text>
+  <text class="t sub" x="44" y="354">ask the model to remember</text>
+
+  <rect x="500" y="18" width="436" height="396" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="520" y="48" font-size="15">in the harness</text>
+  <text class="t sub" x="520" y="68">the guarantee, written in code</text>
+
+  <text class="t h" x="520" y="108" font-size="13">infinite loops</text>
+  <text class="t am" x="520" y="130">enforce a step limit</text>
+
+  <text class="t h" x="520" y="164" font-size="13">invalid tool arguments</text>
+  <text class="t am" x="520" y="186">validate the schema</text>
+
+  <text class="t h" x="520" y="220" font-size="13">runaway cost</text>
+  <text class="t am" x="520" y="242">enforce a token budget</text>
+
+  <text class="t h" x="520" y="276" font-size="13">unauthorized actions</text>
+  <text class="t am" x="520" y="298">authorize the call</text>
+
+  <text class="t h" x="520" y="332" font-size="13">lost progress</text>
+  <text class="t am" x="520" y="354">checkpoint the state</text>
+
+  <text class="t h" x="44" y="444" font-size="14">a prompt is a request; a harness is a guarantee</text>
+</svg>

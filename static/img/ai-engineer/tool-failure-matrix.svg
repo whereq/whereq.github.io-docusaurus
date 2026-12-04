@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-label="Tool failures must be classified before anything is retried. On the left, a timed-out mutating call may still have succeeded, so the operation status is checked and the outcome split three ways: completed, so continue; failed, so retry only if it is safe; unknown, so reconcile before retrying. On the right, a table of failures mapped to behaviour: network timeout retries if safe, HTTP 429 backs off, HTTP 500 and 503 get a bounded retry, HTTP 401 refreshes or stops, HTTP 403 stops and reports, invalid arguments are corrected, a missing resource is verified rather than retried, a failed destructive call is reconciled, and context overflow compacts the context.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+    <marker id="b" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f5a623"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="500" fill="#0d1117"/>
+
+  <!-- a timeout is not a failure -->
+  <rect x="24" y="18" width="480" height="464" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">a timeout is not a failure</text>
+  <text class="t sub" x="44" y="68">the call may well have succeeded</text>
+
+  <rect x="64" y="92" width="360" height="38" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c mono" x="244" y="116">create_cloud_resource()</text>
+  <path d="M244 130 V152" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <rect x="64" y="154" width="360" height="38" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="244" y="178" font-size="13">the request times out</text>
+  <path d="M244 192 V214" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <rect x="64" y="216" width="360" height="38" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c" x="244" y="240" font-size="13">check the operation status</text>
+  <path d="M244 254 V272" stroke="#f5a623" stroke-width="1.5" fill="none"/>
+  <path d="M108 272 H380" stroke="#f5a623" stroke-width="1.5" fill="none"/>
+  <path d="M108 272 V290" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+  <path d="M244 272 V290" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+  <path d="M380 272 V290" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+
+  <rect x="40" y="292" width="136" height="52" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="108" y="314" font-size="13">completed</text>
+  <text class="t c sub" x="108" y="334">continue</text>
+
+  <rect x="192" y="292" width="136" height="52" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="260" y="314" font-size="13">failed</text>
+  <text class="t c sub" x="260" y="334">retry if safe</text>
+
+  <rect x="344" y="292" width="136" height="52" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c h" x="412" y="314" font-size="13">unknown</text>
+  <text class="t c sub" x="412" y="334">reconcile first</text>
+
+  <text class="t h" x="44" y="378" font-size="13">repeating a mutating call blindly creates duplicates</text>
+  <text class="t sub" x="44" y="402">· send an idempotency key when the API supports one</text>
+  <text class="t sub" x="44" y="422">· otherwise reconcile the state before retrying</text>
+  <text class="t sub" x="44" y="442">· give every mutating operation a unique id</text>
+
+  <!-- classify -->
+  <rect x="536" y="18" width="400" height="464" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="556" y="48" font-size="15">classify before you retry</text>
+  <text class="t sub" x="556" y="68">the failure decides the behaviour</text>
+
+  <text class="t mono" x="556" y="98">failure</text>
+  <text class="t sub" x="916" y="98" text-anchor="end">behaviour</text>
+
+  <text class="t mono" x="556" y="128">network timeout</text>
+  <text class="t sub" x="916" y="128" text-anchor="end">retry if safe</text>
+
+  <text class="t mono" x="556" y="158">HTTP 429</text>
+  <text class="t sub" x="916" y="158" text-anchor="end">back off, honour Retry-After</text>
+
+  <text class="t mono" x="556" y="188">HTTP 500 / 503</text>
+  <text class="t sub" x="916" y="188" text-anchor="end">bounded retry</text>
+
+  <text class="t mono" x="556" y="218">HTTP 401</text>
+  <text class="t sub" x="916" y="218" text-anchor="end">refresh the credential, or stop</text>
+
+  <text class="t mono" x="556" y="248">HTTP 403</text>
+  <text class="t sub" x="916" y="248" text-anchor="end">stop and report</text>
+
+  <text class="t mono" x="556" y="278">invalid arguments</text>
+  <text class="t sub" x="916" y="278" text-anchor="end">correct them, or ask</text>
+
+  <text class="t mono" x="556" y="308">resource not found</text>
+  <text class="t sub" x="916" y="308" text-anchor="end">verify the id, do not retry</text>
+
+  <text class="t mono" x="556" y="338">destructive call failed</text>
+  <text class="t sub" x="916" y="338" text-anchor="end">reconcile, then retry</text>
+
+  <text class="t mono" x="556" y="368">context overflow</text>
+  <text class="t sub" x="916" y="368" text-anchor="end">compact the context</text>
+
+  <text class="t sub" x="556" y="410">the model may suggest a recovery, but the</text>
+  <text class="t sub" x="556" y="430">application owns the retry budget, the idempotency</text>
+  <text class="t sub" x="556" y="450">rule and the authorization decision</text>
+</svg>

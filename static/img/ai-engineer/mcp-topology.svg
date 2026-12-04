@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="How MCP changes the integration topology. On the left, without MCP, two agents each need bespoke integrations to GitHub, a database and Kubernetes, six integrations for two agents and the count grows as N times M. On the right, with MCP, an AI application talks to an MCP client, which speaks the MCP protocol to three separate MCP servers for GitHub, the database and Kubernetes. The bottom panel shows what a server exposes: tools for actions the model may request, resources for context it may read, and prompts for reusable templates.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+    <marker id="b" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f5a623"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="620" fill="#0d1117"/>
+
+  <!-- without MCP -->
+  <rect x="24" y="18" width="436" height="310" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">without MCP</text>
+  <text class="t sub" x="44" y="68">every agent pairs with every system</text>
+
+  <rect x="44" y="88" width="104" height="34" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="96" y="111" font-size="13">agent A</text>
+  <rect x="44" y="136" width="104" height="34" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="96" y="159" font-size="13">agent B</text>
+
+  <rect x="300" y="82" width="140" height="28" rx="6" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="370" y="102" font-size="13">GitHub</text>
+  <rect x="300" y="124" width="140" height="28" rx="6" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="370" y="144" font-size="13">database</text>
+  <rect x="300" y="166" width="140" height="28" rx="6" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="370" y="186" font-size="13">Kubernetes</text>
+
+  <path d="M148 105 L300 96" stroke="#3d444d" stroke-width="1.2" fill="none"/>
+  <path d="M148 105 L300 138" stroke="#3d444d" stroke-width="1.2" fill="none"/>
+  <path d="M148 105 L300 180" stroke="#3d444d" stroke-width="1.2" fill="none"/>
+  <path d="M148 153 L300 96" stroke="#3d444d" stroke-width="1.2" fill="none"/>
+  <path d="M148 153 L300 138" stroke="#3d444d" stroke-width="1.2" fill="none"/>
+  <path d="M148 153 L300 180" stroke="#3d444d" stroke-width="1.2" fill="none"/>
+
+  <text class="t h" x="44" y="238" font-size="13">six bespoke integrations for two agents</text>
+  <text class="t sub" x="44" y="262">and the count grows as N times M</text>
+  <text class="t sub" x="44" y="286">every one of them is written, secured and versioned by hand</text>
+
+  <!-- with MCP -->
+  <rect x="500" y="18" width="436" height="310" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="520" y="48" font-size="15">with MCP</text>
+  <text class="t sub" x="520" y="68">one protocol, many servers</text>
+
+  <rect x="548" y="86" width="180" height="32" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="638" y="108" font-size="13">AI application</text>
+  <path d="M638 118 V130" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <rect x="548" y="132" width="180" height="32" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="638" y="154" font-size="13">MCP client</text>
+  <path d="M638 164 V176" stroke="#6e7681" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+
+  <rect x="548" y="178" width="180" height="32" rx="8" fill="#2a2112" stroke="#f5a623" stroke-width="1.4"/>
+  <text class="t c" x="638" y="200" font-size="13">MCP protocol</text>
+
+  <path d="M638 210 V224" stroke="#f5a623" stroke-width="1.5" fill="none"/>
+  <path d="M578 224 H858" stroke="#f5a623" stroke-width="1.5" fill="none"/>
+  <path d="M578 224 V240" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+  <path d="M718 224 V240" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+  <path d="M858 224 V240" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+
+  <rect x="518" y="242" width="120" height="40" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="578" y="267" font-size="12">GitHub MCP</text>
+  <rect x="658" y="242" width="120" height="40" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="718" y="267" font-size="12">DB MCP</text>
+  <rect x="798" y="242" width="120" height="40" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="858" y="267" font-size="12">K8s MCP</text>
+
+  <text class="t h" x="520" y="308" font-size="13">one integration, many servers</text>
+
+  <!-- what a server exposes -->
+  <rect x="24" y="348" width="912" height="250" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="378" font-size="15">what an MCP server exposes</text>
+  <text class="t sub" x="44" y="398">three kinds of capability, one contract</text>
+
+  <rect x="44" y="420" width="280" height="140" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="64" y="448" font-size="14">tools</text>
+  <text class="t sub" x="64" y="470">actions the model may request</text>
+  <text class="t mono" x="64" y="498">get_pod_logs</text>
+  <text class="t mono" x="64" y="520">create_issue</text>
+  <text class="t mono" x="64" y="542">query_database</text>
+
+  <rect x="340" y="420" width="280" height="140" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="360" y="448" font-size="14">resources</text>
+  <text class="t sub" x="360" y="470">context the model may read</text>
+  <text class="t mono" x="360" y="498">file:///project/README.md</text>
+  <text class="t mono" x="360" y="520">database://schema/orders</text>
+  <text class="t mono" x="360" y="542">config://app/settings</text>
+
+  <rect x="636" y="420" width="280" height="140" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t h" x="656" y="448" font-size="14">prompts</text>
+  <text class="t sub" x="656" y="470">reusable templates the client can render</text>
+  <text class="t mono" x="656" y="498">review_pull_request</text>
+  <text class="t mono" x="656" y="520">investigate_incident</text>
+  <text class="t mono" x="656" y="542">summarize_repository</text>
+
+  <text class="t sub" x="44" y="586">the model never talks to a server directly — the client mediates every call, and the server owns the authorization</text>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="The LLM gateway. Three applications call one gateway that holds the provider keys and owns routing and load balancing, fallbacks and circuit breakers, virtual keys with budgets and rate limits, spend tracking and audit logs, and guardrails on every call. The gateway then dispatches to three providers. Applications ask for logical aliases such as general-model and reasoning-model rather than naming a provider. A second panel warns that a fallback model is not the same model: tool-calling behaviour, structured output, context limits, tokenization, reasoning and safety behaviour all differ, so fallbacks must be tested.">
+  <defs>
+    <marker id="a" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#6e7681"/></marker>
+    <marker id="b" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#f5a623"/></marker>
+  </defs>
+  <style>
+    .t{font-family:'Segoe UI',system-ui,sans-serif;fill:#e6edf3;}
+    .c{text-anchor:middle;}
+    .h{font-weight:700;}
+    .sub{font-size:12px;fill:#9da7b3;}
+    .mono{font-family:'Consolas',monospace;font-size:12px;fill:#c3ccd7;}
+    .am{font-family:'Consolas',monospace;font-size:12px;fill:#f5a623;}
+  </style>
+  <rect x="0" y="0" width="960" height="540" fill="#0d1117"/>
+
+  <rect x="24" y="18" width="912" height="250" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="48" font-size="15">one gateway in front of every provider</text>
+  <text class="t sub" x="44" y="68">the application never holds a provider key</text>
+
+  <rect x="44" y="96" width="120" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="104" y="120" font-size="13">app A</text>
+  <rect x="44" y="146" width="120" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="104" y="170" font-size="13">app B</text>
+  <rect x="44" y="196" width="120" height="36" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text class="t c" x="104" y="220" font-size="13">app C</text>
+
+  <path d="M164 114 H200" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M164 164 H200" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M164 214 H200" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M200 114 V214" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M200 164 H238" stroke="#f5a623" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+
+  <rect x="240" y="96" width="240" height="156" rx="10" fill="#2a2112" stroke="#f5a623" stroke-width="1.5"/>
+  <text class="t c h" x="360" y="126" font-size="15">LLM gateway</text>
+  <text class="t sub" x="260" y="152">· routing and load balancing</text>
+  <text class="t sub" x="260" y="174">· fallbacks and circuit breakers</text>
+  <text class="t sub" x="260" y="196">· virtual keys, budgets, rate limits</text>
+  <text class="t sub" x="260" y="218">· spend tracking and audit logs</text>
+  <text class="t sub" x="260" y="240">· guardrails on every call</text>
+
+  <path d="M480 174 H505" stroke="#f5a623" stroke-width="1.5" fill="none"/>
+  <path d="M505 114 V214" stroke="#6e7681" stroke-width="1.3" fill="none"/>
+  <path d="M505 114 H528" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+  <path d="M505 164 H528" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+  <path d="M505 214 H528" stroke="#6e7681" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+
+  <rect x="530" y="96" width="150" height="36" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="605" y="120" font-size="13">provider A</text>
+  <rect x="530" y="146" width="150" height="36" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="605" y="170" font-size="13">provider B</text>
+  <rect x="530" y="196" width="150" height="36" rx="8" fill="#16202e" stroke="#6e7681" stroke-width="1.2"/>
+  <text class="t c" x="605" y="220" font-size="13">provider C</text>
+
+  <text class="t h" x="700" y="110" font-size="13">logical aliases</text>
+  <text class="t sub" x="700" y="134">the application asks for</text>
+  <text class="t mono" x="700" y="158">general-model</text>
+  <text class="t mono" x="700" y="178">reasoning-model</text>
+  <text class="t sub" x="700" y="206">and the gateway decides</text>
+  <text class="t sub" x="700" y="226">which provider serves them</text>
+
+  <rect x="24" y="288" width="912" height="232" rx="12" fill="#10151d" stroke="#263041" stroke-width="1.3"/>
+  <text class="t h" x="44" y="318" font-size="15">a fallback model is not the same model</text>
+  <text class="t sub" x="44" y="338">switching providers changes behaviour you never tested</text>
+
+  <text class="t sub" x="44" y="368">· tool-calling behaviour</text>
+  <text class="t sub" x="44" y="392">· structured output and schema adherence</text>
+  <text class="t sub" x="44" y="416">· context limits and tokenization</text>
+  <text class="t sub" x="44" y="440">· reasoning behaviour and effort</text>
+  <text class="t sub" x="44" y="464">· safety behaviour and refusals</text>
+  <text class="t sub" x="44" y="488">· latency and cost</text>
+
+  <text class="t h" x="520" y="368" font-size="13">the rules</text>
+  <text class="t sub" x="520" y="392">· never fall back into a provider that breaks the data policy</text>
+  <text class="t sub" x="520" y="416">· test the fallback's structured output, not just its prose</text>
+  <text class="t sub" x="520" y="440">· record every fallback, and why it happened</text>
+  <text class="t sub" x="520" y="464">· put a circuit breaker on an unhealthy endpoint</text>
+  <text class="t sub" x="520" y="488">· switch models only inside a checkpointed step</text>
+</svg>
