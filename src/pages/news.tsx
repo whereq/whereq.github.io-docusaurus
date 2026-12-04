@@ -1,7 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
-import { ANNOUNCEMENT_COUNT, AppCategory, Announcement, NEWS_SECTIONS } from '../data/news';
+import {
+  ANNOUNCEMENT_COUNT,
+  AppCategory,
+  Announcement,
+  GUIDE_ARTICLE_COUNT,
+  GUIDE_SECTIONS,
+  Guide,
+  NEWS_SECTIONS,
+} from '../data/news';
 import styles from './news.module.css';
 
 /**
@@ -47,8 +55,8 @@ function AppLogo({app, size}: {app: AppCategory; size: number}) {
   );
 }
 
-function AnnouncementTable({app}: {app: AppCategory}) {
-  if (app.announcements.length === 0) {
+function AnnouncementTable({announcements}: {announcements: Announcement[]}) {
+  if (announcements.length === 0) {
     return (
       <div className={styles.tableWrap}>
         <table className={styles.table}>
@@ -84,8 +92,8 @@ function AnnouncementTable({app}: {app: AppCategory}) {
           </tr>
         </thead>
         <tbody>
-          {app.announcements.map((announcement: Announcement) => (
-            <tr key={`${app.id}-${announcement.url}-${announcement.date}`}>
+          {announcements.map((announcement: Announcement) => (
+            <tr key={`${announcement.url}-${announcement.date}`}>
               <td className={styles.title}>
                 <ArticleLink url={announcement.url}>{announcement.title}</ArticleLink>
               </td>
@@ -140,14 +148,45 @@ function AppSection({app}: {app: AppCategory}) {
           <span className={styles.appTagline}>{app.tagline}</span>
         </span>
       </h3>
-      <AnnouncementTable app={app} />
+      <AnnouncementTable announcements={app.announcements} />
+    </section>
+  );
+}
+
+/**
+ * A technical guide.
+ *
+ * The same shape as an application section — a heading, a tagline and a
+ * table of articles — minus the logo and the Open app / Source buttons,
+ * because a guide has neither a hosted instance nor a repository.
+ */
+function GuideSection({guide}: {guide: Guide}) {
+  return (
+    <section className={styles.guide} aria-labelledby={guide.id}>
+      <h3 className={styles.guideHeading} id={guide.id}>
+        <span className={styles.guideNameRow}>
+          <span className={styles.guideName}>
+            {guide.name}
+            <a
+              className={styles.anchor}
+              href={`#${guide.id}`}
+              aria-label={`Permalink to ${guide.name}`}>
+              #
+            </a>
+          </span>
+        </span>
+        <span className={styles.guideTagline}>{guide.tagline}</span>
+      </h3>
+      <AnnouncementTable announcements={guide.announcements} />
     </section>
   );
 }
 
 export default function News(): React.JSX.Element {
   const appIds = NEWS_SECTIONS.flatMap((section) => section.apps.map((app) => app.id));
-  const [activeId, setActiveId] = useState(appIds[0] ?? '');
+  const guideIds = GUIDE_SECTIONS.flatMap((section) => section.guides.map((guide) => guide.id));
+  const observedIds = [...appIds, ...guideIds];
+  const [activeId, setActiveId] = useState(observedIds[0] ?? '');
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
@@ -162,7 +201,7 @@ export default function News(): React.JSX.Element {
       {rootMargin: '-15% 0px -75% 0px'},
     );
 
-    appIds.forEach((id) => {
+    observedIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         observerRef.current?.observe(el);
@@ -170,14 +209,14 @@ export default function News(): React.JSX.Element {
     });
 
     return () => observerRef.current?.disconnect();
-  }, [appIds.join(',')]);
+  }, [observedIds.join(',')]);
 
   const appCount = NEWS_SECTIONS.reduce((sum, section) => sum + section.apps.length, 0);
 
   return (
     <Layout
       title="News"
-      description="Announcements across the WhereQ Universe — every application, newest first.">
+      description="Announcements across the WhereQ Universe — every application and technical guide, newest first.">
       <main className={styles.layout}>
         <div className={styles.content}>
           {/* ── Hero ─────────────────────────────────────────── */}
@@ -205,6 +244,10 @@ export default function News(): React.JSX.Element {
                 <dt>Announcements</dt>
                 <dd>{ANNOUNCEMENT_COUNT}</dd>
               </div>
+              <div className={styles.stat}>
+                <dt>Guides</dt>
+                <dd>{GUIDE_ARTICLE_COUNT}</dd>
+              </div>
             </dl>
           </header>
 
@@ -221,17 +264,32 @@ export default function News(): React.JSX.Element {
             </section>
           ))}
 
+          {/* ── Guide sections ─────────────────────────────────── */}
+          {GUIDE_SECTIONS.map((section) => (
+            <section className={styles.section} key={section.id} aria-labelledby={section.id}>
+              <h2 className={styles.sectionTitle} id={section.id}>
+                {section.title}
+              </h2>
+              <p className={styles.sectionBlurb}>{section.blurb}</p>
+              {section.guides.map((guide) => (
+                <GuideSection key={guide.id} guide={guide} />
+              ))}
+            </section>
+          ))}
+
           <footer className={styles.pageFooter}>
             Announcements are written here, in the WhereQ docs hub. Each one
             describes what an application shipped — the release tags and the
-            commit history stay in the application&rsquo;s own repository.
+            commit history stay in the application&rsquo;s own repository. The
+            technical guides above are not release notes: they are long-form
+            references, published the same way.
           </footer>
         </div>
 
         {/* ── TOC sidebar ────────────────────────────────────── */}
         <aside className={styles.tocAside}>
           <nav className={styles.toc}>
-            <p className={styles.tocTitle}>Applications</p>
+            <p className={styles.tocTitle}>On this page</p>
             {NEWS_SECTIONS.map((section) => (
               <div className={styles.tocGroup} key={section.id}>
                 <p className={styles.tocGroupTitle}>{section.title}</p>
@@ -247,6 +305,27 @@ export default function News(): React.JSX.Element {
                         <span className={styles.tocLabel}>{app.name}</span>
                         {app.announcements.length > 0 && (
                           <span className={styles.tocCount}>{app.announcements.length}</span>
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {GUIDE_SECTIONS.map((section) => (
+              <div className={styles.tocGroup} key={section.id}>
+                <p className={styles.tocGroupTitle}>{section.title}</p>
+                <ul className={styles.tocList}>
+                  {section.guides.map((guide) => (
+                    <li key={guide.id}>
+                      <a
+                        href={`#${guide.id}`}
+                        className={`${styles.tocLink} ${
+                          activeId === guide.id ? styles.tocLinkActive : ''
+                        }`}>
+                        <span className={styles.tocLabel}>{guide.name}</span>
+                        {guide.announcements.length > 0 && (
+                          <span className={styles.tocCount}>{guide.announcements.length}</span>
                         )}
                       </a>
                     </li>

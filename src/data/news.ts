@@ -65,6 +65,26 @@ export type AppCategory = {
 };
 
 /**
+ * A site-wide technical guide.
+ *
+ * A guide is not an application release. It is a long-form reference
+ * written in this hub — the engineering behind the universe, and the
+ * tooling around it. It has no hosted instance and no repository, so it
+ * carries no logo and no Source button; the News page renders it in its
+ * own section, below the applications.
+ */
+export type Guide = {
+  /** Anchor id — also the search index key. */
+  id: string;
+  /** The guide's title. */
+  name: string;
+  /** One line describing what the guide covers. */
+  tagline: string;
+  /** The guide's articles, newest first. */
+  announcements: Announcement[];
+};
+
+/**
  * The open source applications.
  *
  * Every one of these has a public repository, so it gets a Source button.
@@ -439,5 +459,57 @@ export const ALL_APPS: AppCategory[] = NEWS_SECTIONS.flatMap((section) => sectio
 /** The total number of announcements across the universe. */
 export const ANNOUNCEMENT_COUNT = ALL_APPS.reduce(
   (total, app) => total + app.announcements.length,
+  0,
+);
+
+/** A titled group of technical guides. */
+export type GuideSection = {
+  id: string;
+  title: string;
+  blurb: string;
+  guides: Guide[];
+};
+
+/**
+ * The technical guides.
+ *
+ * A separate collection from the applications, because a guide describes
+ * no release of anything — it is a reference worth reading once and
+ * keeping. The articles carry the post's own title and date.
+ */
+export const GUIDE_SECTIONS: GuideSection[] = [
+  {
+    id: 'guides',
+    title: 'Technical Guides',
+    blurb:
+      'Long-form references written in this hub — the engineering behind the universe, and the tooling around it. Not release notes: these are the things worth reading once and keeping.',
+    guides: [
+      {
+        id: 'ai-engineer-2026',
+        name: 'The AI Engineer in 2026',
+        tagline:
+          'A comprehensive field guide to building and operating production AI agents: the loop and its budgets, MCP, Agent Skills, context engineering, memory, the gateway, security, observability and evaluation.',
+        announcements: [
+          {
+            title:
+              'The AI Engineer in 2026 — A Comprehensive Field Guide to Building and Operating Production AI Agents',
+            url: '/blog/AI-Engineer-Field-Guide-2026',
+            date: '2026-12-03',
+          },
+          {
+            title: '2026 年 AI 工程师实战 —— 构建与运营生产级 AI Agent 的完整指南',
+            url: '/blog/AI-Engineer-Field-Guide-2026-CN',
+            date: '2026-12-03',
+          },
+        ],
+      },
+    ],
+  },
+];
+
+/** The total number of guide articles on the page. */
+export const GUIDE_ARTICLE_COUNT = GUIDE_SECTIONS.reduce(
+  (total, section) =>
+    total + section.guides.reduce((sum, guide) => sum + guide.announcements.length, 0),
   0,
 );
