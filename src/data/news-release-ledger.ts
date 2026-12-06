@@ -1017,6 +1017,20 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'whereq-ca': [
       {
+        version: 'v1.15.1',
+        date: '2026-12-05',
+        title:
+          'The @whereq/react demo gains a CopyField child page, so the seventh primitive runs beside the other six.',
+        url: doc('whereq.ca', 'docs/releases/v1.15.1-add-demo-playground-2026-12-05.md'),
+      },
+      {
+        version: 'v1.14.1',
+        date: '2026-12-05',
+        title:
+          'The Lab gains a Luca React page: a live playground for the game engine published as @luca-game/engine.',
+        url: doc('whereq.ca', 'docs/releases/v1.14.1-add-luca-demo-2026-12-05.md'),
+      },
+      {
         version: 'v1.13.1',
         date: '2026-11-22',
         title:

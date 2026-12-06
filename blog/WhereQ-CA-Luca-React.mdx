@@ -1,0 +1,234 @@
+---
+title: "whereq.ca: two new npm releases — the Luca game engine, and CopyField"
+slug: WhereQ-CA-Luca-React
+date: 2026-12-05
+tags: [whereq, whereq-ca, whereq-lab, npm, luca, game-engine, react, component-library, open-source]
+authors: whereq
+---
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <img
+    src="/img/apps/whereq-ca-logo.png"
+    alt="whereq.ca — the WhereQ Lab"
+    width="220"
+  />
+</figure>
+
+## The copy button and the game engine, on npm
+
+A copy button is not a technology. The one in a WhereQ dApp was a rectangle, a `navigator.clipboard` call and a tick that blinks for a second and a half — written once, for one screen, and never looked at again.
+
+The engine behind CatoBigato's games was in much the same position. It worked, it was load-bearing, and it had exactly one customer.
+
+This week both of them left. **`@whereq/react` is at 0.11.0**, and its seventh primitive is **CopyField** — the address bar's copy button, pulled out of the WhereQ family's dApps and made generic. And the game engine is on npm as **`@luca-game/engine`**, with its catalogue as **`@luca-game/platform`**, both at **0.1.1**.
+
+<!-- truncate -->
+
+Neither of them needs a README to be believed. Open `/luca` and the published packages run in front of you — the engine, the games, the completion API, the storage layer, the whole catalogue, each one on its own child page. Open `/react` and the seventh primitive runs beside the six it joins.
+
+And the engine is not a demo of itself. It is already load-bearing in production, on a study companion with tens of thousands of solved problems a day.
+
+## 📦 @luca-game/engine — a state machine that knows nothing about games
+
+The engine is deliberately ignorant. Its own description says it: *framework-coupled to React but UI-agnostic* — it does not know what games exist, it just runs them.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-overview.jpg"
+    alt="The Luca React playground — an API rail on the left, a live 2048 game in the middle, and a documentation column on the right"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>The playground as it lands: the API rail, the running game, and the
+  documentation column that installs the package.</sub>
+</p>
+
+The page on the right carries the install line and the version, and the package list is tagged per API — `engine`, `platform`, or `engine/action` — so you always know which package a given API comes from.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-install.jpg"
+    alt="The documentation column scrolled to the install command, the version tags for @luca-game/engine and @luca-game/platform, and the npm links"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>yarn add @luca-game/engine @luca-game/platform — with the version tags
+  and the npm links beside them.</sub>
+</p>
+
+```bash
+yarn add @luca-game/engine @luca-game/platform react-i18next i18next
+```
+
+And here is the package page itself, which is the part a README cannot do for you: the published version, the install command, the repository, the licence, the weekly downloads, and the readme.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-npm-luca-engine.jpg"
+    alt="The npm package page for @luca-game/engine, showing version 0.1.1, the install command, the repository link and the readme"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>npmjs.com/package/@luca-game/engine — version 0.1.1, published, with
+  its repository and its readme.</sub>
+</p>
+
+## 🕹️ GameEngine — the shell the game only draws inside
+
+A turn-based game in this engine implements a contract: an `initialState`, a pure `applyAction`, `isWin`, `isLoss`, its controls, its help text and its own rendering. The engine wraps it in a shell — the score row, the keyboard and touch input, the help overlay, the win and loss banners.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-sudoku.jpg"
+    alt="Sudoku running inside the engine's own shell, with the score row and the game board"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>Sudoku inside GameEngine. The shell is the engine's; the board is
+  the game's.</sub>
+</p>
+
+The part worth knowing is where the line falls: **the game only draws its board**. Everything around it — the score, the moves counter, the help, the banners — comes from the package.
+
+Eight games ship with the platform package, each imported from its own subpath so a host can embed one game without the gallery: **2048, Lights Out, Sudoku, Towers of Hanoi, Sliding Blocks, Mastermind, Nim and Floodfill**.
+
+## ⚡ GameHost — the same idea, for real-time action
+
+Not every game waits for a move. The second engine runs a fixed-timestep loop at 120 steps a second, turns pointer movement into gestures, and draws every frame — on a 2D canvas, or through `react-three-fiber` for 3D. A game there is a plain object: `init`, `step`, `mapGesture`, `apply`, `outcome`, `draw`.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-host.jpg"
+    alt="Toss running on GameHost — a canvas game in the action engine, with its code sample underneath"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>Toss on GameHost. The gesture engine filters the pointer before the
+  throw system reads it.</sub>
+</p>
+
+## ✅ check() and resolve() — a win a server can verify
+
+A hosted game has a problem a local one does not: the player claims a win, and the server has to decide whether to believe them. `CompletionProvider` wires the engine's `onComplete` to a client; the client's `check()` validates the win — in production by replaying the moves, on the page by trusting the browser — and `resolve()` suggests the next move.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-registry.jpg"
+    alt="The Registry child page — the whole game collection as a data table with status and difficulty columns"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>The Registry: the collection as data, so a host can build its own
+  gallery from it.</sub>
+</p>
+
+Behind that sit the quieter pieces: **GameStorage** (a three-method interface with a localStorage adapter and an in-memory one for tests), **GameState** (the status machine — idle, playing, paused, won, lost, loading — with its guards), and **Registry** (`GAMES`, `PLAYABLE_GAMES`, `getGame`, `getGameFuzzy` — thirty-one games as data).
+
+## 🐱 And where it already runs: CatoBigato
+
+This is the part that settles it. The engine was not written for a demo page; it is the engine behind the games on **CatoBigato**, an AI study companion where a student can snap a problem, ask in plain English and get a real teacher's answer.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-catobigato.jpg"
+    alt="The CatoBigato home page — an AI study companion with a cat mascot, a tutor and a set of tools"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>CatoBigato — the study companion. Its games run on the published
+  engine.</sub>
+</p>
+
+Its Luca gallery holds **thirty-one games, every one of them playable in the browser** — Sudoku, Chess, Calcrostic, Bomb Defuser, Floodfill, Fruit Salad, and two dozen more, with the difficulty and the status of each one.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-catobigato-luca.jpg"
+    alt="The Luca Games gallery on CatoBigato — 31 total, 31 playable, 0 coming soon, with the game cards listed below"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>catobigato.com/games/luca — 31 total, 31 playable, 0 coming soon.</sub>
+</p>
+
+A package that nothing depends on is a guess. This one has a study companion standing on it.
+
+## 📋 CopyField — the seventh primitive
+
+The other release is smaller, and it is the one most people will actually use.
+
+`CopyField` is a value with a copy button: a contract address, an API key, an install command. It was written for the address bars of the WhereQ family's dApps and pulled out to be generic. The label sits in a cell before the value or above the field; a value too long for its box is truncated with an ellipsis — or wraps, or scrolls — **instead of pushing a horizontal scrollbar onto the page**, and the copy still takes the whole value.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-react-copyfield.jpg"
+    alt="The CopyField demo — an inline label, a stacked install command truncated with an ellipsis, a wrapping variant and an editable field"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>CopyField: an address, a key, an install command. The long one is cut
+  with an ellipsis — and copied in full.</sub>
+</p>
+
+The small parts are the ones that get skipped, so they should be said: after a copy the button becomes a tick and a polite live region announces it; where the async Clipboard API is missing, the copy falls back to `document.execCommand` (exported as `copyText()`); theming runs through `--wq-copy-*` custom properties, exactly like SearchBox.
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-npm-whereq-react.jpg"
+    alt="The npm package page for @whereq/react, showing version 0.11.0, the install command, the repository link and the readme"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>npmjs.com/package/@whereq/react — version 0.11.0, the seventh
+  primitive included.</sub>
+</p>
+
+## 🔧 The honest technical note
+
+**`@luca-game/engine` 0.1.1** and **`@luca-game/platform` 0.1.1** — MIT-licensed, published by MaggieMaomao, in **[github.com/MaggieMaomao/luca](https://github.com/MaggieMaomao/luca)**. The engine peers on React 18 or 19, `react-dom`, `react-i18next`, `three` and `@react-three/fiber`; the platform peers on React, `react-dom`, `react-i18next` and `react-router-dom`, and depends on the engine.
+
+**`@whereq/react` 0.11.0** — MIT-licensed, © WhereQ, in **[github.com/whereq/whereq-react](https://github.com/whereq/whereq-react)**. React ≥ 18 is a peer dependency and the package ships no runtime dependencies of its own. It has its own docs, its own Storybook, and a zero-build demo you can open as a single HTML file.
+
+Both packages are early — 0.1.1 and 0.11.0 are pre-1.0, and the APIs will move. This post is the story; the repositories are the documentation.
+
+## Credits
+
+This one rests on a few other people's work, and it should say so.
+
+**[@whereq/react](https://github.com/whereq/whereq-react)** is MIT-licensed and © WhereQ. Its `Scrollbar` was extracted from [whereq.cc](https://whereq.cc), the privacy-first photo gallery, where it was first written to style the browser's native scrollbar instead of replacing it. `CopyField` came out of the address bars of the WhereQ family's dApps. The `Toast`, `Tag`, `Avatar`, `SearchBox` and `CountryFlag` primitives were written for the WhereQ apps and then given away.
+
+**[@luca-game/engine](https://github.com/MaggieMaomao/luca)** and **[@luca-game/platform](https://github.com/MaggieMaomao/luca)** are MIT-licensed, by MaggieMaomao. The engine is a general React state machine for running any game; the platform is the collection, the gallery and the completion API.
+
+**[CatoBigato](https://catobigato.com)** is where the engine does its real work — an AI study companion, and the reason the collection is thirty-one games rather than eight.
+
+**[React](https://react.dev)** is a peer dependency of both packages and nothing more.
+
+---
+
+Open the playground and click through the nine APIs, then the seventh primitive:
+
+→ https://www.whereq.ca/luca
+→ https://www.whereq.ca/react
+→ https://www.npmjs.com/package/@luca-game/engine
+→ https://www.npmjs.com/package/@whereq/react
+→ https://catobigato.com/games/luca

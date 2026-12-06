@@ -407,6 +407,16 @@ export const PROPRIETARY_APPS: AppCategory[] = [
     accent: '#22d3ee',
     announcements: [
       {
+        title: 'whereq.ca: two new npm releases — the Luca game engine, and CopyField',
+        url: '/blog/WhereQ-CA-Luca-React',
+        date: '2026-12-05',
+      },
+      {
+        title: 'whereq.ca：两个新的 npm 发布 —— Luca 游戏引擎与 CopyField',
+        url: '/blog/WhereQ-CA-Luca-React-CN',
+        date: '2026-12-05',
+      },
+      {
         title: 'whereq.ca: the @whereq/react demo, live in your browser',
         url: '/blog/WhereQ-CA-React-Demo',
         date: '2026-11-22',

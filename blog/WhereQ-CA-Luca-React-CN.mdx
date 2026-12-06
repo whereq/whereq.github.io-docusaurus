@@ -1,0 +1,225 @@
+---
+title: "whereq.ca：两个新的 npm 发布 —— Luca 游戏引擎与 CopyField"
+slug: WhereQ-CA-Luca-React-CN
+date: 2026-12-05
+tags: [whereq, whereq-ca, whereq-lab, npm, luca, 游戏引擎, react, 组件库, 开源]
+authors: whereq
+---
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <img
+    src="/img/apps/whereq-ca-logo.png"
+    alt="whereq.ca —— WhereQ 实验室"
+    width="220"
+  />
+</figure>
+
+## 复制按钮和游戏引擎，都上了 npm
+
+复制按钮不算技术。WhereQ 那几个 dApp 地址栏里的复制按钮，就是一个方框、一次 `navigator.clipboard` 调用，再加一个闪一秒半的对勾 —— 写一次，只为一个页面，用完就不再看了。
+
+CatoBigato 那些游戏背后的引擎，处境也差不多：它能跑，是承重的，而且只有一个客户。
+
+这一周，两个都出来了。**`@whereq/react` 到 0.11.0**，第七个基础组件是 **CopyField** —— 地址栏那个复制按钮，被从 WhereQ 那几个 dApp 里抽出来，做成了通用的。而游戏引擎以 **`@luca-game/engine`** 的名字上了 npm，合集是 **`@luca-game/platform`**，两者都是 **0.1.1**。
+
+<!-- truncate -->
+
+两个都不需要靠 README 来让人相信。打开 `/luca`，已发布的包就在你眼前跑起来 —— 引擎、游戏、成就 API、存储层、整个合集，每个都占一个子页面。打开 `/react`，第七个基础组件就排在另外六个旁边。
+
+而这个引擎并不是在给自己做演示。它已经承重地跑在生产环境里 —— 一个每天解决几万道题的学习助手，正站在它上面。
+
+## 📦 @luca-game/engine —— 一个什么都不懂的游戏状态机
+
+这个引擎是故意无知的。它自己的描述就这么写：*framework-coupled to React but UI-agnostic* —— 它不知道有哪些游戏存在，它只负责跑。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-overview.jpg"
+    alt="Luca React 游乐场：左边是 API 导轨，中间是正在运行的 2048，右边是文档栏"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>游乐场刚打开时的样子：API 导轨、运行中的游戏，以及写着安装命令的文档栏。</sub>
+</p>
+
+右边那一栏写着安装命令和版本号，而每个 API 都标着它来自哪个包 —— `engine`、`platform`，还是 `engine/action` —— 所以你随时知道某个 API 归谁。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-install.jpg"
+    alt="文档栏滚到安装命令处，显示 @luca-game/engine 与 @luca-game/platform 的版本标签和 npm 链接"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>yarn add @luca-game/engine @luca-game/platform —— 旁边就是版本标签和 npm 链接。</sub>
+</p>
+
+```bash
+yarn add @luca-game/engine @luca-game/platform react-i18next i18next
+```
+
+而这才是 README 做不到的那部分：包页面本身 —— 已发布的版本、安装命令、仓库地址、许可证、每周下载量，还有那份 readme。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-npm-luca-engine.jpg"
+    alt="npm 上 @luca-game/engine 的包页面，显示 0.1.1 版本、安装命令、仓库链接和 readme"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>npmjs.com/package/@luca-game/engine —— 0.1.1，已发布，带仓库地址和 readme。</sub>
+</p>
+
+## 🕹️ GameEngine —— 游戏只负责画棋盘，外壳归引擎
+
+回合制游戏在这个引擎里要实现一份契约：`initialState`、纯粹的 `applyAction`、`isWin`、`isLoss`、操作说明、帮助文本，外加自己的渲染。引擎在外面套一层壳 —— 分数栏、键盘与触屏输入、帮助浮层、胜利与失败横幅。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-sudoku.jpg"
+    alt="数独运行在引擎自带的外壳里，上方是分数栏和棋盘"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>GameEngine 里的数独。壳是引擎的，棋盘是游戏的。</sub>
+</p>
+
+值得记住的是这条线画在哪儿：**棋盘是游戏自己画的**。围着它的一切 —— 分数、步数、帮助、横幅 —— 都来自这个包。
+
+platform 包里随附八款游戏，每一款都从自己的子路径单独引入，所以宿主只嵌一款也不必带上整个合集：**2048、点亮灯、数独、汉诺塔、滑块、彩色数字、尼姆与洪水填充**。
+
+## ⚡ GameHost —— 同一套想法，用在实时动作上
+
+不是所有游戏都在等玩家落子。第二套引擎跑一个每秒 120 步的固定步长循环，把指针移动变成手势，逐帧绘制 —— 2D canvas，或者 3D 走 `react-three-fiber`。那里的游戏就是一个普通对象：`init`、`step`、`mapGesture`、`apply`、`outcome`、`draw`。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-host.jpg"
+    alt="Toss 跑在 GameHost 上 —— 动作引擎里的一个 canvas 游戏，下方是它的示例代码"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>GameHost 上的 Toss。手势引擎先把指针过滤一遍，抛球系统才去读它。</sub>
+</p>
+
+## ✅ check() 和 resolve() —— 服务器能验的胜利
+
+托管游戏有个本地游戏没有的难题：玩家宣布自己赢了，服务器得决定信不信。`CompletionProvider` 把引擎的 `onComplete` 接到一个客户端上；客户端的 `check()` 负责验证这场胜利 —— 生产环境里是把棋谱重放一遍，在这一页上则是相信浏览器 —— 而 `resolve()` 负责给出下一步。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-luca-registry.jpg"
+    alt="Registry 子页面 —— 整个游戏合集以数据表呈现，带状态和难度两列"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>Registry：合集就是一份数据，宿主可以拿它自己搭一个画廊。</sub>
+</p>
+
+安静地待在后面的还有：**GameStorage**（只有三个方法的接口，配一个 localStorage 适配器和一个给测试用的内存适配器）、**GameState**（状态机 —— idle、playing、paused、won、lost、loading，以及守护它们的判断），还有 **Registry**（`GAMES`、`PLAYABLE_GAMES`、`getGame`、`getGameFuzzy` —— 三十一款游戏就是一份数据）。
+
+## 🐱 而它已经跑在哪里了：CatoBigato
+
+能了结这件事的部分就在这儿。这个引擎不是为一个演示页写的 —— 它是 **CatoBigato** 那些游戏背后的引擎。那是一个 AI 学习伙伴：学生拍下一道题，用普通话问，就得到一个真正老师的答案。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-catobigato.jpg"
+    alt="CatoBigato 首页 —— 一个带猫吉祥物的 AI 学习助手，有导师和一组工具"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>CatoBigato —— 那个学习助手。它的游戏跑在已发布的引擎上。</sub>
+</p>
+
+它的 Luca 合集收着**三十一款游戏，每一款都能直接在浏览器里玩** —— 数独、国际象棋、Calcrostic、拆弹、洪水填充、水果沙拉，还有二十多款，每一款都标着难度和状态。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-catobigato-luca.jpg"
+    alt="CatoBigato 上的 Luca 游戏合集 —— 共 31 款、可玩 31 款、未上线 0 款，下面列着游戏卡片"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>catobigato.com/games/luca —— 共 31 款，可玩 31 款，未上线 0 款。</sub>
+</p>
+
+一个谁都没依赖的包，只是猜测。而这个包上面站着一个学习助手。
+
+## 📋 CopyField —— 第七个基础组件
+
+另一个发布更小，也更可能是你真正会用到的那一个。
+
+`CopyField` 是一个带复制按钮的值：合约地址、API 密钥、一条安装命令。它原本写在 WhereQ 那几个 dApp 的地址栏里，被抽出来做成了通用的。标签可以在值前面占一格，也可以放在字段上方；太长的值会被省略号截断 —— 或者换行，或者滚动 —— **而不是在页面上撑出一条横向滚动条**，而复制出来的始终是完整的内容。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-react-copyfield.jpg"
+    alt="CopyField 演示 —— 内联标签、被省略号截断的堆叠安装命令、换行版本，以及一个可编辑的字段"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>CopyField：一个地址、一个密钥、一条安装命令。太长的那个被省略号截断 —— 复制出来的却是完整的。</sub>
+</p>
+
+小的那些零件最容易被略过，所以应该说清楚：复制之后按钮变成对勾，一块礼貌的 live region 会播报这次复制；异步 Clipboard API 不存在时，复制会退回 `document.execCommand`（导出为 `copyText()`）；主题走的是 `--wq-copy-*` 自定义属性，和 SearchBox 一模一样。
+
+<p align="center">
+  <img
+    src="/img/apps/whereq-ca-npm-whereq-react.jpg"
+    alt="npm 上 @whereq/react 的包页面，显示 0.11.0 版本、安装命令、仓库链接和 readme"
+    width="900"
+  />
+</p>
+
+<p align="center">
+  <sub>npmjs.com/package/@whereq/react —— 0.11.0，第七个基础组件已经在了。</sub>
+</p>
+
+## 🔧 老实说的技术细节
+
+**`@luca-game/engine` 0.1.1** 与 **`@luca-game/platform` 0.1.1** —— MIT 许可，作者 MaggieMaomao，仓库在 **[github.com/MaggieMaomao/luca](https://github.com/MaggieMaomao/luca)**。引擎的 peer 依赖是 React 18 或 19、`react-dom`、`react-i18next`、`three` 与 `@react-three/fiber`；platform 的 peer 依赖是 React、`react-dom`、`react-i18next` 与 `react-router-dom`，并依赖引擎本身。
+
+**`@whereq/react` 0.11.0** —— MIT 许可，© WhereQ，仓库在 **[github.com/whereq/whereq-react](https://github.com/whereq/whereq-react)**。React ≥ 18 是 peer 依赖，这个包自己不带任何运行时依赖。它有自己的文档、自己的 Storybook，还有一个零构建的单文件 demo，下载下来用浏览器打开就能跑。
+
+两个包都还早 —— 0.1.1 和 0.11.0 都在 1.0 之前，API 还会动。这篇文章是故事，仓库才是文档。
+
+## 致谢
+
+这东西站在别人的劳动成果上，得说清楚。
+
+**[@whereq/react](https://github.com/whereq/whereq-react)** 是 MIT 许可，© WhereQ。它的 `Scrollbar` 最初是从 [whereq.cc](https://whereq.cc) —— 那个注重隐私的照片画廊 —— 里抽出来的，在那里它第一次被写出来，是为了给浏览器原生滚动条上样式，而不是把滚动条换掉。`CopyField` 出自 WhereQ 那几个 dApp 的地址栏。`Toast`、`Tag`、`Avatar`、`SearchBox` 和 `CountryFlag` 是为 WhereQ 的应用写的，然后送了出去。
+
+**[@luca-game/engine](https://github.com/MaggieMaomao/luca)** 与 **[@luca-game/platform](https://github.com/MaggieMaomao/luca)** 是 MIT 许可，作者 MaggieMaomao。引擎是一个通用的 React 状态机，用来跑任何游戏；platform 是合集、画廊和成就 API。
+
+**[CatoBigato](https://catobigato.com)** 是引擎真正干活的地方 —— 一个 AI 学习伙伴，也是这个合集有三十一款游戏、而不只是八款的原因。
+
+**[React](https://react.dev)** 是这两个包的 peer 依赖，仅此而已。
+
+---
+
+打开游乐场，把九个 API 挨个点一遍，再看第七个基础组件：
+
+→ https://www.whereq.ca/luca
+→ https://www.whereq.ca/react
+→ https://www.npmjs.com/package/@luca-game/engine
+→ https://www.npmjs.com/package/@whereq/react
+→ https://catobigato.com/games/luca
