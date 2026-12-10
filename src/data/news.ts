@@ -316,6 +316,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#50e088',
     announcements: [
       {
+        title: 'A-DOS 1.0.1.1: one thumb was doing two jobs',
+        url: '/blog/A-DOS-1.0.1.1',
+        date: '2026-12-09',
+      },
+      {
+        title: 'A-DOS 1.0.1.1：一只拇指原本干两份活',
+        url: '/blog/A-DOS-1.0.1.1-CN',
+        date: '2026-12-09',
+      },
+      {
         title: 'A-DOS 1.0.1.0: the DOS machine that cannot phone home',
         url: '/blog/A-DOS-1.0.1.0',
         date: '2026-12-02',

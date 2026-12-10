@@ -1,0 +1,88 @@
+---
+title: "A-DOS 1.0.1.1：一只拇指原本干两份活"
+slug: A-DOS-1.0.1.1-CN
+date: 2026-12-09
+tags: [dosbox, android, emulator, retro, google-play, open-source, whereq]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="A-DOS"
+    sources={{
+      light: '/img/apps/a-dos-logo.png',
+      dark: '/img/apps/a-dos-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## 那款要两只拇指的游戏
+
+*Karateka* 是个不肯挑边的游戏。你用方向键移动——整场打斗就这一件事，你被人在沙滩上追，海岸线一路往后滚——然后出拳用的是 `a s d x`，因为眼前这位是空手道家，游戏允许你用走路的按键去打他。
+
+桌面上这不算问题。手机上就算。A-DOS 把方向键放在左手拇指下面，把动作键放在右手拇指下面——这是拿手机唯一合理的姿势——于是左手拇指得同时用 `s`、`d`、`x` 出拳，**还要**掌舵，而这款游戏对两件事都做砸了是要惩罚的。
+
+我在手机上打过这款游戏。赢法是：按着不动。
+
+所以键盘多了一个键。
+
+<!-- truncate -->
+
+## ⇄ 这个键
+
+点一下左手键区顶排的 **⇄**（就在 **RMB** 旁边），两块拇指区就换位：方向键挪到**右手**拇指下面，动作键挪到左手，而字母的左右分栏保持原样——一个会带着字母一起跑的半键盘，那只是换了个键盘而已。
+
+![横屏下的屏幕键盘：方向键在左手拇指下面，⇄ 键在左手键区顶排、紧挨着 RMB](/img/apps/a-dos-05-swap-key.png)
+
+换位开着的时候，这个键会一直亮着，打到一半也一眼看得出来；再点一下，全部归位。
+
+![换位之后的同一个键盘：方向键挪到了右手拇指下面，修饰键挪到了左手，⇄ 键亮着](/img/apps/a-dos-06-swap-on.png)
+
+## 记住了，按游戏记
+
+换位状态存在每个游戏自己的键下面——和 Game Mode 的改键放在同一个地方。于是要方向键在左边的那个游戏能要着，另一个游戏也不必每次切换都重新摆一次。
+
+## 没变的部分
+
+**模拟器内核还是 1.0.1.0 那一个，一个字节都没变。** 这是一次键盘改动，仅此而已：同一份 DOSBox，同一套 OPL 和 Sound Blaster 模拟，同一批 VGA 模式，底下还是那台 1994 年的米色主机。
+
+**存档格式也没变**，所以 1.0.1.0 写的档还能读；新版本用同一把签名密钥直接覆盖安装，不用卸载，存档不会丢。
+
+权限还是只有 **`VIBRATE`**。App 依旧不申请 `INTERNET`，所以它依旧哪儿都发不出去——它里面根本没有网络代码可发。
+
+## 说实话：技术细节
+
+| | |
+|---|---|
+| 版本 | **1.0.1.1**，`versionCode` **1000101** |
+| 内核 | DOSBox **r4305**——GPLv2，上游源码，em-dosbox 这个 fork 维护的版本 |
+| 声音 | **SDL2 2.30.0**，静态链接，zlib 许可 |
+| 应用层 | Kotlin / Android，一个权限 |
+| APK | 约 16.6 MB，三种 ABI（`arm64-v8a`、`armeabi-v7a`、`x86_64`） |
+| Android | 5.0 及以上（API 21），按 API 36 构建 |
+
+**这一版的完整源码是公开的**，GPLv2 第 3 条要求这样：[1.0.1.1 的源码归档，以及用来校验的哈希值](https://whereq.github.io/docs/legal/a-dos-source/)。每个版本各有一份归档，所以二进制和源码永远对得上——标签 `v1.0.1.1` 就是这一份构建做出来时的那棵树。
+
+原生调试符号会跟着上传到 Play，所以模拟器在用户手机上崩了的时候，报告回来的是真的调用栈，而不是一个地址。
+
+## 为什么上架，以及为什么收钱
+
+A-DOS 在 **Google Play** 上，173 个国家，**USD 4.99**——一份构建一个价，没有订阅，没有账号，没有解锁，没有任何应用内购买，没有广告，也没有网络权限可以卖你的注意力。程序仍然是 GPLv2，源码仍然公开，许可仍然是原来的许可。
+
+## 致谢
+
+A-DOS 站在四个别人的工作上，没有它们它不会存在。
+
+- **[DOSBox Team](https://www.dosbox.com/)**——模拟器内核 r4305，GPLv2。源码归档里每一份版权和许可头都原样保留。DOSBox 是 DOSBox 项目的商标；A-DOS 与他们没有隶属、赞助或背书关系。
+- **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**——A-DOS 实际引入的那个 DOSBox r4305 分支：Boris Gjenero 维护的 SDL2 版本，原样导入。上面那个模拟器内核就是从这份树编译出来的，所以它也得进致谢。
+- **[SDL2](https://www.libsdl.org/)**——声音层，zlib 许可。它的声明要随二进制走，源码不必公开。
+- **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)**——这个 App 长出来的那个公开移植版。A-DOS 就是同一份内核换了产品名，再加上上面那层应用，所以 A-DOS 公开自己的源码，而不是假装自己就是另一个项目。
+
+也谢谢那些在手机上打过 *Karateka* 然后来抱怨的人——谢谢。
+
+---
+
+**A-DOS 1.0.1.1** 已经在 [Google Play](https://play.google.com/store/apps/details?id=com.whereq.ados) 上架。源码在[这里](https://whereq.github.io/docs/legal/a-dos-source/)。
