@@ -1,0 +1,92 @@
+---
+title: "WhereQ-DOSBox 1.0.0.24：键盘能让两只拇指对调位置"
+slug: WhereQ-DOSBox-1.0.0.24-CN
+date: 2026-12-10
+tags: [dosbox, android, emulator, release, retro, open-source, whereq, keyboard, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="WhereQ-DOSBox"
+    sources={{
+      light: '/img/apps/whereq-dosbox-logo.png',
+      dark: '/img/apps/whereq-dosbox-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## 那款想要两只拇指的游戏
+
+《决战富士山》是一款不肯选边的游戏。你用方向键移动——那就是全部的战斗了，你被追着跑过海滩，岸线一直往后卷——然后用 `a s d x` 出拳，因为站在你面前的是个空手道士，而这款游戏允许你用走路的键去打人。
+
+在桌面上这根本不算问题。在手机上就不是了。屏幕键盘把方向键放在左手拇指下面、功能键放在右手拇指下面，这是握手机唯一说得通的摆法——代价是左手拇指得同时用 `s`、`d`、`x` 出拳**和**走位，在一款你两样都做不好就会惩罚你的游戏里。
+
+我在手机上玩过这款游戏。赢法是站着不动。
+
+于是键盘又多了一个键。
+
+<!-- truncate -->
+
+## ⇄ 键
+
+点一下左侧键盘顶栏的 **⇄**——就在 **RMB** 旁边——两个拇指区就换了个位置：方向键挪到**右手**拇指下面，功能键挪到**左手**。而左半边的字母留在原处，因为一把会把字母搬来搬去的分体键盘，那只是另一把键盘而已。
+
+![横屏下的屏幕键盘：左侧键盘顶栏、RMB 旁边就是 ⇄ 键——方向键在左手拇指下面，功能键在右手下面](/img/apps/whereq-dosbox-keypad-swap.png)
+
+对调之后这个键会亮着，一眼就看得见；再点一下，全部还原。
+
+![点过一次 ⇄ 之后的同一个键盘：方向键到了右手拇指下面，功能键到了左边，⇄ 键亮着，字母还在原来的位置](/img/apps/whereq-dosbox-keypad-swap-on.png)
+
+## 它按游戏记住
+
+这个对调状态存在游戏自己的名字下面——和游戏模式里的按键映射放在一起。这个游戏保持对调，别的游戏保持原样：想要方向键在左边的游戏可以有，另一个游戏也不必每次切换都重新要求一次。
+
+这只是双键盘布局的功能，而且只在双键盘布局里出现。分栏布局两边都没有字母，竖屏的单条布局也没有左右可换——这两种情况下没什么可换，这个键就不出现。
+
+而且不会卡键。对调之后键盘会重建，而重建会把手指还按着的每个键、以及每个已经架起的修饰键都松开，所以打到一半对调，不会留下一个按住的键。
+
+## 被切掉一半的那张面板
+
+这次发布的另一半是更早、也更糟的一件事：**Save states** 面板把**最后一个档位切掉了一半**。
+
+对话框自定义视图区域的高度是有上限的，而一个不是滚动容器的视图，在那个上限处是被**裁掉**，而不是被滚动。面板列着五个档位，而在横握的手机上，它的下半截直接掉出了那块区域：第五个档位只有半行高，它的**存档**和**读取**按钮画成了两个空灰矩形，下面那条*从文件夹读取存档…*的链接干脆不见了——而且完全没法够到。
+
+面板的内容现在放进了一个 **ScrollView**，于是每个档位在任何屏幕上都在够得着的地方，底部那条链接滚动一下就回来了。它是同一个对话框、两个入口——启动器上的 **States** 按钮，和手柄上的 **SAVE** 键——所以这一处改动两边都盖住了。
+
+## 指南又拍了一遍
+
+指南里的画面是重新拍的，拍自**正式签名的 1.0.0.24 APK**——也就是大家真正下载的那一份，而不是本地构建。其中两张是新的：对调之前的键盘，和对调之后的同一个键盘。另有两张重拍，因为 ⇄ 键改变了左侧键盘的顶栏，而标点层和功能层要是照旧，就会继续展示一把已经不存在的键盘。
+
+同样的画面也在 PC Legends 站上，那里的走查现在写的是 1.0.0.24。
+
+## 拿到它
+
+发布在[发布页](https://github.com/whereq/whereq-dosbox/releases)上，标签是 **v1.0.0.24**。APK 由 CI 从那个标签构建，作为发布资源发布，旁边还有一个 `.sha256` 文件，所以你下载到的东西是可以核对的。
+
+👉 **[github.com/whereq/whereq-dosbox](https://github.com/whereq/whereq-dosbox)** ——源码，以及它全部的历史。
+
+它跑在 **arm64-v8a、armeabi-v7a 和 x86_64** 设备上，**Android 6.0 及更新版本**，完全离线，不要账号，不做追踪。项目是 GPL-2.0，DOSBox 内核连同它的 `AUTHORS`、`ChangeLog`、`COPYING` 和逐文件的头部注释一起嵌在里面。APK 用的签名密钥和之前每一次发布相同，所以它可以直接盖在 1.0.0.23 上装，不用先卸载。
+
+而且**存档格式没有变**——这两件事改的都是应用层，不是文件——所以早期版本写的每一个存档都照常能读。
+
+如果你是第一次看到这里，[公告](/blog/WhereQ-DOSBox-Announcement)说了这个项目是什么，[用户指南](/blog/WhereQ-DOSBox-User-Guide)带你走遍它的每一屏。[键盘变成的那台主机](/blog/WhereQ-DOSBox-1.0.0.9)说的是游戏模式取代的那些终端，[比应用活得更久的存档](/blog/WhereQ-DOSBox-1.0.0.12)说的是那些至今还能读的档位，[给拇指的手柄](/blog/WhereQ-DOSBox-1.0.0.15)说的是键盘的第二张脸，[你本来就有的那把键盘](/blog/WhereQ-DOSBox-1.0.0.18)说的是蓝牙那把，[手柄上的存档键](/blog/WhereQ-DOSBox-1.0.0.20)说的是换了图标的绿键，[终于放得下的顶栏](/blog/WhereQ-DOSBox-1.0.0.21)说的是不再切字的那一行，还有[一个字母，和 ESC 的真相](/blog/WhereQ-DOSBox-1.0.0.22)说的是不再拼词的那个按钮。至于整个项目，请读 [WhereQ-DOSBox](/blog/WhereQ-DOSBox)；至于一个键在机器里面做什么，[中断映射表](/blog/WhereQ-DOSBox-Interrupts)里有。
+
+再说一遍：**这篇post不是文档。** 文档是仓库：[用户指南](https://github.com/whereq/whereq-dosbox/blob/main/docs/USER-GUIDE.md)、[技术参考](https://github.com/whereq/whereq-dosbox/blob/main/docs/TECHNICAL-REFERENCE.md)，还有[发布说明](https://github.com/whereq/whereq-dosbox/blob/main/docs/releases/1.0.0.24.md)。请读那些，别只信我一面之词。
+
+## 谢谢 DOSBox
+
+没有 DOSBox 项目，这一切都做不成。
+
+**DOSBox** 是由 [DOSBox 团队](https://www.dosbox.com/crew.php)写下的——一群志愿者把 1994 年的一套操作系统变成了此后世界上每一台机器上都能跑的东西，包括那些还不存在的机器。他们让它活了三十年，然后免费送给任何想要的人。WhereQ-DOSBox 是他们工作之上的一层薄薄的壳，而这次发布又是那层壳之上的一层薄薄的壳。原创、手艺和慷慨，全都是他们的。
+
+这个移植建立在 **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)** 之上——[Boris Gjenero](https://github.com/dreamlayers) 做的 DOSBox r4305 的 Emscripten 构建，它起自 [Ismail Khatib](https://github.com/CeRiAl) 最初那次用 Emscripten 编译 DOSBox 的尝试，又踩在 [Alon Zakai](https://github.com/kripken/) 的 Emscripten 工作之上。[Sam Lantinga](https://github.com/libsdl-org/SDL) 写的 SDL2 库承担了窗口、音频和触摸输入——还有硬件键盘。
+
+**DOSBox 是 DOSBox 项目的商标**；这个移植与 DOSBox 团队无隶属关系，也未获其认可。
+
+---
+
+*两只拇指，一个把它们交出去的键。*

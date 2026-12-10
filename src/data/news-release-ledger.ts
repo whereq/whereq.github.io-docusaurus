@@ -374,6 +374,20 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'whereq-dosbox': [
       {
+        version: 'v1.0.0.24',
+        date: '2026-12-10',
+        title:
+          'The Save states sheet scrolls, so its last slot is reachable, and the keyboard can swap its two thumb pads, release 1.0.0.24',
+        url: tag('whereq-dosbox', 'v1.0.0.24'),
+      },
+      {
+        version: 'v1.0.0.23',
+        date: '2026-12-01',
+        title:
+          'The green SAVE button opens the save states, and it stays dimmed until a game is running, release 1.0.0.23',
+        url: tag('whereq-dosbox', 'v1.0.0.23'),
+      },
+      {
         version: 'v1.0.0.22',
         date: '2026-11-28',
         title:

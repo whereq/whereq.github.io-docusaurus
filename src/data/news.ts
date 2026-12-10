@@ -169,6 +169,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#14243d',
     announcements: [
       {
+        title: 'WhereQ-DOSBox 1.0.0.24: the keyboard can swap its thumbs',
+        url: '/blog/WhereQ-DOSBox-1.0.0.24',
+        date: '2026-12-10',
+      },
+      {
+        title: 'WhereQ-DOSBox 1.0.0.24：键盘能让两只拇指对调位置',
+        url: '/blog/WhereQ-DOSBox-1.0.0.24-CN',
+        date: '2026-12-10',
+      },
+      {
         title: 'WhereQ-DOSBox 1.0.0.22: one letter, and the truth about ESC',
         url: '/blog/WhereQ-DOSBox-1.0.0.22',
         date: '2026-11-28',
