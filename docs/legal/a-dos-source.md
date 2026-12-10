@@ -23,35 +23,61 @@ where both of them are answered:
 
 | | |
 |---|---|
-| Version | 1.0.1.0 (`versionCode` 1000100) |
-| Source | [`a-dos-1.0.1.0-source.tar.gz`](/downloads/a-dos-1.0.1.0-source.tar.gz) — the complete source of this build |
-| Source commit | `431e198` — the commit the archive is taken from |
+| Version | 1.0.1.1 (`versionCode` 1000101) |
+| Source | [`a-dos-1.0.1.1-source.tar.gz`](/downloads/a-dos-1.0.1.1-source.tar.gz) — the complete source of this build |
+| Source commit | `1a9aae0` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| SHA-256 | `ea89c8ed6cd834dacc6d6190a320d36fb7b0c369b71753a8f98fd3c379cffe02` |
+| SHA-256 | `d584411ab02dcdebd347c2dc4661adf77ee0b69b1f523eda88dce45add9f3a48` |
 
 Verify it before you build it:
 
 ```sh
-curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.0-source.tar.gz
-sha256sum a-dos-1.0.1.0-source.tar.gz
-# ea89c8ed6cd834dacc6d6190a320d36fb7b0c369b71753a8f98fd3c379cffe02
+curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.1-source.tar.gz
+sha256sum a-dos-1.0.1.1-source.tar.gz
+# d584411ab02dcdebd347c2dc4661adf77ee0b69b1f523eda88dce45add9f3a48
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `431e198` — the commit the archive is taken from, so the
+made from `1a9aae0` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
 baseline, the benchmark, the dev toolchain and the build scripts.
 
 The source of the previous releases is still published, as it has to be:
+[`a-dos-1.0.1.0-source.tar.gz`](/downloads/a-dos-1.0.1.0-source.tar.gz),
+SHA-256 `ea89c8ed6cd834dacc6d6190a320d36fb7b0c369b71753a8f98fd3c379cffe02`,
 [`a-dos-1.0.0.1-source.tar.gz`](/downloads/a-dos-1.0.0.1-source.tar.gz),
 SHA-256 `2018c65b5f6d0776578020020ea9a0024ce776dfacf5e1cb4a0f77f9847cd45a`,
 and [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz),
 SHA-256 `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80`.
 
 ### What this build changes
+
+**The ⇄ key swaps the two thumb pads.** The on-screen keyboard puts the arrow
+D-pad under the left thumb and the action keys under the right one. A few DOS
+games fight with that: *Karateka* (決戦富士山) moves with the arrows **and**
+punches with `a s d x`, so one thumb is asked to do both at once.
+
+Tap **⇄** on the top row of the left pad, next to **RMB**, and the two thumb
+blocks change pads: the arrows move under the right thumb and the left one is
+free for the letters. The key stays lit while the swap is on, and a second tap
+puts everything back. The split alphabet does **not** move — the left letters
+stay on the left, which is the whole point.
+
+**The app remembers it per game.** One game stays swapped and the others stay
+normal, because the swap is stored under the game's own key, the same way the
+Game Mode remaps are.
+
+**Nothing else changed.** The emulator core is the one of 1.0.1.0, byte for
+byte; the save-state format did not change, so the slots written by 1.0.1.0
+still load. The permission is still `VIBRATE` alone — the app still does not
+ask for `INTERNET`, so it still cannot send anything anywhere.
+
+Everything else is the app of **1.0.1.0**, described below.
+
+### What 1.0.1.0 changed
 
 **The version number and the version code agree.** They did not before. The
 version code is what Google Play enforces — it has to be higher than every
