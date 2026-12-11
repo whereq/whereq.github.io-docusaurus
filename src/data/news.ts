@@ -169,6 +169,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#14243d',
     announcements: [
       {
+        title: 'WhereQ-DOSBox 1.0.0.25: the gamepad can be taught the keys a game reads',
+        url: '/blog/WhereQ-DOSBox-1.0.0.25',
+        date: '2026-12-11',
+      },
+      {
+        title: 'WhereQ-DOSBox 1.0.0.25：手柄可以学会这个游戏在读的键',
+        url: '/blog/WhereQ-DOSBox-1.0.0.25-CN',
+        date: '2026-12-11',
+      },
+      {
         title: 'WhereQ-DOSBox 1.0.0.24: the keyboard can swap its thumbs',
         url: '/blog/WhereQ-DOSBox-1.0.0.24',
         date: '2026-12-10',

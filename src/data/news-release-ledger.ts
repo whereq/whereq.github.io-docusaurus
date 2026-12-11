@@ -374,6 +374,13 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'whereq-dosbox': [
       {
+        version: 'v1.0.0.25',
+        date: '2026-12-11',
+        title:
+          'The gamepad can be taught the keys a game actually reads, and a tablet keeps room for the pads, release 1.0.0.25',
+        url: tag('whereq-dosbox', 'v1.0.0.25'),
+      },
+      {
         version: 'v1.0.0.24',
         date: '2026-12-10',
         title:

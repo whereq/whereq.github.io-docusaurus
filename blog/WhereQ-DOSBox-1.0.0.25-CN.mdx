@@ -1,0 +1,111 @@
+---
+title: "WhereQ-DOSBox 1.0.0.25：手柄可以学会这个游戏在读的键"
+slug: WhereQ-DOSBox-1.0.0.25-CN
+date: 2026-12-11
+tags: [dosbox, android, emulator, release, retro, open-source, whereq, gamepad, keymapping]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="WhereQ-DOSBox"
+    sources={{
+      light: '/img/apps/whereq-dosbox-logo.png',
+      dark: '/img/apps/whereq-dosbox-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## 那款用字母走路的游戏
+
+偷金子——Lode Runner，也是这个站上出现得最多的那款游戏——是用 **I**、**J**、**K**、**L** 走路的。往上爬用其中一个，挖坑用另一个，这四个键就是这款游戏的全部操作。
+
+在真实键盘上这不算事：四个键，四根手指，不用想。可在手机上就是问题——手机屏幕本身并不知道你说的「那个键」是哪四个。
+
+游戏模式（Game Mode）里的方向键盘本来是能对付的，可它给的是个错的答案。那个八向方向键只能送 **方向键**、**数字小键盘** 或者 **WASD**——三种设置，而一款用字母走路的游戏，一种都不沾。更麻烦的是这个键没法商量：斜方向一次会送**两个**键，所以一个被教成会送 I J K L 的方向键，只要你想斜着走一步，就会同时打出两个字母。
+
+于是这个键学会了被教。
+
+<!-- truncate -->
+
+## 第四种设置：CUSTOM
+
+点左手键区底排那个方向键按钮，直到它写成 **CUSTOM**；再点方向键本身，就会弹出一张写着四个方向的表。把 **上**、**下**、**左**、**右** 分别绑到你这个游戏在读的键上就行。你没动的方向仍然是原来的箭头——所以刚切到 CUSTOM 时它跟 ARROWS 一样使，等你改了再说；斜方向还是按老规矩同时送两个邻居键，就像 ARROWS 和 WASD 那样。
+
+![游戏模式的方向键设成了 CUSTOM：上臂送 I，另外三个还是送各自的箭头，左下角的键写着 CUSTOM](/img/apps/whereq-dosbox-dpad-custom.png)
+
+把上臂设成 **I**，偷金子就会往上爬。
+
+## 想要哪个键，敲出来就行
+
+一个按键能被绑成的键，以前是一份写死的清单——动作键、功能键、字母、数字、方向键，还有几个符号。清单一长就有个尽头：清单上没有的键，按键就绑不了。
+
+现在清单里多了一项：**⌨ Press a key…**。点它，键盘就弹出来；敲一下你想要的键，它就绑上了——为的就是清单上没写的那些键。按了取消也不慌：原来的绑定原封不动，不会被重置，不会半生效，也不会把那个按键弄成死的。它什么都不会发生。
+
+## 键盘本身也能改键
+
+有些游戏要读的键，任何按键都不带。**File → Settings → Remap keyboard keys** 会把屏幕键盘切到改键模式：顶上写着 *Remap: tap a key, then pick what it sends*，普通键亮起来，修饰键暗下去。点你要改的那个键，选它该送什么，键面上就会写出来。
+
+![屏幕键盘的改键模式：左上角一条提示，普通键描着蓝边，修饰键暗着，右上角一个 Done 按钮](/img/apps/whereq-dosbox-keypad-remap.png)
+
+这份映射是**按游戏**记的，跟游戏模式里别的东西一样。一个游戏可以有自己的键，别的游戏照旧。
+
+## 现在找得到这些功能了
+
+功能本来就有，只是没人说。这次是：
+
+- 档案按钮的菜单项现在写的是 **Remap buttons & D-pad…**——以前是 *Remap buttons…*；
+- 改键模式的横幅写着 *Tap a button or the D-pad to remap*；
+- 方向键自己能被映射的时候，中间那圈套上金色圆环，写着 **TAP MAP**；
+- 游戏模式第一次打开时，会有一小段话告诉你改键在哪儿。
+
+![改键模式：顶部一条横幅，能改的按键描着金边，方向键戴着它的金环](/img/apps/whereq-dosbox-remap-banner.png)
+
+## 平板给手柄留出位置
+
+这一版的另一半是关于平板的。4:3 的 DOS 画面旁边有一条黑边，在平板上那条边太窄了——画面几乎占满整个宽度。于是键盘退回了它那个局促的分栏布局，游戏模式的手柄干脆不见了。
+
+现在，只有当自然黑边比 **150 dp** 的预留还窄时，画面才会被放进一个更窄的居中窗口里。手机没有任何变化：手机自己的黑边比这个预留宽，画面还是原来的算法摆法。触摸到鼠标的映射跟着画面的裁剪矩形走，所以两种情况下它都是对的。
+
+## 没变的部分
+
+**存档格式没有变。** 这些改动都在应用层，都在画面怎么摆这件事上，不在存档文件里——所以早期版本写的每一个存档都照常能读。
+
+模拟器内核没有动，APK 用的还是和之前每一次发布一样的签名密钥，所以可以直接装在 1.0.0.24 上面，不用先卸载；它要的权限也还是一直是那一个。
+
+## 指南里的画面，出自这一版
+
+指南里的画面是从 **正式签名的 1.0.0.25 APK** 上截的——就是大家真正下载的那个产物，不是本地构建。一共九张：七张是新的，另外两张重拍了一次，因为菜单项和横幅都变了。
+
+同样的画面也在 PC Legends 站上，那里的走查现在写的是 1.0.0.25。
+
+## 去拿
+
+这个版本在[发布页](https://github.com/whereq/whereq-dosbox/releases)上，标签是 **v1.0.0.25**。APK 作为发布附件由 CI 从那个标签构建，旁边还有一个 `.sha256` 文件，你下载下来可以核对。
+
+👉 **[github.com/whereq/whereq-dosbox](https://github.com/whereq/whereq-dosbox)**——源码，以及它的全部历史。
+
+它跑在 **arm64-v8a、armeabi-v7a 和 x86_64** 设备上，**Android 6.0 及以上**，全程离线，不要账号，不做追踪。项目是 GPL-2.0，DOSBox 内核是原样嵌进去的，`AUTHORS`、`ChangeLog`、`COPYING` 和每个文件自己的许可头都在。
+
+而且**存档格式没有变**——早期版本写的每一个存档都照常能读。
+
+如果你刚认识这个项目，[那篇公告](/blog/WhereQ-DOSBox-Announcement-CN)说的是它是什么，[那本用户指南](/blog/WhereQ-DOSBox-User-Guide-CN)走的是它的每一屏。[键盘变成的那台主机](/blog/WhereQ-DOSBox-1.0.0.9)说的是游戏模式顶掉的那套手柄，[比应用活得更久的存档](/blog/WhereQ-DOSBox-1.0.0.12)说的是那些还读得出来的档位，[属于拇指的游戏手柄](/blog/WhereQ-DOSBox-1.0.0.15)说的是键盘的第二张脸，[你本来就有的那把键盘](/blog/WhereQ-DOSBox-1.0.0.18)说的是蓝牙那把，[手柄上的存档键](/blog/WhereQ-DOSBox-1.0.0.20)说的是换了个图标的绿键，[终于放得下的顶栏](/blog/WhereQ-DOSBox-1.0.0.21)说的是不再切词的那一行，[一个字母，和 ESC 的真相](/blog/WhereQ-DOSBox-1.0.0.22-CN)说的是不再拼字的那个按钮，[能让两只拇指对调位置的键盘](/blog/WhereQ-DOSBox-1.0.0.24-CN)说的是把一根拇指交给另一根的那个键。想看整个项目，[WhereQ-DOSBox](/blog/WhereQ-DOSBox-CN)那篇在；想知道一个键在机器里做什么，[中断表](/blog/WhereQ-DOSBox-Interrupts-CN)里有。
+
+再说一次：**这篇帖子不是文档。** 文档是仓库本身：[用户指南](https://github.com/whereq/whereq-dosbox/blob/main/docs/USER-GUIDE.md)、[技术参考](https://github.com/whereq/whereq-dosbox/blob/main/docs/TECHNICAL-REFERENCE.md)，还有[这一版的发布说明](https://github.com/whereq/whereq-dosbox/blob/main/docs/releases/1.0.0.25.md)。与其相信我，不如去读它们。
+
+## 谢谢 DOSBox
+
+没有 DOSBox 项目，这一切都不可能。
+
+**DOSBox** 由 [DOSBox Team](https://www.dosbox.com/crew.php) 写成——一群志愿者把一套 1994 年的操作系统变成了世界上每一种机器（包括那些还没造出来的机器）都能跑的东西。他们让它活过了三十年，然后送给了任何想要的人。WhereQ-DOSBox 是在他们的工作之上薄薄的一层，而这一版又是在那一层之上薄薄的一层。原创、匠心和慷慨，全都是他们的。
+
+这个移植基于 **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**——[Boris Gjenero](https://github.com/dreamlayers) 用 Emscripten 做的 DOSBox r4305，它起于 [Ismail Khatib](https://github.com/CeRiAl) 第一次尝试用 Emscripten 编译 DOSBox，又踩在 [Alon Zakai](https://github.com/kripken/) 的 Emscripten 工作之上。[Sam Lantinga](https://github.com/libsdl-org/SDL) 的 SDL2 库带着窗口、音频和触摸输入——也带着硬件键盘。
+
+**DOSBox 是 DOSBox 项目的商标**；这个移植与 DOSBox 团队没有隶属、赞助或背书关系。
+
+---
+
+*一个终于知道游戏在读哪些键的方向键。*
