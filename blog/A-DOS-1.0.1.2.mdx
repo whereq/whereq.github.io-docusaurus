@@ -1,0 +1,166 @@
+---
+title: "A-DOS 1.0.1.2: the D-pad can be anything you want it to be"
+slug: A-DOS-1.0.1.2
+date: 2026-12-11
+tags: [dosbox, android, emulator, retro, google-play, open-source, whereq, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="A-DOS"
+    sources={{
+      light: '/img/apps/a-dos-logo.png',
+      dark: '/img/apps/a-dos-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## The game that steers on letters
+
+偷金子 — Lode Runner — moves on **I**, **J**, **K** and **L**. You climb with
+one of them, you dig with another, and those four keys are the whole control
+scheme of the game.
+
+On a keyboard that is nothing. On a phone it is a problem, because the
+phone's own screen does not know which four keys you mean, and the gamepad
+that overlays it had no way to say so.
+
+It had three settings. The 8-way D-pad could send the **arrow keys**, the
+**numeric keypad** or **WASD** — and a game that steers on letters was in
+none of them. The pad could not be argued with either: a diagonal fires a
+*pair* of keys, so a pad taught to send I J K L would have fired two letters
+at once, every time you tried to walk diagonally.
+
+So the pad learned to be taught.
+
+<!-- truncate -->
+
+## A fourth setting: CUSTOM
+
+Tap the D-pad button in the bottom row of the left pad until it reads
+**CUSTOM**, tap the pad itself, and a sheet comes up with its four
+directions. Bind **up**, **down**, **left** and **right** to the keys your
+game reads.
+
+![The Game Mode D-pad set to CUSTOM, wearing its gold ring: the up arm sends I, the other three still send their arrows, and the chip at the bottom left reads CUSTOM](/img/apps/a-dos-07-custom-dpad.png)
+
+The directions you leave alone keep their arrow, so a fresh CUSTOM behaves
+like ARROWS until you change it. A diagonal fires the two neighbours — the
+way ARROWS and WASD do. Set the up arm to **I** and Lode Runner climbs.
+
+## Any key, by tapping it
+
+The list of keys a button could be given was fixed — the action keys, the
+function keys, the letters, the digits, the arrows and a few symbols. A list
+has an end, and a game that reads something off the end of it had nowhere to
+go.
+
+The list carries one more entry now: **⌨ Press a key…**. Pick it, and the
+keyboard comes up; tap the key you want, and it is bound. A cancelled
+capture leaves the old mapping exactly as it was — it does not reset it, it
+does not half-apply it, and it does not leave the button dead.
+
+![The on-screen keyboard with the capture waiting: CAPS is lit, and the key you press is the key that gets bound](/img/apps/a-dos-09-key-capture.png)
+
+## The keyboard can be remapped too
+
+Some games read a key that no button carries. **File → Settings → Remap
+keyboard keys** puts the keyboard into a remap mode: a banner says *Remap:
+tap a key, then pick what it sends to A-DOS*, the ordinary keys light up and
+the modifiers go dim. Tap a key, pick what it should send, and the key says
+so on itself.
+
+![The on-screen keyboard in remap mode: the banner at the top left, the ordinary keys outlined, the modifiers dimmed, and a Done button at the top right](/img/apps/a-dos-08-keypad-remap.png)
+
+The mapping is remembered **per game**, so one game can have its own keys
+and the others stay as they are.
+
+## You can find all of it
+
+The feature was there; nothing said so. Now the profile button's menu entry
+reads **Remap buttons & D-pad…** — it used to read *Remap buttons…* — the
+banner reads *Tap a button or the D-pad to remap*, the D-pad wears a gold
+ring with **TAP MAP** in the middle when it can be mapped, and the first
+time Game Mode opens, a short note says where the mapping lives.
+
+## A tablet keeps room for the pads
+
+The other half of this release is about a tablet. Beside the 4:3 DOS picture
+there is a letterbox, and on a tablet that letterbox is too narrow — the
+picture nearly fills the width. So the keypad fell back to its cramped
+column layout, and Game Mode's pads were not there at all.
+
+The picture is now fitted into a narrower centred window when, and only when,
+the natural letterbox is thinner than a reserve of **150 dp**. On a phone
+nothing changes: a phone's own letterbox is wider than that, and the picture
+is fitted exactly as before.
+
+## What did not change
+
+**The emulator core is the one from 1.0.1.1.** The CPU, the mixer, the DOS
+core and the keyboard table are untouched — the only native change is the
+display path that reserves the margin.
+
+The **save-state format did not change**, so the slots written by 1.0.1.0 and
+1.0.1.1 still load, and the new build installs over the old one in place:
+same signing key, no uninstall, no lost saves.
+
+And the permission is still just **`VIBRATE`**. The app still does not ask
+for `INTERNET`, so it still cannot send anything anywhere; there is no
+network code in it to send with.
+
+## The honest technical note
+
+| | |
+|---|---|
+| Version | **1.0.1.2**, `versionCode` **1000102** |
+| The core | DOSBox **r4305** — GPLv2, the upstream sources as maintained by the em-dosbox fork |
+| The sound | **SDL2 2.30.0**, statically linked, zlib licence |
+| The app layer | Kotlin, Android, one permission |
+| The APK | ~16.6 MB, three ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| Android | 5.0 and up (API 21), built against API 36 |
+
+**The complete source of this build is published**, as GPLv2 §3 requires:
+[the source archive of 1.0.1.2, with the checksum to verify
+it](https://whereq.github.io/docs/legal/a-dos-source/). Every build gets its
+own archive, so a copy of the binary and a copy of the source always match —
+the tag `v1.0.1.2` is the tree the shipped build was made from.
+
+The native debug symbols go to Play with the upload, so when the emulator does
+crash on someone's phone, the report arrives as a real stack trace instead
+of an address.
+
+## Why it is on a store, and why it costs money
+
+A-DOS is on **Google Play**, in 173 countries, at **USD 4.99** — one price for
+the build, no subscription, no account, no unlock, no in-app anything, no ads,
+and no network permission to sell your attention with. The program stays
+GPLv2, the source stays published, and the licence stays what it is.
+
+## Credits
+
+A-DOS stands on four other people's work, and it would not exist without them.
+
+- **[The DOSBox Team](https://www.dosbox.com/)** — the emulator core, r4305,
+  GPLv2. Every copyright and licence header is intact in the source archive.
+  DOSBox is a trademark of the DOSBox project; A-DOS is not affiliated with,
+  sponsored or endorsed by them.
+- **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)** — the fork of DOSBox
+  r4305 that A-DOS actually vendors: Boris Gjenero's SDL2 branch, imported
+  verbatim. This is the tree the emulator core above is built from, so it
+  belongs in the credits too.
+- **[SDL2](https://www.libsdl.org/)** — the sound layer, zlib licence. Its
+  notice travels with the binary; its source does not have to be published.
+- **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)** — the public
+  port this app grew out of. A-DOS is that same core with the product name
+  changed, plus the application layer on top, which is why A-DOS publishes its
+  own source rather than pretending to be the other project.
+
+---
+
+**A-DOS 1.0.1.2** is on [Google Play](https://play.google.com/store/apps/details?id=com.whereq.ados).
+The source is [here](https://whereq.github.io/docs/legal/a-dos-source/).

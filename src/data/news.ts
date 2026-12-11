@@ -326,6 +326,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#50e088',
     announcements: [
       {
+        title: 'A-DOS 1.0.1.2: the D-pad can be anything you want it to be',
+        url: '/blog/A-DOS-1.0.1.2',
+        date: '2026-12-11',
+      },
+      {
+        title: 'A-DOS 1.0.1.2：方向键可以是你想要的样子',
+        url: '/blog/A-DOS-1.0.1.2-CN',
+        date: '2026-12-11',
+      },
+      {
         title: 'A-DOS 1.0.1.1: one thumb was doing two jobs',
         url: '/blog/A-DOS-1.0.1.1',
         date: '2026-12-09',
