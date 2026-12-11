@@ -23,29 +23,31 @@ where both of them are answered:
 
 | | |
 |---|---|
-| Version | 1.0.1.1 (`versionCode` 1000101) |
-| Source | [`a-dos-1.0.1.1-source.tar.gz`](/downloads/a-dos-1.0.1.1-source.tar.gz) — the complete source of this build |
-| Source commit | `1a9aae0` — the commit the archive is taken from |
+| Version | 1.0.1.2 (`versionCode` 1000102) |
+| Source | [`a-dos-1.0.1.2-source.tar.gz`](/downloads/a-dos-1.0.1.2-source.tar.gz) — the complete source of this build |
+| Source commit | `801dd8e` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| SHA-256 | `d584411ab02dcdebd347c2dc4661adf77ee0b69b1f523eda88dce45add9f3a48` |
+| SHA-256 | `b6ab29bf4e949b3c1e895842c9270bbbcf58c0a45ff69dd697a3eab74c43f409` |
 
 Verify it before you build it:
 
 ```sh
-curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.1-source.tar.gz
-sha256sum a-dos-1.0.1.1-source.tar.gz
-# d584411ab02dcdebd347c2dc4661adf77ee0b69b1f523eda88dce45add9f3a48
+curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.2-source.tar.gz
+sha256sum a-dos-1.0.1.2-source.tar.gz
+# b6ab29bf4e949b3c1e895842c9270bbbcf58c0a45ff69dd697a3eab74c43f409
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `1a9aae0` — the commit the archive is taken from, so the
+made from `801dd8e` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
 baseline, the benchmark, the dev toolchain and the build scripts.
 
 The source of the previous releases is still published, as it has to be:
+[`a-dos-1.0.1.1-source.tar.gz`](/downloads/a-dos-1.0.1.1-source.tar.gz),
+SHA-256 `d584411ab02dcdebd347c2dc4661adf77ee0b69b1f523eda88dce45add9f3a48`,
 [`a-dos-1.0.1.0-source.tar.gz`](/downloads/a-dos-1.0.1.0-source.tar.gz),
 SHA-256 `ea89c8ed6cd834dacc6d6190a320d36fb7b0c369b71753a8f98fd3c379cffe02`,
 [`a-dos-1.0.0.1-source.tar.gz`](/downloads/a-dos-1.0.0.1-source.tar.gz),
@@ -54,6 +56,53 @@ and [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz),
 SHA-256 `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80`.
 
 ### What this build changes
+
+**The D-pad can be taught the keys a game reads.** Until now the pad sent the
+arrow keys, the numeric keypad or WASD, and that was that: a game that wants
+**I / J / K / L** — Lode Runner (偷金子) climbs and digs with them — had no
+way to get it. The pad has a **CUSTOM** mode now. Tap the D-pad button in the
+bottom row of the left pad until it reads **CUSTOM**, tap the pad, and bind
+**up**, **down**, **left** and **right** to the keys you want. A diagonal fires
+the two neighbours, the way ARROWS and WASD do, and the directions you do not
+set keep their arrow.
+
+**Any button can be given any key by tapping it.** The remap menu used to
+offer a fixed list — the action keys, the function keys, the letters, the
+digits, the arrows and a few symbols — and a game that read something else was
+out of luck. The list carries one more entry now, **⌨ Press a key…**: pick it,
+and the app asks you to press the key it should send. A cancelled capture
+leaves the old mapping exactly as it was.
+
+**The on-screen keyboard itself can be remapped, per game.** **File → Settings
+→ Remap keyboard keys** puts the keyboard into a remap mode: a banner says
+*Remap: tap a key, then pick what it sends*, the ordinary keys light up and
+the modifiers go dim. Tap a key, pick what it should send, and the key says so
+on itself. The mapping belongs to the game, so one game can have its own keys
+and the others stay as they are.
+
+**The pads keep their room on a tablet.** The letterbox bar beside the 4:3 DOS
+picture is narrow on a tablet, so the keypad fell back to its cramped column
+layout — and Game Mode's pads vanished with it. The app now reserves a margin
+of **150 dp** for the pads and draws the DOS picture a little narrower inside
+it, so the two-pad layout survives on a tablet. On a phone nothing changes: the
+natural bar there is already wider than the margin.
+
+**The D-pad remap menu is one entry now.** *Remap buttons…* became *Remap
+buttons & D-pad…*, the banner reads *Tap a button or the D-pad to remap*, the
+D-pad wears a gold ring with **TAP MAP** in the middle when it can be mapped,
+and the first time Game Mode opens a short note says where the mapping lives.
+
+**Nothing else changed.** The CPU, the mixer, the DOS core and the keyboard
+table are untouched — the only native change is the display path that reserves
+the margin. The **save-state format did not change**, so the slots written by
+1.0.1.0 and 1.0.1.1 still load, and the new build installs over the old one in
+place: same signing key, no uninstall, no lost saves. The permission is still
+`VIBRATE` alone — the app still does not ask for `INTERNET`, so it still cannot
+send anything anywhere.
+
+Everything else is the app of **1.0.1.1**, described below.
+
+### What 1.0.1.1 changed
 
 **The ⇄ key swaps the two thumb pads.** The on-screen keyboard puts the arrow
 D-pad under the left thumb and the action keys under the right one. A few DOS
