@@ -169,6 +169,17 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#14243d',
     announcements: [
       {
+        title:
+          'WhereQ-DOSBox 1.0.0.26: the gamepad can be taught the keys, and can hold two at once',
+        url: '/blog/WhereQ-DOSBox-1.0.0.26',
+        date: '2026-12-11',
+      },
+      {
+        title: 'WhereQ-DOSBox 1.0.0.26：手柄能被教会那些键，还能一次按住两个',
+        url: '/blog/WhereQ-DOSBox-1.0.0.26-CN',
+        date: '2026-12-11',
+      },
+      {
         title: 'WhereQ-DOSBox 1.0.0.25: the gamepad can be taught the keys a game reads',
         url: '/blog/WhereQ-DOSBox-1.0.0.25',
         date: '2026-12-11',

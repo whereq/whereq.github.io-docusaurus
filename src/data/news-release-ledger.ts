@@ -374,6 +374,13 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'whereq-dosbox': [
       {
+        version: 'v1.0.0.26',
+        date: '2026-12-11',
+        title:
+          'The Action profile grows six buttons, and a button can be taught a combo of a modifier and a key, release 1.0.0.26',
+        url: tag('whereq-dosbox', 'v1.0.0.26'),
+      },
+      {
         version: 'v1.0.0.25',
         date: '2026-12-11',
         title:
