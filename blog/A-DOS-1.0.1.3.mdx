@@ -1,0 +1,157 @@
+---
+title: "A-DOS 1.0.1.3: six buttons, and a button that can hold two keys at once"
+slug: A-DOS-1.0.1.3
+date: 2026-12-11
+tags: [dosbox, android, emulator, retro, google-play, open-source, whereq, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="A-DOS"
+    sources={{
+      light: '/img/apps/a-dos-logo.png',
+      dark: '/img/apps/a-dos-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## The game that wanted a sixth key
+
+Four buttons under the right thumb. That was the ACTION profile: a diamond of
+ENTER, USE, JUMP and FIRE. It was enough — until a game asked for something
+more.
+
+Some DOS games do not want a key, they want a **chord**: Ctrl+1 to open a menu,
+Alt+F5 to save, Shift+Tab to cycle a panel. A button that can only send one key
+cannot say that. And some games want a fifth or sixth action — a key for *use
+item*, a key for *reload*, a key nobody thought of — and four buttons have no
+room to say so.
+
+So the diamond became a grid, and a button learned to hold more than one key.
+
+<!-- truncate -->
+
+## Six buttons, two of them spare
+
+The ACTION profile is two columns by three rows now: **USE**, **ENT**, **JUMP**,
+**E**, **FIRE** and **R**. Every one of them can be remapped, and two of them —
+**E** and **R** — carry no role of their own. They are marked **spare**, which
+is a promise: they are there for the game that needs a key nobody else wanted.
+
+![The ACTION profile's six buttons in two columns and three rows — USE, ENT, JUMP, E, FIRE and R, with E and R marked spare](/img/apps/a-dos-10-action-six.png)
+
+## A button can carry a combination
+
+The remap menu has a new entry: **Ctrl / Alt / Shift + key… (combo)**. Pick it,
+tick the modifiers that should be held, then pick the key they wrap. The button
+now sends *Ctrl+1*, or *Shift+F5*, or all three at once.
+
+![The combo builder for the E button: Ctrl ticked, Alt and Shift empty, and Pick key waiting](/img/apps/a-dos-11-combo-builder.png)
+
+The label says what the button does, in the shorthand a keyboard already uses:
+**C-1** for Ctrl+1, **A-S** for Alt+Shift, **SC-2** for Shift+Ctrl+2. And a
+combination is pressed the way a keyboard presses it — the modifiers go down
+first, the key follows, and they come back up in reverse. The game sees a real
+chord, not a pretend one.
+
+![The remap mode again, with the E button now reading C-1](/img/apps/a-dos-12-combo-applied.png)
+
+## One key, two fingers
+
+Until now a key went down when a button was pressed and came up when that button
+was released. When two buttons shared a key — a combo's Ctrl and the visible
+CTRL button, the D-pad and a button bound to the same key — the first finger to
+lift took the key away from the other one, and the game saw a release it should
+not have seen.
+
+The app counts the fingers on each key now. The key goes down with the first and
+comes up only with the last.
+
+## Y and X are yours now
+
+The two small keys at the top of the right pad were fixed: they sent `y` and `x`
+and nothing else. They can be taught a key now, like every other button.
+
+![The Y button remapped to SPACE, in remap mode](/img/apps/a-dos-13-y-remap.png)
+
+The way out of Game Mode is untouched. The reverse-Konami code reads the
+*physical* button, so it keeps working whatever those two keys are bound to.
+
+## The menus read on one line
+
+"Hybrid (D-pad + trackball)" wrapped onto two lines in the profile list, and
+the remap lists were narrower still. The list dialogs take most of the screen
+width now — 92 %, capped so they stay a dialog and not a sheet — and every row
+reads on a single line.
+
+## What did not change
+
+**The emulator is the one from 1.0.1.2.** The CPU, the mixer, the DOS core and
+the keyboard table are untouched; this release changes the button layer of Game
+Mode and nothing below it.
+
+**The save-state format did not change**, so the slots written by 1.0.1.0,
+1.0.1.1 and 1.0.1.2 still load, and the new build installs over the old one in
+place: same signing key, no uninstall, no lost saves.
+
+And the permission is still just **`VIBRATE`**. The app still does not ask for
+`INTERNET`, so it still cannot send anything anywhere — there is no network code
+in it to send with.
+
+## The honest technical note
+
+| | |
+|---|---|
+| Version | **1.0.1.3**, `versionCode` **1000103** |
+| The core | DOSBox **r4305** — GPLv2, the upstream sources as maintained by the em-dosbox fork |
+| The sound | **SDL2 2.30.0**, statically linked, zlib licence |
+| The app layer | Kotlin, Android, one permission |
+| The APK | ~16.6 MB, three ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| Android | 5.0 and up (API 21), built against API 36 |
+
+**The complete source of this build is published**, as GPLv2 §3 requires:
+[the source archive of 1.0.1.3, with the checksum to verify
+it](https://whereq.github.io/docs/legal/a-dos-source/). Every build gets its own
+archive, so a copy of the binary and a copy of the source always match — the tag
+`v1.0.1.3` is the tree the shipped build was made from.
+
+The native debug symbols go to Play with the upload, so when the emulator does
+crash on someone's phone, the report arrives as a real stack trace instead of an
+address.
+
+## Why it is on a store, and why it costs money
+
+A-DOS is on **Google Play**, in 173 countries, at **USD 4.99** — one price for
+the build, no subscription, no account, no unlock, no in-app anything, no ads,
+and no network permission to sell your attention with. The program stays
+GPLv2, the source stays published, and the licence stays what it is.
+
+## Credits
+
+A-DOS stands on four other people's work, and it would not exist without them.
+
+- **[The DOSBox Team](https://www.dosbox.com/)** — the emulator core, r4305,
+  GPLv2. Every copyright and licence header is intact in the source archive.
+  DOSBox is a trademark of the DOSBox project; A-DOS is not affiliated with,
+  sponsored or endorsed by them.
+- **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)** — the fork of DOSBox
+  r4305 that A-DOS actually vendors: Boris Gjenero's SDL2 branch, imported
+  verbatim. This is the tree the emulator core above is built from, so it
+  belongs in the credits too.
+- **[SDL2](https://www.libsdl.org/)** — the sound layer, zlib licence. Its
+  notice travels with the binary; its source does not have to be published.
+- **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)** — the public port
+  this app grew out of. A-DOS is that same core with the product name changed,
+  plus the application layer on top, which is why A-DOS publishes its own source
+  rather than pretending to be the other project.
+
+---
+
+**A-DOS 1.0.1.3** is in Google's review now; the store keeps serving 1.0.1.2
+until it is approved. The app is on
+[Google Play](https://play.google.com/store/apps/details?id=com.whereq.ados).
+The source is [here](https://whereq.github.io/docs/legal/a-dos-source/).

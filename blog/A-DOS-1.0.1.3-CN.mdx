@@ -1,0 +1,108 @@
+---
+title: "A-DOS 1.0.1.3：六个按键，一个按键能按住两个键"
+slug: A-DOS-1.0.1.3-CN
+date: 2026-12-11
+tags: [dosbox, android, emulator, retro, google-play, open-source, whereq, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="A-DOS"
+    sources={{
+      light: '/img/apps/a-dos-logo.png',
+      dark: '/img/apps/a-dos-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## 那款想要第六个键的游戏
+
+右手拇指底下原本只有四个按键：ACTION 这一组是一颗菱形——ENTER、USE、JUMP、FIRE。这四个本来够用，直到有款游戏提出了别的要求。
+
+有些 DOS 游戏要的不是单个键，而是**一组键**：Ctrl+1 打开菜单，Alt+F5 存档，Shift+Tab 切换面板。一个只能送出单个键的按键，说不出这种话。还有些游戏想要第五个、第六个动作——一个专门用道具的键，一个专门换弹的键，一个谁也没想到的键——而四个按键根本腾不出地方来说这些。
+
+于是那颗菱形变成了一张网格，而按键学会了按住不止一个键。
+
+<!-- truncate -->
+
+## 六个按键，其中两个是空着的
+
+ACTION 这一组现在排成两列三行：**USE**、**ENT**、**JUMP**、**E**、**FIRE**、**R**。每一个都能改键，而其中两个——**E** 和 **R**——自己不承担任何角色。它们标着 **spare**，这是一个承诺：它们是留给那款需要别人都没想到的键的游戏。
+
+![ACTION 这一组的六个按键排成两列三行——USE、ENT、JUMP、E、FIRE 和 R，E 和 R 标着 spare](/img/apps/a-dos-10-action-six.png)
+
+## 一个按键可以带组合
+
+改键菜单里多了一项：**Ctrl / Alt / Shift + key… (combo)**。点它，勾上要按住不放的修饰键，再选它们要包住的那个键。这个按键于是能送出 *Ctrl+1*、*Shift+F5*，或者三个修饰键一起。
+
+![给 E 键配组合的对话框：Ctrl 勾上了，Alt 和 Shift 空着，Pick key 在等着](/img/apps/a-dos-11-combo-builder.png)
+
+按键上的标签会写清它是干什么的，用的正是键盘那套缩写：**C-1** 是 Ctrl+1，**A-S** 是 Alt+Shift，**SC-2** 是 Shift+Ctrl+2。组合的按法也跟键盘一样——修饰键先下去，键随后跟上，松开时按相反的顺序松开。游戏看到的是真的和弦，不是假装出来的。
+
+![还是改键模式，E 键现在写着 C-1](/img/apps/a-dos-12-combo-applied.png)
+
+## 一个键，两根手指
+
+以前一个键是在按键按下时下去、在这个按键松开时上来的。可要是两个按键共用一个键——组合里的 Ctrl 和屏幕上那个 CTRL 键，方向键和某个绑成同一个键的按键——先抬起来的那根手指就把这个键从另一根手指底下抽走了，游戏会收到一次它不该收到的松开。
+
+现在这个应用会数每个键上有几根手指。第一个手指按下时键才下去，最后一个手指松开时它才上来。
+
+## Y 和 X 现在也是你的了
+
+右手键区顶上那两个小键以前是写死的：只送 `y` 和 `x`，别的什么也不送。现在它们可以像别的按键一样被教会一个键。
+
+![改键模式下的 Y 键，已经被绑成了 SPACE](/img/apps/a-dos-13-y-remap.png)
+
+退出游戏模式的路没有变。反向 Konami 码读的是**物理按键**，所以不管这两个键被绑成什么，它照样管用。
+
+## 菜单一行读完
+
+「Hybrid (D-pad + trackball)」以前在档案列表里会折成两行，改键列表更窄。现在这些列表对话框占掉了屏幕宽度的 **92%**——但有上限，免得它变成一张抽屉而不是对话框——每一行都能一行读完。
+
+## 没变的部分
+
+**模拟器还是 1.0.1.2 那一个。** CPU、混音器、DOS 内核和键盘表都没有动；这一版改的是游戏模式那一层的按键，下面的一层没碰。
+
+**存档格式没有变**，所以 1.0.1.0、1.0.1.1 和 1.0.1.2 写的档位照常能读；新版本可以直接装在旧版本上面，签名密钥相同，不用卸载，也不会丢存档。
+
+而且要的权限还是只有 **`VIBRATE`**。这个应用仍然不申请 `INTERNET`，所以它仍然没法把任何东西发到任何地方——它里面根本没有可以发东西的网络代码。
+
+## 老实交代的技术清单
+
+| | |
+|---|---|
+| 版本 | **1.0.1.3**，`versionCode` **1000103** |
+| 内核 | DOSBox **r4305**——GPLv2，em-dosbox 分支所维护的上游源码 |
+| 声音 | **SDL2 2.30.0**，静态链接，zlib 许可 |
+| 应用层 | Kotlin，Android，一个权限 |
+| APK | 约 16.6 MB，三种 ABI（`arm64-v8a`、`armeabi-v7a`、`x86_64`） |
+| Android | 5.0 及以上（API 21），针对 API 36 构建 |
+
+**这一版的完整源码是公开的**，GPLv2 第 3 条要求如此：
+[1.0.1.3 的源码归档，以及用来核对的校验值](https://whereq.github.io/docs/legal/a-dos-source/)。
+每一个版本都有自己的归档，所以一份程序和一份源码永远是对得上的——标签 `v1.0.1.3` 就是做出这个发布版时的那棵树。
+
+原生调试符号会随上传一起交给 Play，所以万一模拟器在谁的手机上崩了，回报上来的是真的调用栈，而不是一个地址。
+
+## 为什么它上了应用商店，以及为什么它要收钱
+
+A-DOS 在 **Google Play** 上，173 个国家，**USD 4.99**——一个版本一个价，没有订阅，没有账号，没有解锁，没有应用内购买，没有广告，也没有可以用来卖你注意力的网络权限。程序仍然是 GPLv2，源码仍然是公开的，许可证仍然是原来那份。
+
+## 致谢
+
+A-DOS 站在另外四个人的工作之上，没有他们就没有它。
+
+- **[DOSBox Team](https://www.dosbox.com/)**——模拟器内核，r4305，GPLv2。源码归档里每一份版权和许可头都原样保留。DOSBox 是 DOSBox 项目的商标；A-DOS 与他们没有隶属、赞助或背书关系。
+- **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**——A-DOS 实际引入的那个 DOSBox r4305 分支：Boris Gjenero 维护的 SDL2 版本，原样导入。上面那个模拟器内核就是从这份树编译出来的，所以它也得进致谢。
+- **[SDL2](https://www.libsdl.org/)**——声音层，zlib 许可。它的声明要跟着二进制走，但它的源码不必公开。
+- **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)**——这个 App 长出来的那个公开移植版。A-DOS 就是同一份内核换了产品名，再加上上面那层应用，所以 A-DOS 公开自己的源码，而不是假装自己就是另一个项目。
+
+---
+
+**A-DOS 1.0.1.3** 现在在 Google 的审核中；在它获批之前，商店里继续提供 1.0.1.2。这个 App 在
+[Google Play](https://play.google.com/store/apps/details?id=com.whereq.ados) 上。
+源码在[这里](https://whereq.github.io/docs/legal/a-dos-source/)。

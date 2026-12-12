@@ -336,6 +336,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#50e088',
     announcements: [
       {
+        title: 'A-DOS 1.0.1.3: six buttons, and a button that can hold two keys at once',
+        url: '/blog/A-DOS-1.0.1.3',
+        date: '2026-12-11',
+      },
+      {
+        title: 'A-DOS 1.0.1.3：六个按键，一个按键能按住两个键',
+        url: '/blog/A-DOS-1.0.1.3-CN',
+        date: '2026-12-11',
+      },
+      {
         title: 'A-DOS 1.0.1.2: the D-pad can be anything you want it to be',
         url: '/blog/A-DOS-1.0.1.2',
         date: '2026-12-11',
