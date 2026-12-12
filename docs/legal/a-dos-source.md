@@ -23,29 +23,31 @@ where both of them are answered:
 
 | | |
 |---|---|
-| Version | 1.0.1.2 (`versionCode` 1000102) |
-| Source | [`a-dos-1.0.1.2-source.tar.gz`](/downloads/a-dos-1.0.1.2-source.tar.gz) — the complete source of this build |
-| Source commit | `801dd8e` — the commit the archive is taken from |
+| Version | 1.0.1.3 (`versionCode` 1000103) |
+| Source | [`a-dos-1.0.1.3-source.tar.gz`](/downloads/a-dos-1.0.1.3-source.tar.gz) — the complete source of this build |
+| Source commit | `da1ecfb` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| SHA-256 | `b6ab29bf4e949b3c1e895842c9270bbbcf58c0a45ff69dd697a3eab74c43f409` |
+| SHA-256 | `0cafcd60c8d436e57623e849ac88da22dc9b83d21ab9117c0ae0fb00f800020c` |
 
 Verify it before you build it:
 
 ```sh
-curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.2-source.tar.gz
-sha256sum a-dos-1.0.1.2-source.tar.gz
-# b6ab29bf4e949b3c1e895842c9270bbbcf58c0a45ff69dd697a3eab74c43f409
+curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.3-source.tar.gz
+sha256sum a-dos-1.0.1.3-source.tar.gz
+# 0cafcd60c8d436e57623e849ac88da22dc9b83d21ab9117c0ae0fb00f800020c
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `801dd8e` — the commit the archive is taken from, so the
+made from `da1ecfb` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
 baseline, the benchmark, the dev toolchain and the build scripts.
 
 The source of the previous releases is still published, as it has to be:
+[`a-dos-1.0.1.2-source.tar.gz`](/downloads/a-dos-1.0.1.2-source.tar.gz),
+SHA-256 `b6ab29bf4e949b3c1e895842c9270bbbcf58c0a45ff69dd697a3eab74c43f409`,
 [`a-dos-1.0.1.1-source.tar.gz`](/downloads/a-dos-1.0.1.1-source.tar.gz),
 SHA-256 `d584411ab02dcdebd347c2dc4661adf77ee0b69b1f523eda88dce45add9f3a48`,
 [`a-dos-1.0.1.0-source.tar.gz`](/downloads/a-dos-1.0.1.0-source.tar.gz),
@@ -56,6 +58,45 @@ and [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz),
 SHA-256 `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80`.
 
 ### What this build changes
+
+**Six buttons in the ACTION profile.** The face-button diamond of ENTER, USE,
+JUMP and FIRE is now a two-column, three-row grid of six: **USE**, **ENT**,
+**JUMP**, **E**, **FIRE** and **R**. Every one of them can be remapped, and
+two of them are **spare** — **E** and **R** carry no role of their own, so
+they are yours to bind to whatever the game wants. That is the answer to the
+games that want a sixth key.
+
+**A button can carry a combination.** The remap menu gains **Ctrl / Alt /
+Shift + key… (combo)**: tick the modifiers, then pick the key they wrap. The
+label reads **C-1** for Ctrl+1, **A-S** for Alt+Shift, **SC-2** for
+Shift+Ctrl+2. The modifiers go down first and come back up in reverse, so
+the game sees a real chord and not a pretend one.
+
+**A key is counted, not assumed.** Two buttons that share a key — a combo's
+Ctrl and the visible CTRL button, the D-pad and a button bound to the same
+key — no longer steal the key from each other. The key goes down with the
+first holder and comes up only with the last.
+
+**Y and X are remappable.** The two small keys at the top of the right pad
+can be taught a key, like every other button. The way out of Game Mode is
+untouched: the reverse-Konami code still reads the *physical* button, so it
+keeps working whatever those two keys are bound to.
+
+**The menus read on one line.** The profile and remap lists take most of the
+screen width — 92 %, capped at 560 dp — so “Hybrid (D-pad + trackball)” no
+longer wraps onto two lines.
+
+**Nothing else changed.** The CPU, the mixer, the DOS core and the keyboard
+table are untouched — this release changes the button layer of Game Mode and
+nothing below it. The **save-state format did not change**, so the slots
+written by 1.0.1.0, 1.0.1.1 and 1.0.1.2 still load, and the new build
+installs over the old one in place: same signing key, no uninstall, no lost
+saves. The permission is still `VIBRATE` alone — the app still does not ask
+for `INTERNET`, so it still cannot send anything anywhere.
+
+Everything else is the app of **1.0.1.2**, described below.
+
+### What 1.0.1.2 changed
 
 **The D-pad can be taught the keys a game reads.** Until now the pad sent the
 arrow keys, the numeric keypad or WASD, and that was that: a game that wants
