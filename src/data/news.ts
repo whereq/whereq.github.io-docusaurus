@@ -347,6 +347,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#50e088',
     announcements: [
       {
+        title: 'A-DOS 1.0.1.5: a real keyboard finally types',
+        url: '/blog/A-DOS-1.0.1.5',
+        date: '2026-12-15',
+      },
+      {
+        title: 'A-DOS 1.0.1.5：真键盘终于会打字了',
+        url: '/blog/A-DOS-1.0.1.5-CN',
+        date: '2026-12-15',
+      },
+      {
         title: 'A-DOS 1.0.1.4: the keypad finally arrives as digits',
         url: '/blog/A-DOS-1.0.1.4',
         date: '2026-12-14',

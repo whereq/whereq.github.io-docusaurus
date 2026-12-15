@@ -1,0 +1,158 @@
+---
+title: "A-DOS 1.0.1.5: a real keyboard finally types"
+slug: A-DOS-1.0.1.5
+date: 2026-12-15
+tags: [dosbox, android, emulator, retro, google-play, open-source, whereq, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="A-DOS"
+    sources={{
+      light: '/img/apps/a-dos-logo.png',
+      dark: '/img/apps/a-dos-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## The keyboard that was there all along
+
+Plug a Bluetooth keyboard into your phone and A-DOS showed it: the keys
+responded, the layout was right, the keyboard drew itself on the screen.
+
+Then you pressed a key, and nothing happened. Not in the game, not at the
+command line, not anywhere.
+
+<!-- truncate -->
+
+## Why a real key went nowhere
+
+SDL2's Android back end has no path for hardware keys at all. The Java layer
+feeds the IME and the native side never sees a hardware key event - so a key
+pressed on a physical keyboard never reached the emulator.
+
+Not *almost* never. Never. The emulator only knows SDL events, and no SDL event
+was ever produced.
+
+That is a strange gap to leave in a DOS emulator. Plenty of the games people
+want to play on a phone start on a key the on-screen keyboard's face does not
+carry: **Mortal Kombat** starts on **F1**.
+
+## Now the key arrives
+
+The hardware keyboard is forwarded into DOSBox. The Android key code becomes
+the name of a DOSBox key, the name becomes an SDL scancode through the same
+native table the on-screen keyboard already used, and the scancode is pushed
+into the emulator's event queue.
+
+One path, one scancode - whether the key came from the screen or from a
+keyboard you brought with you.
+
+![The command line reads C:\>a6 - the 'a' came from the hardware keyboard, the '6' from the numeric keypad](/img/apps/a-dos-17-hardware-keyboard.png)
+**The keys DOSBox does not know still work.** The back button and the volume
+keys keep travelling through Android's own dispatch, so the app's handling of
+them is unchanged. The launch-script editor is a text field too: its
+keystrokes belong to the field, not to the game behind it.
+
+**A held key is not held twice.** Android repeats a held key by sending more
+press events, and DOSBox does its own auto-repeat from the BIOS keyboard
+timer. Forwarding every one of those would put one scancode too many into the
+BIOS buffer, so only the first press is passed on.
+
+**Shift, Ctrl and Alt travel with the key.** DOS reads the shift state of the
+BIOS, not Android's, so a key pressed with a modifier held has to carry that
+modifier along - and a modifier that is physically down is not wrapped around
+the key a second time.
+
+**The keypad follows the guest's Num Lock.** The keypad keys are forwarded as
+the keypad: with the BIOS Num Lock flag off they move the cursor, with it on
+they type digits. The hardware **Num Lock** key flips that flag, and the app
+keeps track of it, so the Game Mode D-pad knows what the keypad will look like
+when it sends one itself.
+
+## What it is worth, measured
+
+At the guest's own command line, a key pressed on the hardware keyboard
+**changed nothing at all** before the change - zero pixels on the screen -
+and typed its character after it.
+
+The keypad was measured in both of its forms. With the guest's Num Lock off,
+the keypad **6** moved the cursor and typed nothing. After a hardware **Num
+Lock**, the same key typed the digit.
+
+And in Game Mode the Konami sequence - eight arrows, then **B** and **A** -
+ended with `BA` at the prompt, in capitals because Caps Lock was on: the
+arrows moved the cursor, and the two letters arrived as keystrokes.
+
+![In Game Mode the Konami sequence's B and A arrived at the guest: the command line reads C:\>a6BA_](/img/apps/a-dos-18-gamemode-hardware.png)
+
+## What did not change
+
+**The emulator is the one from 1.0.1.4.** The CPU, the mixer, the DOS core and
+the keyboard table are untouched - this release changes the app layer and
+nothing below it.
+
+**The save-state format did not change**, so the slots written by 1.0.1.0,
+1.0.1.1, 1.0.1.2, 1.0.1.3 and 1.0.1.4 still load, and the new build installs
+over the old one in place: same signing key, no uninstall, no lost saves.
+
+And the permission is still just **`VIBRATE`**. The app still does not ask
+for `INTERNET`, so it still cannot send anything anywhere - there is no
+network code in it to send with.
+## The honest technical note
+
+| | |
+|---|---|
+| Version | **1.0.1.5**, `versionCode` **1000105** |
+| The core | DOSBox **r4305** - GPLv2, the upstream sources as maintained by the em-dosbox fork |
+| The sound | **SDL2 2.30.0**, statically linked, zlib licence |
+| The app layer | Kotlin, Android, one permission |
+| The APK | ~16.6 MB, three ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| Android | 5.0 and up (API 21), built against API 36 |
+
+**The complete source of this build is published**, as GPLv2 §3 requires:
+[the source archive of 1.0.1.5, with the checksum to verify
+it](https://whereq.github.io/docs/legal/a-dos-source/). Every build gets its own
+archive, so a copy of the binary and a copy of the source always match - the tag
+`v1.0.1.5` is the tree the shipped build was made from.
+
+The native debug symbols go to Play with the upload, so when the emulator does
+crash on someone's phone, the report arrives as a real stack trace instead of an
+address.
+
+## Why it is on a store, and why it costs money
+
+A-DOS is on **Google Play**, in 173 countries, at **USD 4.99** - one price for
+the build, no subscription, no account, no unlock, no in-app anything, no ads,
+and no network permission to sell your attention with. The program stays
+GPLv2, the source stays published, and the licence stays what it is.
+
+## Credits
+
+A-DOS stands on four other people's work, and it would not exist without them.
+
+- **[The DOSBox Team](https://www.dosbox.com/)** - the emulator core, r4305,
+  GPLv2. Every copyright and licence header is intact in the source archive.
+  DOSBox is a trademark of the DOSBox project; A-DOS is not affiliated with,
+  sponsored or endorsed by them.
+- **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)** - the fork of DOSBox
+  r4305 that A-DOS actually vendors: Boris Gjenero's SDL2 branch, imported
+  verbatim. This is the tree the emulator core above is built from, so it
+  belongs in the credits too.
+- **[SDL2](https://www.libsdl.org/)** - the sound layer, zlib licence. Its
+  notice travels with the binary; its source does not have to be published.
+- **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)** - the public port
+  this app grew out of. A-DOS is that same core with the product name changed,
+  plus the application layer on top, which is why A-DOS publishes its own source
+  rather than pretending to be the other project.
+
+---
+
+**A-DOS 1.0.1.5** is with **Google Play** right now: the release is in review,
+and 1.0.1.4 keeps serving until it is approved, so the app is never missing
+from the store for a minute.
+The source is [here](https://whereq.github.io/docs/legal/a-dos-source/).

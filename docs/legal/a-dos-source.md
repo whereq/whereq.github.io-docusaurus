@@ -23,29 +23,31 @@ where both of them are answered:
 
 | | |
 |---|---|
-| Version | 1.0.1.4 (`versionCode` 1000104) |
-| Source | [`a-dos-1.0.1.4-source.tar.gz`](/downloads/a-dos-1.0.1.4-source.tar.gz) — the complete source of this build |
-| Source commit | `cec4bde` — the commit the archive is taken from |
+| Version | 1.0.1.5 (`versionCode` 1000105) |
+| Source | [`a-dos-1.0.1.5-source.tar.gz`](/downloads/a-dos-1.0.1.5-source.tar.gz) — the complete source of this build |
+| Source commit | `8cb6246` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| SHA-256 | `151370b483c24df2035030eac4570c4f36f449d1d08fe6b0194406c667f30329` |
+| SHA-256 | `ff58e04b3365009fede06ae04601ab88d5ba33863eb205726d2356b7838509d4` |
 
 Verify it before you build it:
 
 ```sh
-curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.4-source.tar.gz
-sha256sum a-dos-1.0.1.4-source.tar.gz
-# 151370b483c24df2035030eac4570c4f36f449d1d08fe6b0194406c667f30329
+curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.5-source.tar.gz
+sha256sum a-dos-1.0.1.5-source.tar.gz
+# ff58e04b3365009fede06ae04601ab88d5ba33863eb205726d2356b7838509d4
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `cec4bde` — the commit the archive is taken from, so the
+made from `8cb6246` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
 baseline, the benchmark, the dev toolchain and the build scripts.
 
 The source of the previous releases is still published, as it has to be:
+[`a-dos-1.0.1.4-source.tar.gz`](/downloads/a-dos-1.0.1.4-source.tar.gz),
+SHA-256 `151370b483c24df2035030eac4570c4f36f449d1d08fe6b0194406c667f30329`,
 [`a-dos-1.0.1.3-source.tar.gz`](/downloads/a-dos-1.0.1.3-source.tar.gz),
 SHA-256 `0cafcd60c8d436e57623e849ac88da22dc9b83d21ab9117c0ae0fb00f800020c`,
 [`a-dos-1.0.1.2-source.tar.gz`](/downloads/a-dos-1.0.1.2-source.tar.gz),
@@ -60,6 +62,55 @@ and [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz),
 SHA-256 `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80`.
 
 ### What this build changes
+
+**A real keyboard now types.** Until now the app only listened to its own
+on-screen keyboard. A Bluetooth or USB keyboard could be connected, it lit up,
+and it typed into nothing: SDL2's Android back end feeds the IME, and the
+native side never sees a hardware key event, so a key pressed on a physical
+keyboard never reached the emulator at all. The games whose start key is not
+on the on-screen keyboard's face — Mortal Kombat starts on **F1** — could not
+be played from a keyboard even when one was attached.
+
+The hardware keyboard is now forwarded into DOSBox. The Android key code is
+turned into the name of a DOSBox key, the name into an SDL scancode through
+the same native table the on-screen keyboard uses, and the scancode is pushed
+into the emulator's event queue. One path, one scancode, whether the key came
+from the screen or from a keyboard.
+
+**The keys DOSBox does not know still work.** The back button and the volume
+keys keep travelling through Android's own dispatch, so the app's handling of
+them is unchanged. The launch-script editor is a text field as well: its
+keystrokes belong to the field and not to the game behind it, so they are
+left alone.
+
+**A held key is not held twice.** Android repeats a held key by sending more
+press events; DOSBox does its own auto-repeat, from the BIOS keyboard timer.
+Forwarding every one of those would put one scancode too many into the BIOS
+buffer, so only the first press is passed on and the repeats are swallowed.
+
+**Shift, Ctrl and Alt travel with the key.** DOS reads the shift state of the
+BIOS and not Android's, so a key pressed with a modifier held has to carry
+that modifier along. A modifier that is physically down is already pressed in
+the BIOS, and is therefore not wrapped around the key a second time.
+
+**The keypad follows the guest's Num Lock.** The keypad keys are forwarded as
+the keypad, so they behave the way the guest is set up for: with the BIOS Num
+Lock flag off they move the cursor, and with it on they type digits. The
+hardware **Num Lock** key flips that flag, and the app keeps track of it, so
+the Game Mode D-pad knows what the keypad will look like when it sends one
+itself.
+
+**Nothing else changed.** The CPU, the mixer, the DOS core and the keyboard
+table are untouched — this release changes the app layer and nothing below it.
+The **save-state format did not change**, so the slots written by 1.0.1.0,
+1.0.1.1, 1.0.1.2, 1.0.1.3 and 1.0.1.4 still load, and the new build installs
+over the old one in place: same signing key, no uninstall, no lost saves. The
+permission is still `VIBRATE` alone — the app still does not ask for
+`INTERNET`, so it still cannot send anything anywhere.
+
+Everything else is the app of **1.0.1.4**, described below.
+
+### What 1.0.1.4 changed
 
 **The NUMPAD D-pad turns the guest's Num Lock on.** A guest booted by the app
 comes up with the BIOS Num Lock flag **off**, so the numeric keypad arrives in
