@@ -559,6 +559,12 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   // announcement post, which carries the release's own story.
   'a-dos': [
       {
+        version: 'v1.0.1.4',
+        date: '2026-12-14',
+        title: 'Release 1.0.1.4 — the NUMPAD D-pad turns the guest\'s Num Lock on',
+        url: '/blog/A-DOS-1.0.1.4',
+      },
+      {
         version: 'v1.0.1.3',
         date: '2026-12-11',
         title: 'Release 1.0.1.3 — six action buttons, and a button can carry a combo',

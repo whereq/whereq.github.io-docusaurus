@@ -23,29 +23,31 @@ where both of them are answered:
 
 | | |
 |---|---|
-| Version | 1.0.1.3 (`versionCode` 1000103) |
-| Source | [`a-dos-1.0.1.3-source.tar.gz`](/downloads/a-dos-1.0.1.3-source.tar.gz) — the complete source of this build |
-| Source commit | `da1ecfb` — the commit the archive is taken from |
+| Version | 1.0.1.4 (`versionCode` 1000104) |
+| Source | [`a-dos-1.0.1.4-source.tar.gz`](/downloads/a-dos-1.0.1.4-source.tar.gz) — the complete source of this build |
+| Source commit | `cec4bde` — the commit the archive is taken from |
 | Licence | GNU General Public License, version 2 |
-| SHA-256 | `0cafcd60c8d436e57623e849ac88da22dc9b83d21ab9117c0ae0fb00f800020c` |
+| SHA-256 | `151370b483c24df2035030eac4570c4f36f449d1d08fe6b0194406c667f30329` |
 
 Verify it before you build it:
 
 ```sh
-curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.3-source.tar.gz
-sha256sum a-dos-1.0.1.3-source.tar.gz
-# 0cafcd60c8d436e57623e849ac88da22dc9b83d21ab9117c0ae0fb00f800020c
+curl -LO https://whereq.github.io/downloads/a-dos-1.0.1.4-source.tar.gz
+sha256sum a-dos-1.0.1.4-source.tar.gz
+# 151370b483c24df2035030eac4570c4f36f449d1d08fe6b0194406c667f30329
 ```
 
 The archive is the tree of the release commit plus a `SOURCE-RELEASE.md`
 that names the version, the commit and the build. The shipped build was
-made from `da1ecfb` — the commit the archive is taken from, so the
+made from `cec4bde` — the commit the archive is taken from, so the
 archive is the exact source of the binary. It holds the DOSBox core with
 its per-file copyright and licence headers intact, the Android
 application, the NDK/CMake build of the native library, the desktop Linux
 baseline, the benchmark, the dev toolchain and the build scripts.
 
 The source of the previous releases is still published, as it has to be:
+[`a-dos-1.0.1.3-source.tar.gz`](/downloads/a-dos-1.0.1.3-source.tar.gz),
+SHA-256 `0cafcd60c8d436e57623e849ac88da22dc9b83d21ab9117c0ae0fb00f800020c`,
 [`a-dos-1.0.1.2-source.tar.gz`](/downloads/a-dos-1.0.1.2-source.tar.gz),
 SHA-256 `b6ab29bf4e949b3c1e895842c9270bbbcf58c0a45ff69dd697a3eab74c43f409`,
 [`a-dos-1.0.1.1-source.tar.gz`](/downloads/a-dos-1.0.1.1-source.tar.gz),
@@ -58,6 +60,41 @@ and [`a-dos-1.0.0.0-source.tar.gz`](/downloads/a-dos-1.0.0.0-source.tar.gz),
 SHA-256 `dea45295125a765225289f4b6922432be1f4dfb72297ce0bb46af8642b7bad80`.
 
 ### What this build changes
+
+**The NUMPAD D-pad turns the guest's Num Lock on.** A guest booted by the app
+comes up with the BIOS Num Lock flag **off**, so the numeric keypad arrives in
+its **cursor form**: the keypad's 2, 4, 6 and 8 move the text cursor instead of
+typing digits. A game that binds its movement to the keypad reads no movement
+key at all — Lode Runner (偷金子) binds MOVE RIGHT to the keypad **6**, so its
+runner simply stands still.
+
+Switching the D-pad to **NUMPAD** now sends one **Num Lock** to the guest, so
+the keypad is in its digit form from that moment on — no Num Lock key to find,
+no habit to learn. The change is in the app layer, not in the emulator, and it
+costs one key press exactly when the mode says so.
+
+**A keypad that already works is never switched off again.** The flag lives in
+the guest, so a Num Lock is a **toggle** and not a setting: sending one while
+the flag is already on would turn the keypad back into a cursor. The app
+therefore remembers what it has sent — a fresh guest counts as *off* — and
+only sends the key when the keypad would otherwise be dead. The user's own
+Num Lock key is the correction for the one thing the app cannot know: a DOS
+program that writes the flag itself.
+
+**The other modes are unchanged.** ARROWS, WASD and CUSTOM never needed a Num
+Lock, and CUSTOM still sends the keys the pad was taught.
+
+**Nothing else changed.** The CPU, the mixer, the DOS core and the keyboard
+table are untouched — this release changes the app layer and nothing below it.
+The **save-state format did not change**, so the slots written by 1.0.1.0,
+1.0.1.1, 1.0.1.2 and 1.0.1.3 still load, and the new build installs over the
+old one in place: same signing key, no uninstall, no lost saves. The
+permission is still `VIBRATE` alone — the app still does not ask for
+`INTERNET`, so it still cannot send anything anywhere.
+
+Everything else is the app of **1.0.1.3**, described below.
+
+### What 1.0.1.3 changed
 
 **Six buttons in the ACTION profile.** The face-button diamond of ENTER, USE,
 JUMP and FIRE is now a two-column, three-row grid of six: **USE**, **ENT**,

@@ -1,0 +1,145 @@
+---
+title: "A-DOS 1.0.1.4: the keypad finally arrives as digits"
+slug: A-DOS-1.0.1.4
+date: 2026-12-14
+tags: [dosbox, android, emulator, retro, google-play, open-source, whereq, gamepad]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="A-DOS"
+    sources={{
+      light: '/img/apps/a-dos-logo.png',
+      dark: '/img/apps/a-dos-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## The game that wanted the keypad
+
+Lode Runner (偷金子) walks, digs and climbs, and it walks with the numeric
+keypad: **MOVE RIGHT** is the keypad's **6**. Hold the D-pad right and the
+runner should cross the screen.
+
+On A-DOS he did not. He stood on his platform and looked at you.
+
+<!-- truncate -->
+
+## Why he stood there
+
+A guest that the app boots comes up with the BIOS Num Lock flag **off**. The
+keyboard's numeric keypad therefore arrives in its **cursor form**: the 2, the
+4, the 6 and the 8 move the text cursor instead of typing digits.
+
+The D-pad said *I send the keypad*. The guest heard *the keypad is a cursor*.
+
+There was a way out — the **Num Lock** key on a real keyboard — and on a
+keyboard you press it once and it stays. On a phone there is no such key, and
+the mode that says *NUMPAD* promised a keypad that could not type.
+
+## The keypad is a digit again
+
+Switching the D-pad to **NUMPAD** now sends one **Num Lock** to the guest, so
+the keypad is in its digit form from that moment on. No key to find, no habit
+to learn: the mode says *I send the keypad*, and the keypad is a keypad.
+
+![The D-pad chip reads NUMPAD, and the command line reads C:\&gt;BAa6 — the keypad's 6 arrived as a digit](/img/apps/a-dos-14-numpad-digit.png)
+
+**A keypad that already works is never switched off again.** The flag lives in
+the guest, so a Num Lock is a **toggle**, not a setting — send one when the
+flag is already on and you turn a working keypad back into a cursor. The app
+therefore remembers what it has sent, and sends the key only when the keypad
+would otherwise be dead. Your own Num Lock key remains the correction for the
+one thing the app cannot know: a DOS program that writes the flag itself.
+
+**The other modes are unchanged.** ARROWS, WASD and CUSTOM never needed a Num
+Lock, and CUSTOM still sends the keys the pad was taught.
+
+## What it is worth, measured
+
+At the guest's own command line, a keypad **6** typed **nothing** before the
+switch — zero pixels changed on the screen — and a **6** after it. The command
+line read `C:\>BAa6`.
+
+In Lode Runner, with the game reading the keyboard and the D-pad on NUMPAD, a
+four-second hold with nothing pressed left the runner where he was:
+
+![Lode Runner after a four-second control with nothing pressed: score 00000000, MEN 001, level 001, the runner standing on his platform](/img/apps/a-dos-15-lode-runner-control.png)
+
+The same D-pad right, held for 2.6 seconds, walked him over the gold:
+
+![Lode Runner after the D-pad right was held for 2.6 seconds on NUMPAD: score 00000250, MEN 001, level 001, the runner across the floor](/img/apps/a-dos-16-lode-runner-walk.png)
+
+The score went from **00000000** to **00000250**, the man counter stayed at
+**001**, and the level never moved: he was never caught.
+
+## What did not change
+
+**The emulator is the one from 1.0.1.3.** The CPU, the mixer, the DOS core and
+the keyboard table are untouched — this release changes the app layer and
+nothing below it.
+
+**The save-state format did not change**, so the slots written by 1.0.1.0,
+1.0.1.1, 1.0.1.2 and 1.0.1.3 still load, and the new build installs over the
+old one in place: same signing key, no uninstall, no lost saves.
+
+And the permission is still just **`VIBRATE`**. The app still does not ask
+for `INTERNET`, so it still cannot send anything anywhere — there is no
+network code in it to send with.
+
+## The honest technical note
+
+| | |
+|---|---|
+| Version | **1.0.1.4**, `versionCode` **1000104** |
+| The core | DOSBox **r4305** — GPLv2, the upstream sources as maintained by the em-dosbox fork |
+| The sound | **SDL2 2.30.0**, statically linked, zlib licence |
+| The app layer | Kotlin, Android, one permission |
+| The APK | ~16.6 MB, three ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| Android | 5.0 and up (API 21), built against API 36 |
+
+**The complete source of this build is published**, as GPLv2 §3 requires:
+[the source archive of 1.0.1.4, with the checksum to verify
+it](https://whereq.github.io/docs/legal/a-dos-source/). Every build gets its own
+archive, so a copy of the binary and a copy of the source always match — the tag
+`v1.0.1.4` is the tree the shipped build was made from.
+
+The native debug symbols go to Play with the upload, so when the emulator does
+crash on someone's phone, the report arrives as a real stack trace instead of an
+address.
+
+## Why it is on a store, and why it costs money
+
+A-DOS is on **Google Play**, in 173 countries, at **USD 4.99** — one price for
+the build, no subscription, no account, no unlock, no in-app anything, no ads,
+and no network permission to sell your attention with. The program stays
+GPLv2, the source stays published, and the licence stays what it is.
+
+## Credits
+
+A-DOS stands on four other people's work, and it would not exist without them.
+
+- **[The DOSBox Team](https://www.dosbox.com/)** — the emulator core, r4305,
+  GPLv2. Every copyright and licence header is intact in the source archive.
+  DOSBox is a trademark of the DOSBox project; A-DOS is not affiliated with,
+  sponsored or endorsed by them.
+- **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)** — the fork of DOSBox
+  r4305 that A-DOS actually vendors: Boris Gjenero's SDL2 branch, imported
+  verbatim. This is the tree the emulator core above is built from, so it
+  belongs in the credits too.
+- **[SDL2](https://www.libsdl.org/)** — the sound layer, zlib licence. Its
+  notice travels with the binary; its source does not have to be published.
+- **[whereq-dosbox](https://github.com/whereq/whereq-dosbox)** — the public port
+  this app grew out of. A-DOS is that same core with the product name changed,
+  plus the application layer on top, which is why A-DOS publishes its own source
+  rather than pretending to be the other project.
+
+---
+
+**A-DOS 1.0.1.4** is with Google now — it is **in review**, and 1.0.1.3 keeps
+serving until it is approved, so the app is never missing from the store.
+The source is [here](https://whereq.github.io/docs/legal/a-dos-source/).

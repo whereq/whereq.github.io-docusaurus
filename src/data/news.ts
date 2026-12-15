@@ -347,6 +347,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#50e088',
     announcements: [
       {
+        title: 'A-DOS 1.0.1.4: the keypad finally arrives as digits',
+        url: '/blog/A-DOS-1.0.1.4',
+        date: '2026-12-14',
+      },
+      {
+        title: 'A-DOS 1.0.1.4：数字键盘终于送来了数字',
+        url: '/blog/A-DOS-1.0.1.4-CN',
+        date: '2026-12-14',
+      },
+      {
         title: 'A-DOS 1.0.1.3: six buttons, and a button that can hold two keys at once',
         url: '/blog/A-DOS-1.0.1.3',
         date: '2026-12-11',
