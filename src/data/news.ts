@@ -406,7 +406,14 @@ export const PROPRIETARY_APPS: AppCategory[] = [
     url: 'https://whereq.cloud',
     logo: '/img/apps/whereq-cloud.png',
     accent: '#4d9bff',
-    announcements: [],
+    announcements: [
+      {
+        title:
+          "What's new on whereq.cloud: lobbying, drug safety, research grants — and answers that span them all",
+        url: '/blog/WhereQ-Cloud-Whats-New-December-2026',
+        date: '2026-12-15',
+      },
+    ],
   },
   {
     id: 'qhaul',
