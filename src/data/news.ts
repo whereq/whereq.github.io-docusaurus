@@ -347,6 +347,16 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     accent: '#50e088',
     announcements: [
       {
+        title: 'A-DOS 1.0.1.5: you decide what every key sends',
+        url: '/blog/A-DOS-1.0.1.5-Key-Remap',
+        date: '2026-12-16',
+      },
+      {
+        title: 'A-DOS 1.0.1.5：每一个键发送什么，由你决定',
+        url: '/blog/A-DOS-1.0.1.5-Key-Remap-CN',
+        date: '2026-12-16',
+      },
+      {
         title: 'A-DOS 1.0.1.5: a real keyboard finally types',
         url: '/blog/A-DOS-1.0.1.5',
         date: '2026-12-15',
