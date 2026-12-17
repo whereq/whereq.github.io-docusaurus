@@ -1,0 +1,227 @@
+---
+title: "WhereQ-DOSBox：完整走一遍——装进口袋的 DOS 机器"
+slug: WhereQ-DOSBox-Walkthrough-v2-CN
+date: 2026-12-16
+tags: [dosbox, android, emulator, retro, open-source, whereq, gamepad, remap, save-states, walkthrough]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="WhereQ-DOSBox"
+    sources={{
+      light: '/img/apps/whereq-dosbox-logo.png',
+      dark: '/img/apps/whereq-dosbox-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## 一台机器，和关于它的那部片子
+
+WhereQ-DOSBox 的介绍只有一句话：**DOSBox 直接跑在 APK 里面**。原生代码，
+装进口袋，原生速度——不是浏览器里的标签页，不是远程桌面，也不是从别人的
+机器上串流过来的画面。
+
+这句话好写，难的是让人相信。一张蓝色横幅加一个闪烁的光标，说服不了任何
+人：你没法从这张图里看出，1994 年那台机器正跑在你的拇指底下，声卡在，鼠标
+也在，样样齐全。而这个应用不在任何商店里，所以连一个可以指过去的商店页面
+都没有。
+
+于是我做了一部片子。四分二十六秒，二十四个画面，每一个都是这个应用在真
+机模拟器上的实录——没有一处是画的，也没有一处是摆拍的。
+
+<!-- truncate -->
+
+## 那部片子
+
+<video
+  controls
+  preload="metadata"
+  poster="/img/apps/whereq-dosbox-walkthrough-v2-poster.jpg"
+  src="/downloads/whereq-dosbox-walkthrough-v2.mp4"
+  style={{width: '100%', borderRadius: '8px'}}
+>
+  这个浏览器放不了这部片子。<a href="/downloads/whereq-dosbox-walkthrough-v2.mp4">直接下载</a>。
+</video>
+
+[下载这部片子](/downloads/whereq-dosbox-walkthrough-v2.mp4)——1920×1080，
+266 秒，H.264，11.3 MB。
+
+声音和配乐跟 [A-DOS 的那部片子](/blog/A-DOS-1.0.1.5-Key-Remap)一样：不急，
+压得低。因为这本来就是同一个程序换了个名字，而这部片子的任务，就是把它从
+第一次点击拍到最后一次存档。
+
+## 它从哪里来
+
+只有两个地方。
+
+**应用**来自 [PC Legends 的 playground](https://pclegends.games/playground/)：
+一个你自己去取的签名 APK，校验值就放在 GitHub 发布页的旁边。没有商店，没有
+账号，也没有什么要解锁——只要打开一次「允许安装未知来源的应用」，之后每个
+新版本都在同一个地方发布。
+
+![PC Legends playground 上 WhereQ-DOSBox 的卡片：应用的名字、它是什么、GitHub 上的源码链接，以及 Download the APK 按钮](/img/apps/whereq-dosbox-walkthrough-01-playground.png)
+
+**游戏**来自同一个站的档案馆：1 898 个 DOS 游戏包，每一个都是从 zip 里面读
+出来的——标题、入口文件、里面有哪些文件、多大、校验值是多少。
+
+![PC Legends 的档案馆：DOS 游戏，每一款都有自己的页面](/img/apps/whereq-dosbox-walkthrough-02-pclegends-home.png)
+
+打开你想要的那款游戏的页面，把游戏包拿走就好。片子用的是偷金子
+（Lode Runner）——首页展示的那款——后来还有决战富士山（Karateka，1986），
+因为后者的动作按键最值得改键。
+
+![某一款游戏的页面，下载链接就在上面](/img/apps/whereq-dosbox-walkthrough-03-pclegends-bundle.png)
+
+## 片子走过的地方
+
+### 那个提示符
+
+按下 **Play**，模拟器就带着一块刚挂载好的 C 盘重新开机，直接进入游戏。这就是
+DOS 的提示符，下方是屏幕键盘，背后是整台机器。
+
+![DOSBox 的欢迎横幅和 C:\> 提示符，下方是屏幕键盘](/img/apps/whereq-dosbox-walkthrough-08-dos-prompt.png)
+
+光标在闪。它不解释自己，也不需要解释。
+
+### 游戏本身
+
+然后就是游戏——偷金子，在手机上全速跑着。触摸就是鼠标，两侧的按键就是键盘，
+而网络上一个字节都没有经过：这个应用根本没有联网权限。
+
+![WhereQ-DOSBox 里跑着的偷金子，四周是屏幕键盘](/img/apps/whereq-dosbox-walkthrough-09-game-running.png)
+
+### 游戏模式
+
+在屏幕上敲出那串暗号，键盘就变成了手柄：八向方向键、一个轨迹球，还有一条
+横在顶部的按键栏。每一个按键，连方向键本身，都能改成这个游戏真正在读的键。
+
+![游戏模式的提示：每一个按键、方向键本身，都能改成这款游戏在读的键](/img/apps/whereq-dosbox-walkthrough-10-game-mode-hint.png)
+
+### 六个按键
+
+**Action** 这一档把六个按键摆在右手拇指下面。Use、Enter、Jump、Fire，还有两
+个没有固定用途的空位。每一个都写着自己发出的是哪个键，所以游戏会收到什么，
+你一眼就知道。
+
+![Lode Runner 背后的 Action 档：两列三行共六个按键，每个都写着自己发出的键](/img/apps/whereq-dosbox-walkthrough-12-game-mode-action.png)
+
+### 一个按键，按住两个键
+
+一个按键也可以不只发一个键。点一个空位按键，选
+**Ctrl / Alt / Shift + key… (combo)**，勾上 **Control**，再挑一个要包住的
+键。这个按键随后会显示 **C-1**——Control 加一——对于一款等着你输作弊码的
+游戏，这正是它要的东西。
+
+![连招编辑器：按键的列表，Control 勾上了，等待挑选要包住的键](/img/apps/whereq-dosbox-walkthrough-13-combo-builder.png)
+
+![同一个按键，之后显示 C-1](/img/apps/whereq-dosbox-walkthrough-14-combo-applied.png)
+
+### 方向键
+
+方向键也一样可以改。点四个方向里的一个，挑它该发的键，这一档就变成
+**CUSTOM**。这里上臂发的是 **I**，于是你可以用游戏真正在读的键来走。
+
+![方向键设成了 CUSTOM，上臂发的是 I](/img/apps/whereq-dosbox-walkthrough-15-dpad-custom.png)
+
+### 键是你的
+
+键盘本身也可以改：*File → Config → Remap keyboard keys* 把键盘切到改键模式，
+点一个键，就能指定它该发什么。
+
+这里是决战富士山，1986 年，拳手背后是富士山。手柄上六个按键绑到了键盘左边
+那一块——**Q、A、Z** 一列，**W、S、X** 一列——于是它们就显示着那些字母。这个
+映射是记在这个游戏名下的：每一款游戏都留着自己的键。
+
+![六个按键映射成了 Q、W、A、S、Z、X，背后是运行中的决战富士山](/img/apps/whereq-dosbox-walkthrough-19-key-remap-mapped.png)
+
+### 存档
+
+顶栏那颗绿色的键把整台机器冻住——处理器、内存、显示、定时器、声音，全都在
+里面。五个存档位，每个都盖着它被做出来的时间，而 Load 把一切放回原处。
+
+![运行中的游戏上方的存档面板：五个槽位，第一个盖着时间戳](/img/apps/whereq-dosbox-walkthrough-20-states-slot.png)
+
+住在应用里的存档会跟着应用一起死，所以应用会问你一个你自己的文件夹，把每个
+存档都压缩之后镜像进去，就放在游戏旁边。Android 自己的权限对话框会挡在中间
+——这一幕值得看一次。
+
+![Android 自己的对话框，问它能不能用那个文件夹](/img/apps/whereq-dosbox-walkthrough-22-folder-permission.png)
+
+等你再回来，文件面板上多了一行 **Resume**，写着是哪个槽位、过去多久了。
+
+![文件面板，列表上方是 Resume 那一行](/img/apps/whereq-dosbox-walkthrough-24-files-panel-resume.png)
+
+## 这部片子是怎么做出来的
+
+画面得自己给自己作证——凭感觉按的快门一文不值。片子里每一个画面，都要在
+确认屏幕确实是它自称的那一屏之后才拍；拉下来的 PNG 之后还要再核一次尺寸，
+所以竖着的画面不可能被当成横着的存进去。
+
+最难的是 DOS 提示符：它只存在两秒左右，游戏包里的 autoexec 就把画面交出去
+了。所以那一帧是按**像素**抓的——数 DOSBox 横幅那块蓝——而不是再拉一次，那
+一次就晚了。
+
+声音是 Aria，语速 −8 %，音高 −6 Hz；配乐压在语音下面 −26 LUFS；限幅器排在
+最后。整部片子实测 **−22.2 LUFS** 整体响度，峰值 **−6.4 dBFS**。
+
+## 老实交代的技术事实
+
+| | |
+|---|---|
+| 版本 | **1.0.0.28**，`versionCode` **1000028**（2026 年 12 月 15 日打标） |
+| 核心 | DOSBox **r4305**——GPL-2.0，走的是 Em-DOSBox 这个分支 |
+| 声音 | **SDL2**，静态链接，zlib 许可 |
+| 应用层 | Kotlin，Android，四个权限——其中没有 `INTERNET` |
+| APK | 16 743 495 字节，三种 ABI（`arm64-v8a`、`armeabi-v7a`、`x86_64`） |
+| Android | 6.0 及以上（API 23），按 API 37 构建 |
+| 片子 | 1920×1080，30 fps，266 秒，7 992 帧，H.264 + AAC |
+
+**模拟器本身从移植做完那天起就没动过。** 1.0.0.27 让方向键切到 **NUMPAD**
+时给客机打开 Num Lock；1.0.0.28 修了声音里的两件事：每次蜂鸣之后的那声闷响
+没有了，FM 音乐也不再发糙。两处都在模拟器核心里，应用层没有动，存档格式也没
+动——所以老版本写的存档全都还能读，APK 也可以直接盖在旧版本上面装。
+
+**再说一次：这篇不是文档。** 文档在仓库里：[用户手册](https://github.com/whereq/whereq-dosbox/blob/main/docs/USER-GUIDE.md)、
+[技术参考](https://github.com/whereq/whereq-dosbox/blob/main/docs/TECHNICAL-REFERENCE.md)，
+还有发布说明。请去读那些，不要只信我这一篇。
+
+## 去哪里拿
+
+APK 在[发布页](https://github.com/whereq/whereq-dosbox/releases)上，标签是
+**v1.0.0.28**，由 CI 从这个标签构建，旁边放着一个 `.sha256` 文件，你下载到
+的到底是什么，可以自己核对。按钮在 playground 上：
+[pclegends.games/playground](https://pclegends.games/playground/)。
+
+👉 **[github.com/whereq/whereq-dosbox](https://github.com/whereq/whereq-dosbox)**——源码，以及它全部的历史。
+
+这个项目是 **GPL-2.0**，DOSBox 核心里 `AUTHORS`、`ChangeLog`、`COPYING`
+和每个文件头的版权声明都原样保留，而每一个版本的完整源码，都和它构建出这个
+二进制的那棵树放在一起。
+
+## 致谢
+
+这一切都离不开 DOSBox 项目。
+
+**DOSBox** 出自 [DOSBox 团队](https://www.dosbox.com/crew.php)——一群志愿
+者，把 1994 年的一个操作系统变成了此后世界上每台机器都能跑的东西，包括那些
+当时还不存在的机器。他们守了它三十年，然后免费送给任何想要的人。WhereQ-DOSBox
+不过是压在他们的工作之上的一层薄薄的东西。
+
+这个移植建立在 **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)** 之上
+——[Boris Gjenero](https://github.com/dreamlayers) 做的 DOSBox r4305 的
+Emscripten 构建，它来自 [Ismail Khatib](https://github.com/CeRiAl) 最早那次
+用 Emscripten 编译 DOSBox 的尝试，又搭在
+[Alon Zakai](https://github.com/kripken/) 的 Emscripten 工作之上。**SDL2**
+由 [Sam Lantinga](https://github.com/libsdl-org/SDL) 写下，窗口、声音、触摸
+输入——还有硬件键盘——都靠它。
+
+**DOSBox 是 DOSBox 项目的商标**；这个移植与 DOSBox 团队没有隶属关系，也
+没有得到他们的赞助或认可。
+
+---
+
+*一台装得进一只手的机器——和一部把它拍成影片的演示。*

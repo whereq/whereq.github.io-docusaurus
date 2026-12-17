@@ -170,6 +170,17 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
     announcements: [
       {
         title:
+          'WhereQ-DOSBox: the walkthrough — a DOS machine in your pocket, end to end',
+        url: '/blog/WhereQ-DOSBox-Walkthrough-v2',
+        date: '2026-12-16',
+      },
+      {
+        title: 'WhereQ-DOSBox：完整走一遍——装进口袋的 DOS 机器',
+        url: '/blog/WhereQ-DOSBox-Walkthrough-v2-CN',
+        date: '2026-12-16',
+      },
+      {
+        title:
           'WhereQ-DOSBox 1.0.0.26: the gamepad can be taught the keys, and can hold two at once',
         url: '/blog/WhereQ-DOSBox-1.0.0.26',
         date: '2026-12-11',

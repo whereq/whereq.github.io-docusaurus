@@ -1,0 +1,251 @@
+---
+title: "WhereQ-DOSBox: the walkthrough — a DOS machine in your pocket, end to end"
+slug: WhereQ-DOSBox-Walkthrough-v2
+date: 2026-12-16
+tags: [dosbox, android, emulator, retro, open-source, whereq, gamepad, remap, save-states, walkthrough]
+authors: whereq
+---
+
+import ThemedImage from '@theme/ThemedImage';
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <ThemedImage
+    alt="WhereQ-DOSBox"
+    sources={{
+      light: '/img/apps/whereq-dosbox-logo.png',
+      dark: '/img/apps/whereq-dosbox-logo-transparent.png',
+    }}
+    width="300"
+  />
+</figure>
+
+## The machine, and the film of it
+
+The pitch for WhereQ-DOSBox is one line long: **a DOSBox that runs inside the
+APK**. Native code, in your pocket, at native speed — not a browser tab, not
+a remote desktop, not a stream from somebody else's machine.
+
+That line is easy to write and hard to believe. A picture of a blue banner
+and a blinking cursor does not tell you that a 1994 machine is running under
+your thumb, with its sound card and its mouse and the whole lot. And this
+app is not on a store, so there is no listing page to point at either.
+
+So I made a film. Four minutes and twenty-six seconds, twenty-four frames,
+and every one of them a real capture of the real app on a real emulator —
+nothing mocked, nothing drawn.
+
+<!-- truncate -->
+
+## The film
+
+<video
+  controls
+  preload="metadata"
+  poster="/img/apps/whereq-dosbox-walkthrough-v2-poster.jpg"
+  src="/downloads/whereq-dosbox-walkthrough-v2.mp4"
+  style={{width: '100%', borderRadius: '8px'}}
+>
+  This browser will not play the film. <a href="/downloads/whereq-dosbox-walkthrough-v2.mp4">Download it instead</a>.
+</video>
+
+[Download the film](/downloads/whereq-dosbox-walkthrough-v2.mp4) — 1920×1080,
+266 seconds, H.264, 11.3 MB.
+
+It is the same voice and the same quiet music bed as the
+[A-DOS walkthrough](/blog/A-DOS-1.0.1.5-Key-Remap), because it is the same
+program under a different name — and the point of the film is to show what
+that program does, from the first tap to the last save slot.
+
+## Where it comes from
+
+Two places, and only two.
+
+The **app** comes from the [PC Legends playground](https://pclegends.games/playground/):
+a signed APK you fetch yourself, with the checksum beside it on the GitHub
+releases page. There is no store, no account, and nothing to unlock — you
+turn on installs from outside the store once, and every later build is
+published in the same place.
+
+![The WhereQ-DOSBox card on the PC Legends playground: the app's name, what it is, the link to its source on GitHub, and the Download the APK button](/img/apps/whereq-dosbox-walkthrough-01-playground.png)
+
+The **games** come from the same site's archive: 1 898 DOS bundles, each one
+read out of the zip itself — the title, the entry point, the files inside,
+the size and the checksum.
+
+![The PC Legends archive: the DOS games, each one with its own page](/img/apps/whereq-dosbox-walkthrough-02-pclegends-home.png)
+
+Open the page of the game you want and take its bundle. The film uses 偷金子
+(*Lode Runner*), the game the front page shows, and later 决战富士山
+(*Karateka*, 1986), because its action buttons are the ones worth remapping.
+
+![The page of one game, with the bundle to download on it](/img/apps/whereq-dosbox-walkthrough-03-pclegends-bundle.png)
+
+## What the film walks through
+
+### The prompt
+
+Press **Play** and the emulator restarts into the game with a clean, freshly
+mounted C drive. This is the DOS prompt, with the on-screen keyboard beneath
+it and the whole machine behind it.
+
+![The DOSBox welcome banner and the C:\> prompt, with the on-screen keyboard below](/img/apps/whereq-dosbox-walkthrough-08-dos-prompt.png)
+
+The cursor blinks. It does not explain itself, and it does not need to.
+
+### The game
+
+And then the game itself — 偷金子 running at full speed on the phone. Touch
+is the mouse, the pads are the keyboard, and nothing comes over a network:
+the app has no internet permission at all.
+
+![Lode Runner running inside WhereQ-DOSBox, framed by the on-screen keyboard](/img/apps/whereq-dosbox-walkthrough-09-game-running.png)
+
+### Game Mode
+
+Type the Konami code on the screen and the keyboard turns into a gamepad: an
+eight-way D-pad, a trackball, and a bar of buttons across the top. Every
+button, and the D-pad itself, can be mapped to the keys the game actually
+reads.
+
+![The Game Mode hint: every button, and the D-pad, can be mapped to this game's keys](/img/apps/whereq-dosbox-walkthrough-10-game-mode-hint.png)
+
+### Six buttons
+
+The **Action** profile puts six buttons down the right thumb. Use, enter,
+jump, fire, and two spares that carry no role of their own. Each one shows
+the key it sends, so you always know what the game will receive.
+
+![The Action profile over Lode Runner: six buttons in two columns of three, each showing the key it sends](/img/apps/whereq-dosbox-walkthrough-12-game-mode-action.png)
+
+### A button that holds two keys
+
+And a button can send more than a single key. Tap a spare button, choose
+**Ctrl / Alt / Shift + key… (combo)**, tick **Control**, and pick the key it
+should wrap. The button then reads **C-1** — Control and one — which is
+exactly what a game expecting a cheat code is asking for.
+
+![The combo builder: a button's sheet, Control ticked, and the key to wrap waiting to be picked](/img/apps/whereq-dosbox-walkthrough-13-combo-builder.png)
+
+![The same button afterwards, reading C-1](/img/apps/whereq-dosbox-walkthrough-14-combo-applied.png)
+
+### The D-pad
+
+The D-pad maps the same way. Tap one of the four directions, pick the key it
+should send, and the pad turns to **CUSTOM**. Here the up arm sends **I**,
+so you can move on the keys the game reads.
+
+![The D-pad set to CUSTOM, with the up arm sending I](/img/apps/whereq-dosbox-walkthrough-15-dpad-custom.png)
+
+### The keys are yours
+
+And the keypad itself can be remapped: *File → Config → Remap keyboard keys*
+puts the keyboard into a remap mode, where a tap on a key says what it
+should send.
+
+Here is Karateka, 1986, Mount Fuji behind the fighter. Six buttons of the
+gamepad are bound to the keypad's left-hand block — **Q, A and Z** down the
+left, **W, S and X** down the right — and they now read exactly those
+letters. The mapping belongs to the game: each one keeps its own keys.
+
+![Six buttons mapped to Q, W, A, S, Z and X, with Karateka running behind them](/img/apps/whereq-dosbox-walkthrough-19-key-remap-mapped.png)
+
+### Save states
+
+The green chip in the top bar freezes the whole machine — the processor, the
+memory, the video, the timer, the sound. Five slots, each stamped with the
+time it was made, and a Load that puts everything back exactly where it was.
+
+![The Save states sheet over the running game: five slots, slot 1 stamped with the time it was made](/img/apps/whereq-dosbox-walkthrough-20-states-slot.png)
+
+A save that lives inside the app dies with the app, so the app asks for a
+folder of your own and mirrors every state into it — compressed, next to
+the game. Android's own permission dialog stands in the way of that, and it
+is worth seeing once.
+
+![Android's own dialog, asking for access to the folder the app was given](/img/apps/whereq-dosbox-walkthrough-22-folder-permission.png)
+
+And when you come back to it, the Files panel carries a **Resume** line, with
+the slot and how old it is.
+
+![The Files panel, with the Resume line above the library](/img/apps/whereq-dosbox-walkthrough-24-files-panel-resume.png)
+
+## How the film was made
+
+The capture proves itself, because a screenshot taken on faith is worth
+nothing. Every frame in this film is taken only after the screen has been
+shown to be the screen the frame claims to be, and the pulled PNG is checked
+for its dimensions afterwards — so a portrait frame can never be filed as a
+landscape one.
+
+The DOS prompt is the hard one: it is on the screen for about two seconds
+before the bundle's autoexec hands over to the game, so that frame is caught
+by its **pixels** — the count of the DOSBox banner's blue — and not by a
+second pull that would miss it.
+
+The voice is Aria at −8 % and −6 Hz, the music bed sits at −26 LUFS under
+the speech, and the limiter is the last thing in the chain. The film measures
+**−22.2 LUFS** integrated and **−6.4 dBFS** true peak.
+
+## The honest technical note
+
+| | |
+|---|---|
+| Version | **1.0.0.28**, `versionCode` **1000028** (tagged 15 December 2026) |
+| The core | DOSBox **r4305** — GPL-2.0, through the Em-DOSBox fork |
+| The sound | **SDL2**, statically linked, zlib licence |
+| The app layer | Kotlin, Android, four permissions — and no `INTERNET` |
+| The APK | 16 743 495 bytes, three ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| Android | 6.0 and up (API 23), built against API 37 |
+| The film | 1920×1080, 30 fps, 266 s, 7 992 frames, H.264 + AAC |
+
+**The emulator has not moved since the port was finished.** 1.0.0.27 turned
+the guest's Num Lock on when the D-pad is set to **NUMPAD**, and 1.0.0.28
+fixed two things in the sound: the thump after every beep is gone, and FM
+music stops sounding rough. Both are in the emulator core; the app layer did
+not change, and neither did the save-state format — so every save state
+written by the earlier releases still loads, and the APK installs over the
+old one in place.
+
+**Again: this post is not the documentation.** The documentation is the
+repository: the [user guide](https://github.com/whereq/whereq-dosbox/blob/main/docs/USER-GUIDE.md),
+the [technical reference](https://github.com/whereq/whereq-dosbox/blob/main/docs/TECHNICAL-REFERENCE.md),
+and the release notes. Please read those rather than take my word for it.
+
+## Where to get it
+
+The APK is on the [releases page](https://github.com/whereq/whereq-dosbox/releases)
+as tag **v1.0.0.28**, built by CI from that tag, with a `.sha256` sidecar
+next to it, so you can check what you downloaded. The playground has the
+button: [pclegends.games/playground](https://pclegends.games/playground/).
+
+👉 **[github.com/whereq/whereq-dosbox](https://github.com/whereq/whereq-dosbox)** — the source, and the whole history of it.
+
+The project is **GPL-2.0**, the DOSBox core is embedded with its `AUTHORS`,
+`ChangeLog`, `COPYING` and per-file headers intact, and the complete
+source of every build is published beside the binary it was built from.
+
+## Credits
+
+None of this is possible without the DOSBox project.
+
+**DOSBox** was written by the [DOSBox Team](https://www.dosbox.com/crew.php)
+— a volunteer crew who took an operating system from 1994 and made it
+runnable on every machine the world has produced since, including the ones
+that did not exist yet. They kept it alive for three decades and gave it
+away to anyone who wanted it. WhereQ-DOSBox is a thin layer on top of their
+work.
+
+This port is built on **[Em-DOSBox](https://github.com/dreamlayers/em-dosbox)**,
+the Emscripten build of DOSBox r4305 by [Boris Gjenero](https://github.com/dreamlayers),
+which grew out of [Ismail Khatib's](https://github.com/CeRiAl) first attempt
+to compile DOSBox with Emscripten, and rode on the Emscripten work of
+[Alon Zakai](https://github.com/kripken/). The **SDL2** library by
+[Sam Lantinga](https://github.com/libsdl-org/SDL) carries the window, the
+audio and the touch input — and the hardware keyboard too.
+
+**DOSBox is a trademark of the DOSBox project**; this port is not affiliated
+with, sponsored by, or endorsed by the DOSBox team.
+
+---
+
+*A machine that fits in one hand — and a film that shows it running.*

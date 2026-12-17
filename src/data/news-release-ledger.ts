@@ -374,6 +374,20 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'whereq-dosbox': [
       {
+        version: 'v1.0.0.28',
+        date: '2026-12-15',
+        title:
+          'The thump after a beep is gone, and the rough FM notes are clean, release 1.0.0.28',
+        url: tag('whereq-dosbox', 'v1.0.0.28'),
+      },
+      {
+        version: 'v1.0.0.27',
+        date: '2026-12-13',
+        title:
+          'The NUMPAD D-pad turns the guest\'s Num Lock on, so a game that steers with the numeric keypad gets the keys it expects, release 1.0.0.27',
+        url: tag('whereq-dosbox', 'v1.0.0.27'),
+      },
+      {
         version: 'v1.0.0.26',
         date: '2026-12-11',
         title:
