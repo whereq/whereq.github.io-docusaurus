@@ -429,6 +429,29 @@ export const OPEN_SOURCE_APPS: AppCategory[] = [
       },
     ],
   },
+  {
+    id: 'pclegends',
+    name: 'PC Legends',
+    role: 'The Archive',
+    tagline:
+      'pclegends.games — 2,602 DOS games and 388 DOS programs, every page written from the bundle itself, in English and Chinese.',
+    url: 'https://pclegends.games',
+    repo: 'pclegends.games',
+    logo: '/img/apps/pclegends-games.png',
+    accent: '#FFB547',
+    announcements: [
+      {
+        title: 'PC Legends: 704 shareware games, and a shelf for the software that ran beside them',
+        url: '/blog/PC-Legends-Shareware-and-Software',
+        date: '2026-12-17',
+      },
+      {
+        title: 'PC Legends：704 款共享软件游戏，和一个装着当年软件的新书架',
+        url: '/blog/PC-Legends-Shareware-and-Software-CN',
+        date: '2026-12-17',
+      },
+    ],
+  },
 ];
 
 /**

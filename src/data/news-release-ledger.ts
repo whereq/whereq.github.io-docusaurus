@@ -52,6 +52,14 @@ const doc = (repo: string, path: string, ref = 'main') =>
   `${GH}/${repo}/blob/${ref}/${path}`;
 
 export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
+  'pclegends': [
+      {
+        version: 'v1.0.0.60',
+        date: '2026-12-17',
+        title: '704 shareware games, and a new shelf for everything else that runs on DOS',
+        url: tag('pclegends.games', 'v1.0.0.60'),
+      },
+  ],
   'whereq-cloud': [
       {
         version: '2027.01.0',
