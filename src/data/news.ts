@@ -527,7 +527,18 @@ export const PROPRIETARY_APPS: AppCategory[] = [
     url: 'https://catobigato.com',
     logo: '/img/apps/catobigato.png',
     accent: '#863bff',
-    announcements: [],
+    announcements: [
+      {
+        title: 'CatoBigato: the Thinking Trails — six practice books for Grades 3 to 8',
+        url: '/blog/CatoBigato-Thinking-Trails',
+        date: '2026-12-20',
+      },
+      {
+        title: 'CatoBigato：Thinking Trails —— 三到八年级的六本练习册',
+        url: '/blog/CatoBigato-Thinking-Trails-CN',
+        date: '2026-12-20',
+      },
+    ],
   },
   {
     id: 'whereq-ca',

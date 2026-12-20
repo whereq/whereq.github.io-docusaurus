@@ -987,6 +987,12 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'catobigato': [
       {
+        version: 'v1.0.0.213',
+        date: '2026-12-20',
+        title: 'Add Competition category with reader pages and PDFs',
+        url: tag('catobigato.com', 'v1.0.0.213'),
+      },
+      {
         version: 'v1.0.0.190',
         date: '2026-11-07',
         title: 'Refine release.sh and deploy.sh',
