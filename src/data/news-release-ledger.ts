@@ -987,6 +987,13 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'catobigato': [
       {
+        version: 'v1.0.0.214',
+        date: '2026-12-20',
+        title:
+          'Stamp copyright on every PDF page, align 111 courses to their PDF books, add curriculum dropdown categories',
+        url: tag('catobigato.com', 'v1.0.0.214'),
+      },
+      {
         version: 'v1.0.0.213',
         date: '2026-12-20',
         title: 'Add Competition category with reader pages and PDFs',

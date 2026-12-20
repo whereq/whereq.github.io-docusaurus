@@ -529,12 +529,12 @@ export const PROPRIETARY_APPS: AppCategory[] = [
     accent: '#863bff',
     announcements: [
       {
-        title: 'CatoBigato: the Thinking Trails — six practice books for Grades 3 to 8',
+        title: 'CatoBigato: one curriculum for every Ontario classroom',
         url: '/blog/CatoBigato-Thinking-Trails',
         date: '2026-12-20',
       },
       {
-        title: 'CatoBigato：Thinking Trails —— 三到八年级的六本练习册',
+        title: 'CatoBigato：给安大略每个课堂的一套统一课程',
         url: '/blog/CatoBigato-Thinking-Trails-CN',
         date: '2026-12-20',
       },
