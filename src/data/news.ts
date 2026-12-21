@@ -529,6 +529,16 @@ export const PROPRIETARY_APPS: AppCategory[] = [
     accent: '#863bff',
     announcements: [
       {
+        title: 'CatoBigato: four new Thinking Trails volumes, and a tutor that has read your work',
+        url: '/blog/CatoBigato-New-Courses-and-Cato',
+        date: '2026-12-20',
+      },
+      {
+        title: 'CatoBigato：四本新的 Thinking Trails，和一位读过你作业的辅导老师',
+        url: '/blog/CatoBigato-New-Courses-and-Cato-CN',
+        date: '2026-12-20',
+      },
+      {
         title: 'CatoBigato: one curriculum for every Ontario classroom',
         url: '/blog/CatoBigato-Thinking-Trails',
         date: '2026-12-20',

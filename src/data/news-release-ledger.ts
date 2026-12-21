@@ -987,6 +987,20 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'catobigato': [
       {
+        version: 'v1.0.0.216',
+        date: '2026-12-20',
+        title:
+          'Fix Cato: give the assistant room to reason (max_tokens 512 to 8192) so real answers stop truncating',
+        url: tag('catobigato.com', 'v1.0.0.216'),
+      },
+      {
+        version: 'v1.0.0.215',
+        date: '2026-12-20',
+        title:
+          'Add Thinking Trails Grades 9-12; republish the regenerated IB/AP/Competition PDFs with the notice on every page',
+        url: tag('catobigato.com', 'v1.0.0.215'),
+      },
+      {
         version: 'v1.0.0.214',
         date: '2026-12-20',
         title:
