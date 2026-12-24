@@ -529,6 +529,16 @@ export const PROPRIETARY_APPS: AppCategory[] = [
     accent: '#863bff',
     announcements: [
       {
+        title: 'CatoBigato: the Course Studio — author a course, print the book',
+        url: '/blog/CatoBigato-Course-Studio-and-Printable-Books',
+        date: '2026-12-24',
+      },
+      {
+        title: 'CatoBigato：课程工作室 —— 自己编一门课，把书印出来',
+        url: '/blog/CatoBigato-Course-Studio-and-Printable-Books-CN',
+        date: '2026-12-24',
+      },
+      {
         title: 'CatoBigato: four new Thinking Trails volumes, and a tutor that has read your work',
         url: '/blog/CatoBigato-New-Courses-and-Cato',
         date: '2026-12-20',

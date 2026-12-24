@@ -1,0 +1,187 @@
+---
+title: "CatoBigato：课程工作室 —— 自己编一门课，把书印出来"
+slug: CatoBigato-Course-Studio-and-Printable-Books-CN
+date: 2026-12-24
+tags: [catobigato, education, curriculum, library, ai, whereq]
+authors: whereq
+---
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <img alt="CatoBigato" src="/img/apps/catobigato.png" width="200" />
+</figure>
+
+## 这次上线了什么
+
+从上一支影片到现在，多了一个可以自己编课的地方。**课程工作室**（Course Studio）
+已经上线：[catobigato.com/studio](https://catobigato.com/studio)，不用登录，也没有
+管理员权限这一说。它编辑的课程模型，和图书馆现在用的那一种是同一个结构。公式
+就用普通文字写，KaTeX 负责排版——正文里、表格里、题目里、答案里都一样。按一下
+**Export PDF**，同一个文件就变成一本可以印的书：示例课程一共 51 页，答案由题目
+直接生成。
+
+<!-- truncate -->
+
+## 影片
+
+<div
+  style={{
+    position: 'relative',
+    width: '100%',
+    paddingBottom: '56.25%',
+    height: 0,
+    overflow: 'hidden',
+    borderRadius: 8,
+  }}
+>
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/uXNA-7a1RUs"
+    title="CatoBigato：课程工作室 —— 自己编一门课，把书印出来"
+    style={{
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      border: 0,
+    }}
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowFullScreen
+  />
+</div>
+
+也可以在 [YouTube](https://youtu.be/uXNA-7a1RUs) 上看。
+
+## 课程工作室：打开就能改
+
+工作室是公开的。没有登录这一步，也没有管理员角色：打开页面，示例课程已经加载
+好了——安大略 9 年级数学（MTH1W），12 章、39 节、236 道题、258 个练习目标。页面
+顶部有三个实时检查：round-trip identical（改完还能原样读回）、zero-PII（没有个人
+信息）、以及一个警告计数。左边是编辑器，右边是实时预览。
+
+![课程工作室，未登录状态：示例课程、三项检查、编辑器与实时预览](/img/apps/catobigato-v4-studio.jpg)
+
+每一个区块都可以改。在正文里敲一句话，右边的预览马上跟着变；顶部的标签会变成
+*edited*，按 **Reset** 就回到最初的那份课程。
+
+![改了一个区块：顶部显示 edited，预览已经跟上](/img/apps/catobigato-v4-edit.jpg)
+
+## 用文字写数学
+
+公式就是普通文字。行内公式用一对美元符号包起来，KaTeX 会在所有出现文字的地方
+排版——正文、表格单元、题干、选项、解答。要单独一行居中的大公式，用 `math` 区块，
+里面直接写 TeX。下面这张图是示例课程里的一节：左边是源码，右边是排好的结果。
+
+![数学写成文字：左边是源码，右边是预览里排好的公式](/img/apps/catobigato-v4-math.jpg)
+
+题目自己带着答案。题干、它接受的答案、提示、完整解答都在同一个区块里，预览里显示
+的就是学生看到的样子。
+
+![一道题：题干、参考答案和提示，旁边是渲染好的题目](/img/apps/catobigato-v4-question.jpg)
+
+## 区块，以及上线前的检查
+
+一节就是一张区块清单，点一下就能加下一个。一共十种：正文（p）、提示（note）、
+数学（math）、列表（list）、表格（table）、例题（example）、实验（lab）、图（diagram）、
+收尾（finish）和练习（practice）。题目有四种——选择题、填空题、自评题，以及在坐标
+网格上点点的题。
+
+![一节里的区块，以及添加区块的控件](/img/apps/catobigato-v4-blocks.jpg)
+
+上线之前，草稿会被检查两件事。第一件是零个人信息：草稿里会被扫描图书馆绝不能
+出现的那些个性化标记，发布工具遇到就直接拒绝。第二件是答案分布：如果某一个字母
+在选择题里超过 40%，工作室会直接说出来。示例课程里 B 是 25 题中的 15 题——这个
+警告是如实报的，发布步骤会用确定性的算法重新平衡答案，而不是让人手工去洗牌。
+
+![草稿检查：zero-PII，以及答案分布的警告](/img/apps/catobigato-v4-checks.jpg)
+
+指南是内置的，地址是
+[catobigato.com/studio/guide](https://catobigato.com/studio/guide)，而且它才是
+正式文档：每一种区块、每一种题目，还有一张实时渲染的数学对照表——作者写之前就能
+看到真实效果。
+
+![内置指南，以及实时渲染的数学对照表](/img/apps/catobigato-v4-guide.jpg)
+
+## 导出：书
+
+草稿写好了，按 **Export PDF**，模型会被送到渲染接口，由服务器用无头 Chromium 把书
+渲染出来：浏览器新标签页里打开的是一份真正的 PDF，可以直接打印或保存。示例课程导出
+是 51 页 Letter——41 页正文、10 页答案，每一页的页脚都带着工作室的署名和页码。
+
+![Export PDF：书在浏览器里打开，可以直接打印或保存](/img/apps/catobigato-v4-export.jpg)
+
+![导出的封面：51 页，Letter 尺寸，带工作室署名](/img/apps/catobigato-v4-book.jpg)
+
+*这篇文章里的 PDF 截图和影片，都是在 v1.0.0.250 上拍的：那时导出打开的还是一页可以
+打印的页面，署名在封面上。导出在 v1.0.0.251 重新做了一遍，文中的每个数字都是在它今天
+导出的那本书上量的。*
+
+## 样式、数学与分页
+
+样式就是已出版图书的那一套：Go Deeper、Finish the Last Step、Key Idea 各有自己的
+框、各有自己的颜色，练习部分也保留自己的小标题。
+
+![排好样式的一页：Review and Go Deeper、章节复习、Finish the Last Step、Key Idea](/img/apps/catobigato-v4-styling.jpg)
+
+同样的公式印出来就是数学——一个分式、一行代数、一道例题，按教科书的方式排好。
+
+![印出来的数学：同一份源码，按页面排版](/img/apps/catobigato-v4-math-print.jpg)
+
+最花心思的是版面。在导出的这本书里，没有任何一页以标题结尾——标题会带着后面的
+正文一起挪到下一页；也没有任何一道题被分页切断。41 页正文里，有四页是以整道题
+开头的（题目整道挪过来），没有一页是以题目的后半截开头的。
+
+![真实页面上的分页：标题带着正文走，题目保持完整](/img/apps/catobigato-v4-pagination.jpg)
+
+## 答案，以及数字
+
+答案是从题目生成的，不是手敲的：236 个答案，编号和 236 道题一一对应。再往下，
+图书馆的 111 个课程文件可以逐字节拼回网站加载的那一份目录。
+
+![生成的答案，编号与题目一一对应](/img/apps/catobigato-v4-key.jpg)
+
+## 发布
+
+工作室不会自己写进线上目录。先把 JSON 下载下来，发布是一条脚本，默认是空跑：
+先检查草稿，再重新平衡答案，写课程文件，重新拼目录，渲染 PDF，更新图书馆里那本
+书，最后把网页上的答案和印出来的答案对一遍。
+
+目前还没有任何课程是通过工作室发布的。示例课程就是真实的 9 年级数学课程，影片里
+的每一帧都来自线上站点。
+
+## 在哪里找
+
+打开 Curriculum，点 **Create a course · Course Studio**；Curriculum 菜单和账号菜单里
+也有同样的入口。想试试不需要账号。
+
+![Curriculum 页面，以及 Create a course 入口](/img/apps/catobigato-v4-find.jpg)
+
+## 还没修好的地方
+
+- **导出时，文字里的美元符号会印错。** 指南里写了普通文字中美元符号的转义写法
+  （在前面加一个反斜杠）。网页视图是对的，打印渲染器不认，于是价格会印成一串
+  原始的分隔符。示例课程在公式之外有 61 个这样的美元符号，导出的 51 页里有 16 页
+  出现了这个问题——14 页印成了原始的分隔符对，2 页多印了一个反斜杠。已出版的书不受
+  影响——9 年级那本 58 页里一页都没有。
+- **指南里还写着要登录。** 它写的是“先登录，再点头像，再进 Course Studio”，
+  而工作室从上线起就是公开的。
+- **还没有课程通过工作室发布。** 发布这一步由运维执行，第一门走完流程的课还没写。
+
+## 老实说的技术细节
+
+| | |
+|---|---|
+| 版本 | **v1.0.0.242 → v1.0.0.254**，2026 年 12 月 24 日 |
+| 这次上线的内容 | 课程工作室与课程模型（v1.0.0.242）、创作指南（v1.0.0.244）、导出接口（v1.0.0.247）、成书级 PDF 导出（v1.0.0.251） |
+| 课程 | 111 门课 · 16 个学科 · 1,029 章 · 9,660 道练习题 · 8,011 个练习目标 |
+| 示例课程 | 安大略 9 年级数学（MTH1W）· 12 章 · 39 节 · 236 道题 · 258 个练习目标 |
+| 导出 | 51 页 Letter · 41 页正文 + 10 页答案 · 236 个答案对应 236 道题 · 每页都有页脚 |
+| 工作室 | 10 种区块 · 4 种题目 · 零个人信息与答案分布检查 |
+| 影片 | 163 秒 · 20 段 · 1920×1080 |
+
+**这篇文章不是文档。** [创作指南](https://catobigato.com/studio/guide) 才是：每一种
+区块、每一种题目、每一种数学写法，旁边就是真实效果。
+
+---
+
+*自己编一门课，把书印出来，让数学保持该有的样子——在
+[catobigato.com](https://catobigato.com)。*

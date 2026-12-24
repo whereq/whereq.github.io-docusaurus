@@ -1,0 +1,205 @@
+---
+title: "CatoBigato: the Course Studio — author a course, print the book"
+slug: CatoBigato-Course-Studio-and-Printable-Books
+date: 2026-12-24
+tags: [catobigato, education, curriculum, library, ai, whereq]
+authors: whereq
+---
+
+<figure style={{textAlign: 'center', margin: '0 0 2rem'}}>
+  <img alt="CatoBigato" src="/img/apps/catobigato.png" width="200" />
+</figure>
+
+## What landed
+
+Since the last film there is a new place to build a course. The **Course Studio**
+is live at [catobigato.com/studio](https://catobigato.com/studio) — no sign-in,
+no admin — and it edits a course model in the same shape the library already uses.
+Write a formula as plain text and it is typeset with KaTeX, in prose, in table
+cells, in prompts and in solutions. Press **Export PDF** and the same file becomes
+a printable book: 51 pages for the example course, with the answer key generated
+from the questions.
+
+<!-- truncate -->
+
+## The film
+
+<div
+  style={{
+    position: 'relative',
+    width: '100%',
+    paddingBottom: '56.25%',
+    height: 0,
+    overflow: 'hidden',
+    borderRadius: 8,
+  }}
+>
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/uXNA-7a1RUs"
+    title="CatoBigato: the Course Studio — author a course, print the book"
+    style={{
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      border: 0,
+    }}
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowFullScreen
+  />
+</div>
+
+Also on [YouTube](https://youtu.be/uXNA-7a1RUs).
+
+## The Studio: open it and edit
+
+The Studio is public. There is no sign-in step and no admin role: open the page and
+the example course is already loaded — Ontario Grade 9 Mathematics (MTH1W), with
+12 chapters, 39 sections, 236 questions and 258 practice targets. The header carries
+three live checks — round-trip identical, zero-PII, and a warning count — and the
+editor sits on the left with a live preview on the right.
+
+![The Course Studio, signed out: the example course, its checks, the editor and the live preview](/img/apps/catobigato-v4-studio.jpg)
+
+Every block is editable. Type a sentence into the prose and the preview beside it
+updates as you go; the pill in the header flips to *edited*, and **Reset** brings
+the file back to the course you started from.
+
+![A block edited: the header says edited and the preview has already caught up](/img/apps/catobigato-v4-edit.jpg)
+
+## Math, written as text
+
+Formulas are plain text. Wrap inline math in single dollar signs and KaTeX sets it
+everywhere text goes — prose, table cells, prompts, choices and solutions. A `math`
+block takes raw TeX for a centred formula on its own line. The screenshot below is
+one section of the example course: the source on the left, the typeset result on
+the right.
+
+![Math as text: the source on the left, the typeset formulas in the preview on the right](/img/apps/catobigato-v4-math.jpg)
+
+Questions carry their own answers. A prompt, the answer it accepts, a hint and a
+full solution live in the same block, and the preview shows the question the way a
+student will see it.
+
+![A question with its prompt, model answer and hint, and the rendered question beside it](/img/apps/catobigato-v4-question.jpg)
+
+## Blocks, and the checks before anything ships
+
+A section is a list of blocks, and you add the next one with a click. There are ten
+types: prose, note, math, list, table, example, lab, diagram, finish and practice.
+Questions come in four kinds — multiple choice, a typed answer, a self-checked
+response, and a point you place on a grid.
+
+![The blocks of a section, and the add-block control](/img/apps/catobigato-v4-blocks.jpg)
+
+Before anything ships, the draft is checked. The first check is zero personal data:
+the draft is scanned for the personalization tokens the library must never carry,
+and the publish tools refuse a file that trips it. The second is the answer key: if
+one letter is more than 40% of the multiple-choice answers, the Studio says so. In
+the example course B is 15 of 25 — the warning is honest, and the publish step
+rebalances the key deterministically instead of asking anyone to shuffle it by hand.
+
+![The draft checks: zero-PII, and the answer-key warning](/img/apps/catobigato-v4-checks.jpg)
+
+The guide is built in, at
+[catobigato.com/studio/guide](https://catobigato.com/studio/guide), and it is the
+canonical one: every block type, every question kind, and a table that renders each
+piece of math live, so an author sees the real output before writing it.
+
+![The built-in guide, with its math table rendered live](/img/apps/catobigato-v4-guide.jpg)
+
+## Export: the book
+
+When the draft is ready, **Export PDF** sends the model to the render endpoint, and the
+server renders the book itself with headless Chromium: a real PDF opens in a new tab,
+ready to print or save. The example course exports to 51 Letter pages — 41 of course and
+10 of answer key — and every page carries a footer with the Studio credit and its page
+number.
+
+![Export PDF: the book opens in the browser, ready to print or save](/img/apps/catobigato-v4-export.jpg)
+
+![The exported cover: 51 pages, Letter size, with the Studio credit](/img/apps/catobigato-v4-book.jpg)
+
+*The PDF frames in this post, and the film, were shot on v1.0.0.250, when the export still
+opened a print-ready page and put the credit on the cover. The export was rebuilt in
+v1.0.0.251, and every number here is measured on the book it produces today.*
+
+## Styling, math and pagination
+
+The styling is the house style of the published books: Go Deeper, Finish the Last
+Step and Key Idea are each their own box, in their own colour, and the practice
+sets keep their headings.
+
+![A styled page: Review and Go Deeper, the chapter review, Finish the Last Step, Key Idea](/img/apps/catobigato-v4-styling.jpg)
+
+The same formulas print as mathematics — a fraction, a line of algebra, a worked
+example, set the way a textbook sets it.
+
+![Math in print: the same source, typeset for the page](/img/apps/catobigato-v4-math-print.jpg)
+
+The layout is the part that took the most care. In the exported book no page ends on
+a heading — a heading moves to the next page with the text that follows it — and no
+question is split across a page break. Of the 41 body pages, four begin with a
+question that moved whole, and none begins with the tail of one.
+
+![Pagination on real pages: a heading keeps its text, and a question stays whole](/img/apps/catobigato-v4-pagination.jpg)
+
+## The answer key, and the numbers
+
+The answer key is generated from the questions, not typed: 236 answers, numbered to
+match the 236 questions exactly. Underneath, the library's 111 per-course files
+reassemble into the one catalog the site loads, byte for byte.
+
+![The generated answer key, numbered to match the questions](/img/apps/catobigato-v4-key.jpg)
+
+## Publishing
+
+The Studio does not write to the live catalog on its own. Download the JSON, and
+publishing is one script — a dry run by default. It lints the draft, rebalances the
+answer key, writes the course file, reassembles the catalog, renders the PDF, updates
+the library book, and then checks the web answers against the printed key.
+
+No course has been published through the Studio yet. The example course is the real
+Grade 9 Mathematics course, and every frame in the film comes from the live site.
+
+## Where to find it
+
+Curriculum, then **Create a course · Course Studio** — or the same entry in the
+Curriculum menu and the account menu. No account is needed to try it.
+
+![The Curriculum page, with the Create a course entrance](/img/apps/catobigato-v4-find.jpg)
+
+## What we still have to fix
+
+- **A literal dollar sign in the Studio export.** The guide documents an escape for a
+  dollar sign in ordinary text (a backslash before it). The web view honours it; the
+  print renderer does not, so a price prints as a raw delimiter pair. The example
+  course has 61 such dollar signs outside math, and 16 of its 51 exported pages show
+  the artifact — 14 as a raw delimiter pair, 2 as a stray backslash. The published
+  books are not affected — the Grade 9 book has none of it on any of its 58 pages.
+- **The guide still says to sign in.** It reads "sign in, then your avatar, then
+  Course Studio"; the Studio has been public since it shipped.
+- **Nothing has been published through the Studio yet.** The publish step is run by
+  an operator, and the first course to go through it has not been written.
+
+## The honest technical note
+
+| | |
+|---|---|
+| Version | **v1.0.0.242 → v1.0.0.254**, 24 December 2026 |
+| What shipped | the Course Studio and the course model (v1.0.0.242), its authoring guide (v1.0.0.244), the export endpoint (v1.0.0.247), the book-quality PDF export (v1.0.0.251) |
+| Curriculum | 111 courses · 16 subjects · 1,029 chapters · 9,660 practice questions · 8,011 Pounces |
+| The example course | Ontario Grade 9 Mathematics (MTH1W) · 12 chapters · 39 sections · 236 questions · 258 Pounces |
+| The export | 51 Letter pages · 41 body + 10 answer key · 236 answers matching 236 questions · a footer on every page |
+| The Studio | 10 block types · 4 question kinds · zero-PII and answer-key balance checks |
+| The film | 163 s · 20 sections · 1920×1080 |
+
+**This post is not the documentation.** The
+[authoring guide](https://catobigato.com/studio/guide) is: every block type, every
+question kind, and every piece of math, with the real output beside it.
+
+---
+
+*Author a course, print the book, and keep the math honest — at
+[catobigato.com](https://catobigato.com).*

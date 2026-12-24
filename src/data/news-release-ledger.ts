@@ -987,6 +987,36 @@ export const RELEASE_LEDGER: Record<string, LedgerEntry[]> = {
   ],
   'catobigato': [
       {
+        version: 'v1.0.0.254',
+        date: '2026-12-24',
+        title: 'Course Studio: polish the editor styles and refresh the vendored Luca platform tarball',
+        url: tag('catobigato.com', 'v1.0.0.254'),
+      },
+      {
+        version: 'v1.0.0.251',
+        date: '2026-12-24',
+        title: 'Course Studio: the export endpoint now returns a real PDF rendered by headless Chromium, with a footer and page numbers on every page',
+        url: tag('catobigato.com', 'v1.0.0.251'),
+      },
+      {
+        version: 'v1.0.0.247',
+        date: '2026-12-24',
+        title: 'Course Studio: add the /studio/render export endpoint and the shared print renderer behind it',
+        url: tag('catobigato.com', 'v1.0.0.247'),
+      },
+      {
+        version: 'v1.0.0.244',
+        date: '2026-12-24',
+        title: 'Course Studio: the authoring guide at /studio/guide, its reference document and the shared block renderer',
+        url: tag('catobigato.com', 'v1.0.0.244'),
+      },
+      {
+        version: 'v1.0.0.242',
+        date: '2026-12-24',
+        title: 'Course Studio: a public course editor at /studio, the per-course tree (111 courses), the course model, its lint and the publish scripts',
+        url: tag('catobigato.com', 'v1.0.0.242'),
+      },
+      {
         version: 'v1.0.0.216',
         date: '2026-12-20',
         title:
